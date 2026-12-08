@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1920px; height: 1080px; overflow: hidden;
+      background: #0b0f19;
+      font-family: "PingFang TC", "Noto Sans CJK TC", -apple-system, sans-serif;
+      position: relative; color: #fff;
+    }
+    .split {
+      position: absolute; inset: 0;
+      display: grid; grid-template-columns: 0.90fr 1.10fr;
+    }
+    .left {
+      position: relative;
+      background: #b91c1c;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      border-right: 8px solid #fbbf24;
+    }
+    .left img {
+      height: 104%; width: auto; object-fit: cover;
+      filter: drop-shadow(0 28px 54px rgba(0,0,0,0.78));
+    }
+    .right {
+      background: radial-gradient(circle at 60% 35%, rgba(16,185,129,0.24), #080c14 70%);
+      padding: 66px 76px 66px 68px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .eyebrow {
+      display: inline-block; align-self: flex-start;
+      padding: 14px 32px; border-radius: 999px;
+      background: #f97316; color: #080c14;
+      font-size: 36px; font-weight: 900;
+      box-shadow: 0 12px 32px rgba(249,115,22,0.45);
+    }
+    .headline {
+      font-size: 136px; font-weight: 900; line-height: 1.06;
+      color: #fde047;
+      text-shadow: 0 14px 40px rgba(0,0,0,0.92);
+    }
+    .subhead {
+      font-size: 56px; font-weight: 900; color: #ffffff;
+      margin-top: 14px;
+    }
+    .ab-pills {
+      display: flex; flex-direction: column; gap: 22px;
+      margin-bottom: 24px;
+    }
+    .ab-row {
+      padding: 24px 34px; border-radius: 22px;
+      font-size: 42px; font-weight: 900;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .ab-row.a { background: rgba(127,29,29,0.82); border: 3.5px solid #f87171; color: #fee2e2; }
+    .ab-row.b { background: rgba(6,78,59,0.82); border: 3.5px solid #34d399; color: #d1fae5; }
+  </style>
+</head>
+<body>
+  <div class="split">
+    <div class="left">
+      <img src="media_drop/orikata_crane_clean.jpg" alt="Orikata Crane" />
+    </div>
+    <div class="right">
+      <div>
+        <div class="eyebrow">PureAnvil EP.02｜實測拆解</div>
+      </div>
+      <div>
+        <div class="headline">隔空摺<br/>3D 龍？！</div>
+        <div class="subhead">手勢防抖 A/B 實測</div>
+      </div>
+      <div class="ab-pills">
+        <div class="ab-row a"><span>沒加濾波：放手飛歪</span><span>MISS ❌</span></div>
+        <div class="ab-row b"><span>加狀態鎖：精準定格</span><span>LOCKED ✅</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

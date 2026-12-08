@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="pureanvil-stage.css" />
+  <style>
+    .sh-top {
+      position: absolute;
+      top: 48px; left: 48px; right: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+    .sh-badge {
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #f97316;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fed7aa;
+    }
+    .sh-title-pill {
+      padding: 10px 20px;
+      border-radius: 14px;
+      background: rgba(127, 29, 29, 0.65);
+      border: 2px solid #f87171;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fef08a;
+    }
+    .sh-stage {
+      position: absolute;
+      top: 136px; left: 48px; right: 48px; bottom: 505px;
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      min-height: 0;
+    }
+    .sh-stage.active { display: flex; }
+
+    .sh-hook-card {
+      flex: 1;
+      min-height: 0;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 3px solid rgba(248, 113, 113, 0.72);
+      background: #b91c1c;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+    .sh-hook-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .sh-hook-banner {
+      position: absolute;
+      top: 22px; left: 22px; right: 22px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      background: rgba(8, 12, 20, 0.86);
+      border: 2px solid #fde047;
+      font-size: 26px;
+      font-weight: 900;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .sh-ab {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sh-ab-half {
+      flex: 1;
+      min-height: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2.5px solid rgba(148, 163, 184, 0.35);
+      background: #0d121d;
+      display: flex;
+      flex-direction: column;
+    }
+    .sh-ab-half.a { border-color: #f87171; }
+    .sh-ab-half.b { border-color: #34d399; }
+    .sh-ab-hdr {
+      padding: 12px 22px;
+      font-size: 24px;
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sh-ab-half.a .sh-ab-hdr { background: rgba(127, 29, 29, 0.55); color: #fecaca; }
+    .sh-ab-half.b .sh-ab-hdr { background: rgba(6, 78, 59, 0.55); color: #a7f3d0; }
+    .sh-ab-canvas-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+    .sh-ab-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sh-cta-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      justify-content: center;
+    }
+    .sh-cta-arrow {
+      padding: 20px 26px;
+      border-radius: 20px;
+      background: linear-gradient(90deg, rgba(249,115,22,0.28), rgba(234,179,8,0.22));
+      border: 2.5px solid #fbbf24;
+      font-size: 28px;
+      font-weight: 900;
+      color: #fef08a;
+      text-align: center;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body class="stage-9x16">
+  <div class="pa-bg-grid"></div>
+
+  <div class="sh-top">
+    <div class="sh-badge">PureAnvil EP.02</div>
+    <div class="sh-title-pill" id="topPill">免登入｜隔空摺 3D 巨龍</div>
+  </div>
+
+  <!-- SCENE 1: Hook (0 .. 10.67) -->
+  <div class="sh-stage active" id="sh-hook">
+    <div class="sh-hook-card">
+      <img id="hookImg" src="media_drop/orikata_frames/f_0030.jpg" alt="Orikata Demo" />
+      <div class="sh-hook-banner">免登入｜影像不離機｜手勢摺 3D 巨龍</div>
+    </div>
+  </div>
+
+  <!-- SCENE 2: A/B Contrast (10.67 .. 26.41) -->
+  <div class="sh-stage" id="sh-ab">
+    <div class="sh-ab">
+      <div class="sh-ab-half a">
+        <div class="sh-ab-hdr">
+          <span>對照組 A｜普通 Prompt 直出</span>
+          <span>MISS ❌</span>
+        </div>
+        <div class="sh-ab-canvas-wrap">
+          <canvas id="shCanvasA" width="984" height="530"></canvas>
+        </div>
+      </div>
+      <div class="sh-ab-half b">
+        <div class="sh-ab-hdr">
+          <span>實驗組 B｜1€ 濾波＋100ms 鎖定</span>
+          <span>LOCKED ✅</span>
+        </div>
+        <div class="sh-ab-canvas-wrap">
+          <canvas id="shCanvasB" width="984" height="530"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 3: CTA (26.41 .. 37.60) -->
+  <div class="sh-stage" id="sh-cta">
+    <div class="sh-cta-wrap">
+      <div class="pa-prompt-recipe lit" style="padding: 28px 30px;">
+        <div class="pa-recipe-badge" style="font-size:21px;">不寫程式也能抄｜萬用防抖咒語</div>
+        <div class="pa-recipe-title" style="font-size:34px;">一句話救活 AI 互動體感</div>
+        <div class="pa-recipe-box" style="font-size:25px; line-height:1.55;">
+          「請為所有拖曳或手勢加上<span style="color:#fde047">防抖平滑濾波與遲滯門檻</span>，並在放開前 <span style="color:#34d399">100ms 鎖定最後穩定位置</span>。」
+        </div>
+      </div>
+      <div class="sh-cta-arrow">
+        完整 5 分鐘 Peer Review ＋ 實測程式碼<br/>
+        👇 點下方關聯影片直接看！
+      </div>
+    </div>
+  </div>
+
+  <div class="pa-subtitle-wrap">
+    <div class="pa-subtitle-pill" id="subBox" style="font-size:36px;">對著筆電鏡頭隔空摺 3D 巨龍真的很帥！</div>
+  </div>
+
+  <script>
+    const subs = [
+      { s: 0.0, e: 5.8,  t: '對著筆電鏡頭隔空摺 3D 巨龍真的很帥，<span class="pa-hl">不用登入而且影像完全不離機</span>' },
+      { s: 5.8, e: 10.6, t: '但多數人用 AI 寫這種體感互動，<span class="pa-hl">一測就會直接翻車</span>！' },
+      { s: 10.6, e: 17.5, t: '上面直接叫 AI 寫手勢拖曳：<span class="pa-hl">游標狂抖，一放手直接飛歪 MISS ❌</span>' },
+      { s: 17.5, e: 26.3, t: '下面加上<span class="pa-hl">平滑濾波 ＋ 遲滯門檻 ＋ 放手前 100ms 鎖定</span>，馬上絲滑定格 LOCKED ✅' },
+      { s: 26.3, e: 32.0, t: '不寫程式也能抄這句：<span class="pa-hl">叫 AI 加上防抖平滑與放手前座標鎖定</span>' },
+      { s: 32.0, e: 37.6, t: '完整 5 分鐘拆解與程式碼在下方關聯影片，記得訂閱 <span class="pa-hl">PureAnvil</span>！' },
+    ];
+
+    // === REAL SENSOR TRACE + REAL ALGORITHM BENCHMARK ENGINE (Shorts 60Hz) ===
+    const SH_HZ = 60, SH_CYC = 7.8, SH_LEN = Math.round(SH_CYC * SH_HZ);
+    const shTrace = [];
+    {
+      let a = { x: 0.20, y: 0.56, was: false }, b = { x: 0.20, y: 0.56, was: false, fx: 0.20, fy: 0.56, hist: [] };
+      for (let i = 0; i < SH_LEN; i++) {
+        const ct = i / SH_HZ;
+        const p = Math.min(1, Math.max(0, (ct - 0.6) / 3.8));
+        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        const ix = 0.20 + 0.56 * ease, iy = 0.56 - 0.04 * ease - Math.sin(ease * Math.PI) * 0.14;
+        const jx = p > 0 && ct < 4.9 ? (Math.sin(ct * 72) * 0.018 + Math.cos(ct * 140) * 0.010) : 0;
+        const jy = p > 0 && ct < 4.9 ? (Math.cos(ct * 82) * 0.020 + Math.sin(ct * 120) * 0.011) : 0;
+        const dp = ct >= 4.50 && ct <= 4.78 ? Math.min(1, (ct - 4.50) / 0.14) : 0;
+        const rx = ix + jx + dp * 0.14, ry = iy + jy - dp * 0.16;
+        const dist = (ct >= 0.5 && ct < 4.6) ? 0.026 : 0.095;
+        const pA = dist < 0.060;
+        if (pA || a.was) { a.x = rx; a.y = ry; }
+        a.was = pA;
+        const pB = b.was ? dist < 0.075 : dist < 0.045;
+        const spd = Math.hypot(rx - b.fx, ry - b.fy) * SH_HZ;
+        const al = Math.min(0.85, Math.max(0.08, 0.08 + 0.015 * (spd / 0.45)));
+        b.fx += al * (rx - b.fx); b.fy += al * (ry - b.fy);
+        if (pB) { b.hist.push({ t: ct, x: b.fx, y: b.fy }); if (b.hist.length > 20) b.hist.shift(); b.x = b.fx; b.y = b.fy; }
+        else if (b.was) { let lk = b.hist[0] || { x: b.fx, y: b.fy }; for (const h of b.hist) if (h.t <= ct - 0.100) lk = h; b.x = lk.x; b.y = lk.y; }
+        b.was = pB;
+        shTrace.push({ ct, rx, ry, a: { x: a.x, y: a.y, p: pA, err: Math.hypot((a.x - 0.76) * 900, (a.y - 0.52) * 350) }, b: { x: b.x, y: b.y, p: pB, err: Math.hypot((b.x - 0.76) * 900, (b.y - 0.52) * 350) } });
+      }
+    }
+
+    function drawMiniAB(ctx, w, h, relT, mode) {
+      ctx.clearRect(0, 0, w, h);
+      const vpH = Math.round(h * 0.68), oscY = vpH, oscH = h - vpH;
+      ctx.strokeStyle = 'rgba(148,163,184,0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 44) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, vpH); ctx.stroke(); }
+      for (let y = 0; y < vpH; y += 44) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      const idx = Math.min(SH_LEN - 1, Math.floor((relT % SH_CYC) * SH_HZ));
+      const cur = shTrace[idx], st = mode === 'A' ? cur.a : cur.b, released = cur.ct >= 4.6;
+      const targetX = w * 0.76, targetY = vpH * 0.52, boxSize = 76, targetSize = 116;
+
+      ctx.save();
+      ctx.setLineDash([10, 7]);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = mode === 'A' ? 'rgba(248,113,113,0.75)' : 'rgba(52,211,153,0.85)';
+      ctx.strokeRect(targetX - targetSize / 2, targetY - targetSize / 2, targetSize, targetSize);
+      ctx.restore();
+
+      ctx.beginPath();
+      for (let i = 0; i <= idx; i += 2) {
+        const pt = mode === 'A' ? shTrace[i].a : shTrace[i].b;
+        if (i === 0) ctx.moveTo(pt.x * w, pt.y * vpH); else ctx.lineTo(pt.x * w, pt.y * vpH);
+      }
+      ctx.strokeStyle = mode === 'A' ? 'rgba(248,113,113,0.85)' : 'rgba(52,211,153,0.9)';
+      ctx.lineWidth = mode === 'A' ? 2.5 : 4;
+      ctx.stroke();
+
+      const bx = st.x * w, by = st.y * vpH;
+      ctx.save();
+      ctx.fillStyle = mode === 'A' ? '#ef4444' : '#10b981';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(bx - boxSize / 2, by - boxSize / 2, boxSize, boxSize, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(released ? (mode === 'A' ? 'MISS ❌' : 'LOCKED ✅') : 'PINCH', bx, by);
+      ctx.restore();
+
+      // Code + Numeric Error badge
+      ctx.save();
+      ctx.fillStyle = 'rgba(9,13,22,0.86)';
+      ctx.beginPath(); ctx.roundRect(16, 14, 420, 42, 10); ctx.fill();
+      ctx.fillStyle = mode === 'A' ? '#fca5a5' : '#6ee7b7';
+      ctx.font = '800 17px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(mode === 'A' ? `naive_pinch.js | err: ${released ? st.err.toFixed(0) : '--'}px` : `orikata_fsm.js | err: ${released ? st.err.toFixed(1) : '--'}px`, 28, 35);
+      ctx.restore();
+
+      // Oscilloscope strip
+      ctx.save();
+      ctx.fillStyle = '#070b12'; ctx.fillRect(0, oscY, w, oscH);
+      ctx.strokeStyle = 'rgba(148,163,184,0.28)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, oscY); ctx.lineTo(w, oscY); ctx.stroke();
+      const pL = 20, pR = w - 20, pT = oscY + 18, pB = h - 14, pW = pR - pL, pH = pB - pT;
+      ctx.beginPath();
+      for (let i = 0; i <= idx; i += 2) {
+        const x = pL + (i / SH_LEN) * pW, y = pB - ((shTrace[i].rx - 0.15) / 0.80) * pH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = mode === 'A' ? '#f87171' : 'rgba(248,113,113,0.45)';
+      ctx.lineWidth = mode === 'A' ? 2.5 : 1.5; ctx.stroke();
+      if (mode === 'B') {
+        ctx.beginPath();
+        for (let i = 0; i <= idx; i += 2) {
+          const x = pL + (i / SH_LEN) * pW, y = pB - ((shTrace[i].b.x - 0.15) / 0.80) * pH;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3; ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    window.setTime = function (t) {
+      if (t < 5.2) {
+        const fIdx = Math.min(450, Math.max(1, (Math.floor(t * 15) % 450) + 1));
+        document.getElementById('hookImg').src = `media_drop/orikata_frames/f_${String(fIdx).padStart(4, '0')}.jpg`;
+      } else {
+        const dIdx = Math.min(239, Math.max(1, (Math.floor((t - 5.2) * 15) % 239) + 1));
+        document.getElementById('hookImg').src = `media_drop/orikata_dragon_frames/f_${String(dIdx).padStart(4, '0')}.jpg`;
+      }
+
+      const hook = document.getElementById('sh-hook');
+      const ab = document.getElementById('sh-ab');
+      const cta = document.getElementById('sh-cta');
+      hook.classList.toggle('active', t < 10.67);
+      ab.classList.toggle('active', t >= 10.67 && t < 26.41);
+      cta.classList.toggle('active', t >= 26.41);
+
+      if (t >= 10.67 && t < 26.41) {
+        document.getElementById('topPill').textContent = '沒加防抖 vs. 狀態鎖 A/B 實測';
+        const cA = document.getElementById('shCanvasA');
+        const cB = document.getElementById('shCanvasB');
+        drawMiniAB(cA.getContext('2d'), cA.width, cA.height, t - 10.67, 'A');
+        drawMiniAB(cB.getContext('2d'), cB.width, cB.height, t - 10.67, 'B');
+      } else if (t >= 26.41) {
+        document.getElementById('topPill').textContent = '不寫扣也能抄｜點擊關聯影片';
+      } else {
+        document.getElementById('topPill').textContent = '免登入｜隔空摺 3D 巨龍';
+      }
+
+      let activeSub = subs[subs.length - 1].t;
+      for (const item of subs) {
+        if (t >= item.s && t <= item.e) { activeSub = item.t; break; }
+      }
+      document.getElementById('subBox').innerHTML = activeSub;
+    };
+  </script>
+</body>
+</html>

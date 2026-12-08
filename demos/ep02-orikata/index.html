@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PureAnvil EP.02｜Orikata 手勢防抖狀態機 A/B 實測 Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #080c14;
+      color: #f0f6fc;
+      font-family: "PingFang TC", "Noto Sans CJK TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(249, 115, 22, 0.14), transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(56, 189, 248, 0.12), transparent 50%),
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+    .header {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid rgba(249, 115, 22, 0.65);
+      font-weight: 800;
+      font-size: 14px;
+      color: #fed7aa;
+    }
+    .brand-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #f97316; box-shadow: 0 0 8px #f97316;
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 900;
+      color: #fef08a;
+    }
+    .controls {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .mode-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button {
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+      background: #111827;
+      color: #cbd5e1;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: #94a3b8; color: #fff; }
+    button.active-a {
+      background: rgba(127, 29, 29, 0.65);
+      border-color: #f87171;
+      color: #fee2e2;
+      box-shadow: 0 0 20px rgba(248, 113, 113, 0.25);
+    }
+    button.active-b {
+      background: rgba(6, 78, 59, 0.65);
+      border-color: #34d399;
+      color: #d1fae5;
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.25);
+    }
+    button.cam-btn {
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+    }
+    button.cam-btn.on {
+      background: rgba(14, 116, 144, 0.55);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .stage-wrap {
+      width: 100%;
+      max-width: 980px;
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid rgba(148, 163, 184, 0.28);
+      background: #0d121d;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+    .hud {
+      width: 100%;
+      max-width: 980px;
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .hud-card {
+      background: #0f172a;
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+    .hud-label { font-size: 12px; color: #94a3b8; font-weight: 700; margin-bottom: 4px; }
+    .hud-val { font-family: "SF Mono", Menlo, monospace; font-size: 18px; font-weight: 800; color: #f8fafc; }
+    .note {
+      width: 100%;
+      max-width: 980px;
+      margin-top: 14px;
+      font-size: 14px;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+    video { display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand"><span class="brand-dot"></span>PureAnvil EP.02｜Orikata 實測實驗室</div>
+    <h1>手勢捏合拖曳 A/B 實測（全瀏覽器本地執行）</h1>
+  </div>
+
+  <div class="controls">
+    <div class="mode-group">
+      <button id="btnA" class="active-a">對照組 A｜無防抖（高頻手震＋放手飄移）</button>
+      <button id="btnB">實驗組 B｜Orikata 狀態機（1€ Filter＋遲滯＋100ms 鎖定）</button>
+    </div>
+    <div class="mode-group">
+      <button id="btnCam" class="cam-btn">開啟筆電鏡頭（MediaPipe 本地追蹤）</button>
+      <button id="btnReset">重置方塊</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <canvas id="stage" width="980" height="520"></canvas>
+    <video id="webcam" playsinline></video>
+  </div>
+
+  <div class="hud">
+    <div class="hud-card">
+      <div class="hud-label">狀態機 State Machine</div>
+      <div class="hud-val" id="hudState">OPEN</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">座標抖動誤差 Jitter Delta</div>
+      <div class="hud-val" id="hudJitter">0.0 px</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">放手判定 Result</div>
+      <div class="hud-val" id="hudResult">拖曳方塊進虛線框放開</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">戰績 MISS / LOCKED</div>
+      <div class="hud-val" id="hudScore">0 / 0</div>
+    </div>
+  </div>
+
+  <p class="note">
+    操作提示：免開鏡頭即可直接用<strong>滑鼠或觸控拖曳</strong>綠色/橘色方塊進右側虛線目標框；對照組 A 會模擬真實鏡頭捏合的微幅手震與「張手放開前 80ms 指尖座標飄移」。點擊「開啟筆電鏡頭」則完全在本地端載入 MediaPipe Hands，影像不離機。
+  </p>
+
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const btnA = document.getElementById('btnA');
+    const btnB = document.getElementById('btnB');
+    const btnCam = document.getElementById('btnCam');
+    const btnReset = document.getElementById('btnReset');
+    const hudState = document.getElementById('hudState');
+    const hudJitter = document.getElementById('hudJitter');
+    const hudResult = document.getElementById('hudResult');
+    const hudScore = document.getElementById('hudScore');
+
+    let mode = 'A'; // 'A' or 'B'
+    let camActive = false;
+    let missCount = 0;
+    let lockCount = 0;
+
+    const target = { x: 740, y: 260, size: 126 };
+    const boxStart = { x: 220, y: 260 };
+    const box = { x: boxStart.x, y: boxStart.y, size: 84, dragging: false };
+
+    let pointer = { x: 220, y: 260, down: false, pinchNorm: 1.0 };
+    let filteredPos = { x: 220, y: 260 };
+    let trail = [];
+    let historyBuffer = []; // { t, x, y } for 100ms pre-release coordinate lock
+    let resultBanner = { text: '', color: '#94a3b8', timer: 0 };
+    let fsmState = 'OPEN'; // OPEN | PINCHING | LOCKED_100MS
+
+    // Minimal 1-Euro style adaptive exponential smoother
+    class OneEuro2D {
+      constructor(minCutoff = 0.08, beta = 0.015) {
+        this.minCutoff = minCutoff;
+        this.beta = beta;
+        this.x = null;
+        this.y = null;
+        this.lastT = null;
+      }
+      filter(nx, ny, tMs) {
+        if (this.x === null) {
+          this.x = nx; this.y = ny; this.lastT = tMs;
+          return { x: nx, y: ny };
+        }
+        const dt = Math.max(0.008, (tMs - this.lastT) / 1000);
+        this.lastT = tMs;
+        const speed = Math.hypot(nx - this.x, ny - this.y) / dt;
+        const alpha = Math.min(0.85, Math.max(0.08, this.minCutoff + this.beta * (speed / 450)));
+        this.x = this.x + alpha * (nx - this.x);
+        this.y = this.y + alpha * (ny - this.y);
+        return { x: this.x, y: this.y };
+      }
+      reset(nx, ny) {
+        this.x = nx; this.y = ny; this.lastT = performance.now();
+      }
+    }
+    const smoother = new OneEuro2D();
+
+    function resetBox() {
+      box.x = boxStart.x;
+      box.y = boxStart.y;
+      box.dragging = false;
+      fsmState = 'OPEN';
+      trail = [];
+      historyBuffer = [];
+      smoother.reset(box.x, box.y);
+      hudState.textContent = 'OPEN';
+      hudResult.textContent = '拖曳方塊進虛線框放開';
+      hudResult.style.color = '#f8fafc';
+    }
+
+    btnA.onclick = () => {
+      mode = 'A';
+      btnA.className = 'active-a';
+      btnB.className = '';
+      resetBox();
+    };
+    btnB.onclick = () => {
+      mode = 'B';
+      btnB.className = 'active-b';
+      btnA.className = '';
+      resetBox();
+    };
+    btnReset.onclick = resetBox;
+
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height,
+      };
+    }
+
+    function beginPinch(px, py) {
+      if (Math.hypot(px - box.x, py - box.y) <= box.size * 0.85) {
+        box.dragging = true;
+        fsmState = 'PINCHING';
+        historyBuffer = [{ t: performance.now(), x: box.x, y: box.y }];
+        smoother.reset(box.x, box.y);
+      }
+    }
+
+    function endPinch() {
+      if (!box.dragging) return;
+      box.dragging = false;
+      const now = performance.now();
+      if (mode === 'A') {
+        // Simulate real finger-drift snap on release in naive MediaPipe code
+        const angle = (now % 628) / 100;
+        box.x += Math.cos(angle) * 74 + 42;
+        box.y += Math.sin(angle) * 62 - 28;
+      } else {
+        // Orikata 100ms pre-release coordinate lock
+        const targetTime = now - 100;
+        let locked = historyBuffer[0] || { x: box.x, y: box.y };
+        for (const item of historyBuffer) {
+          if (item.t <= targetTime) locked = item;
+        }
+        box.x = locked.x;
+        box.y = locked.y;
+        fsmState = 'LOCKED_100MS';
+      }
+
+      const inside =
+        Math.abs(box.x - target.x) <= (target.size - box.size * 0.4) / 2 &&
+        Math.abs(box.y - target.y) <= (target.size - box.size * 0.4) / 2;
+
+      if (inside) {
+        lockCount++;
+        resultBanner = { text: 'LOCKED ✅ 精準定格', color: '#34d399', timer: 90 };
+        hudResult.textContent = 'LOCKED ✅';
+        hudResult.style.color = '#34d399';
+      } else {
+        missCount++;
+        resultBanner = { text: 'MISS ❌ 放手飄移飛出', color: '#f87171', timer: 90 };
+        hudResult.textContent = 'MISS ❌';
+        hudResult.style.color = '#f87171';
+      }
+      hudScore.textContent = `${missCount} / ${lockCount}`;
+      setTimeout(() => { if (!box.dragging) fsmState = 'OPEN'; }, 450);
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      const p = getCanvasCoords(e);
+      pointer.x = p.x; pointer.y = p.y; pointer.down = true;
+      beginPinch(p.x, p.y);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!pointer.down) return;
+      const p = getCanvasCoords(e);
+      pointer.x = p.x; pointer.y = p.y;
+    });
+    window.addEventListener('mouseup', () => {
+      if (!pointer.down) return;
+      pointer.down = false;
+      endPinch();
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const p = getCanvasCoords(e);
+      pointer.x = p.x; pointer.y = p.y; pointer.down = true;
+      beginPinch(p.x, p.y);
+    }, { passive: false });
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const p = getCanvasCoords(e);
+      pointer.x = p.x; pointer.y = p.y;
+    }, { passive: false });
+    canvas.addEventListener('touchend', () => {
+      pointer.down = false;
+      endPinch();
+    });
+
+    // Optional real client-side MediaPipe Hands webcam tracking
+    btnCam.onclick = async () => {
+      if (camActive) return;
+      btnCam.textContent = '載入本地 MediaPipe 模型中...';
+      try {
+        await loadScript('https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js');
+        await loadScript('https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js');
+        const videoEl = document.getElementById('webcam');
+        const hands = new window.Hands({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+        hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.65, minTrackingConfidence: 0.6 });
+        let prevPinch = false;
+        hands.onResults((res) => {
+          if (!res.multiHandLandmarks || !res.multiHandLandmarks.length) return;
+          const lm = res.multiHandLandmarks[0];
+          const thumb = lm[4], index = lm[8];
+          const dist = Math.hypot(thumb.x - index.x, thumb.y - index.y);
+          const cx = (1 - (thumb.x + index.x) / 2) * canvas.width;
+          const cy = ((thumb.y + index.y) / 2) * canvas.height;
+          pointer.x = cx; pointer.y = cy;
+          // Mode B uses Hysteresis thresholds (pinch < 0.045, release > 0.075); Mode A uses naive single threshold 0.06
+          const pinchNow = mode === 'B'
+            ? (prevPinch ? dist < 0.075 : dist < 0.045)
+            : (dist < 0.06);
+          if (pinchNow && !prevPinch) beginPinch(cx, cy);
+          if (!pinchNow && prevPinch) endPinch();
+          prevPinch = pinchNow;
+        });
+        const camera = new window.Camera(videoEl, {
+          onFrame: async () => { await hands.send({ image: videoEl }); },
+          width: 640, height: 480
+        });
+        await camera.start();
+        camActive = true;
+        btnCam.classList.add('on');
+        btnCam.textContent = '鏡頭追蹤運行中（100% 本地不離機）';
+      } catch (err) {
+        btnCam.textContent = '鏡頭啟動失敗（請改用滑鼠/觸控實測）';
+      }
+    };
+
+    function loadScript(src) {
+      return new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = src; s.onload = res; s.onerror = rej;
+        document.head.appendChild(s);
+      });
+    }
+
+    function loop(now) {
+      // Simulate raw sensor jitter when dragging
+      const jitterX = (Math.sin(now * 0.047) * 11 + Math.cos(now * 0.113) * 8);
+      const jitterY = (Math.cos(now * 0.053) * 11 + Math.sin(now * 0.097) * 8);
+      const rawX = pointer.x + jitterX;
+      const rawY = pointer.y + jitterY;
+
+      if (box.dragging) {
+        if (mode === 'A') {
+          box.x = rawX;
+          box.y = rawY;
+          hudJitter.textContent = `${Math.hypot(jitterX, jitterY).toFixed(1)} px (未濾波)`;
+        } else {
+          const f = smoother.filter(rawX, rawY, now);
+          box.x = f.x;
+          box.y = f.y;
+          historyBuffer.push({ t: now, x: f.x, y: f.y });
+          if (historyBuffer.length > 30) historyBuffer.shift();
+          hudJitter.textContent = `${Math.hypot(f.x - pointer.x, f.y - pointer.y).toFixed(1)} px (1€ 濾波中)`;
+        }
+        trail.push({ x: box.x, y: box.y });
+        if (trail.length > 28) trail.shift();
+      } else {
+        hudJitter.textContent = '0.0 px';
+      }
+
+      hudState.textContent = fsmState;
+
+      // Render canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Subtle grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 48) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 48) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      // Target dashed zone
+      ctx.save();
+      ctx.setLineDash([10, 8]);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = mode === 'A' ? 'rgba(248, 113, 113, 0.65)' : 'rgba(52, 211, 153, 0.78)';
+      ctx.strokeRect(target.x - target.size / 2, target.y - target.size / 2, target.size, target.size);
+      ctx.fillStyle = mode === 'A' ? 'rgba(248, 113, 113, 0.06)' : 'rgba(52, 211, 153, 0.08)';
+      ctx.fillRect(target.x - target.size / 2, target.y - target.size / 2, target.size, target.size);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('目標定格框 TARGET', target.x, target.y - target.size / 2 - 14);
+      ctx.restore();
+
+      // Trail
+      if (trail.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(trail[0].x, trail[0].y);
+        for (let i = 1; i < trail.length; i++) ctx.lineTo(trail[i].x, trail[i].y);
+        ctx.strokeStyle = mode === 'A' ? 'rgba(248, 113, 113, 0.65)' : 'rgba(52, 211, 153, 0.75)';
+        ctx.lineWidth = mode === 'A' ? 2.5 : 4;
+        ctx.stroke();
+      }
+
+      // Draggable box
+      ctx.save();
+      ctx.fillStyle = mode === 'A' ? '#ef4444' : '#10b981';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = mode === 'A' ? 'rgba(239, 68, 68, 0.45)' : 'rgba(16, 185, 129, 0.45)';
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.roundRect(box.x - box.size / 2, box.y - box.size / 2, box.size, box.size, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(box.dragging ? 'PINCH' : 'DRAG ME', box.x, box.y);
+      ctx.restore();
+
+      // Banner
+      if (resultBanner.timer > 0) {
+        resultBanner.timer--;
+        ctx.save();
+        ctx.fillStyle = resultBanner.color;
+        ctx.font = '900 32px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(resultBanner.text, canvas.width / 2, 58);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="pureanvil-stage.css" />
+  <style>
+    .co-grid {
+      position: absolute;
+      top: 114px; left: 64px; right: 64px; bottom: 142px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .co-left {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .co-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      align-self: flex-start;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(220, 38, 38, 0.22);
+      border: 2px solid #ef4444;
+      color: #fecaca;
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .co-title {
+      font-size: 64px;
+      font-weight: 900;
+      line-height: 1.16;
+      color: #ffffff;
+      text-shadow: 0 12px 36px rgba(0,0,0,0.75);
+    }
+    .co-title span { color: #fde047; }
+    .co-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .co-pill {
+      padding: 12px 20px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      font-size: 22px;
+      font-weight: 800;
+      color: #e2e8f0;
+      opacity: 0.25;
+      transform: translateY(8px);
+      transition: all 0.25s ease;
+    }
+    .co-pill.lit {
+      opacity: 1;
+      transform: translateY(0);
+      border-color: #fbbf24;
+      color: #fef3c7;
+      background: rgba(120, 53, 15, 0.42);
+    }
+    .co-quote {
+      padding: 24px 28px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.88));
+      border-left: 6px solid #f97316;
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.45;
+      color: #fed7aa;
+    }
+    .co-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+    .phone-frame {
+      position: relative;
+      height: 750px;
+      aspect-ratio: 360 / 698;
+      border-radius: 34px;
+      padding: 12px;
+      background: linear-gradient(145deg, #334155, #0f172a);
+      border: 3px solid rgba(248, 113, 113, 0.65);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), 0 0 42px rgba(239, 68, 68, 0.22);
+    }
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #b91c1c;
+      position: relative;
+    }
+    .phone-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .phone-badge {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(8, 12, 20, 0.82);
+      border: 1.5px solid #34d399;
+      color: #6ee7b7;
+      font-size: 15px;
+      font-weight: 900;
+    }
+  </style>
+</head>
+<body class="stage-16x9">
+  <div class="pa-bg-grid"></div>
+
+  <div class="pa-topbar">
+    <div class="pa-brand-pill"><span class="pa-brand-dot"></span>PureAnvil｜純AI實測室</div>
+    <div class="pa-stage-heading">EP.02 COLD OPEN｜ORIKATA 隔空 3D 摺紙實測</div>
+    <div class="pa-step-pills">
+      <div class="pa-step-pill active-red">REAL DEMO</div>
+      <div class="pa-step-pill">LOCAL-FIRST</div>
+    </div>
+  </div>
+
+  <div class="co-grid">
+    <div class="co-left">
+      <div class="co-tag">Claude Code 打造｜純瀏覽器手勢互動</div>
+      <div class="co-title">對著空氣就能摺<br/><span>3D 摺紙巨龍？！</span></div>
+      <div class="co-pills">
+        <div class="co-pill" id="p1">免登入・免安裝</div>
+        <div class="co-pill" id="p2">影像 100% 不離機</div>
+        <div class="co-pill" id="p3">100+ 摺紙關卡</div>
+      </div>
+      <div class="co-quote">
+        「摺到一半手超痠想抓滑鼠⋯⋯<br/>但為什麼它比一般 AI 體感順這麼多？」
+      </div>
+    </div>
+
+    <div class="co-right">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <img id="demoImg" src="media_drop/orikata_frames/f_0001.jpg" alt="Orikata live demo" />
+          <div class="phone-badge">● 實機手勢錄影</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pa-subtitle-wrap">
+    <div class="pa-subtitle-pill" id="subBox">對著筆電鏡頭隔空摺紙真的很帥⋯⋯</div>
+  </div>
+
+  <script>
+    const subs = [
+      { s: 0.20, e: 6.10, t: '對著筆電鏡頭隔空摺紙真的很帥，但老實說，<span class="pa-hl">摺到一半我兩隻手就痠到想抓滑鼠了</span>' },
+      { s: 6.10, e: 12.60, t: '這個叫 <span class="pa-hl">Orikata</span> 的純 AI 網頁，打開不用登入、不用安裝' },
+      { s: 12.60, e: 18.40, t: '對著空氣就能捏起紙角、拉動摺疊、張手放開，從紙飛機一路摺到 <span class="pa-hl">3D 巨龍</span>' },
+      { s: 18.40, e: 23.80, t: '而且<span class="pa-hl">視訊畫面全程不離開你的電腦</span>' },
+    ];
+
+    window.setTime = function (t) {
+      if (t < 12.5) {
+        const idx = Math.min(450, Math.max(1, (Math.floor(t * 15) % 450) + 1));
+        document.getElementById('demoImg').src = `media_drop/orikata_frames/f_${String(idx).padStart(4, '0')}.jpg`;
+        document.querySelector('.phone-badge').textContent = '● 實機手勢錄影';
+      } else {
+        const idx = Math.min(239, Math.max(1, (Math.floor((t - 12.5) * 15) % 239) + 1));
+        document.getElementById('demoImg').src = `media_drop/orikata_dragon_frames/f_${String(idx).padStart(4, '0')}.jpg`;
+        document.querySelector('.phone-badge').textContent = '● 實錄｜3D 巨龍摺疊';
+      }
+
+      document.getElementById('p1').classList.toggle('lit', t >= 6.5);
+      document.getElementById('p2').classList.toggle('lit', t >= 10.0);
+      document.getElementById('p3').classList.toggle('lit', t >= 14.0);
+
+      let activeSub = subs[subs.length - 1].t;
+      for (const item of subs) {
+        if (t >= item.s && t <= item.e) { activeSub = item.t; break; }
+      }
+      document.getElementById('subBox').innerHTML = activeSub;
+    };
+  </script>
+</body>
+</html>

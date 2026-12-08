@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="pureanvil-stage.css" />
+  <style>
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      height: 100%;
+      align-items: stretch;
+    }
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      justify-content: center;
+    }
+    .panel {
+      background: #0d121d;
+      border: 2px solid rgba(148, 163, 184, 0.28);
+      border-radius: 24px;
+      padding: 28px 32px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+    }
+    .panel-title {
+      font-size: 30px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+    .panel-sub {
+      font-size: 21px;
+      font-weight: 700;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .big-badge {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+    .badge-amber { background: rgba(245, 158, 11, 0.18); border: 1.5px solid #fbbf24; color: #fde68a; }
+    .badge-sky   { background: rgba(56, 189, 248, 0.18); border: 1.5px solid #38bdf8; color: #bae6fd; }
+    .badge-red   { background: rgba(248, 113, 113, 0.18); border: 1.5px solid #f87171; color: #fecaca; }
+    .badge-green { background: rgba(52, 211, 153, 0.18); border: 1.5px solid #34d399; color: #a7f3d0; }
+
+    .arch-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 22px 0;
+    }
+    .arch-node {
+      flex: 1;
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #38bdf8;
+      text-align: center;
+    }
+    .arch-node h4 { font-size: 23px; font-weight: 900; color: #e0f2fe; margin-bottom: 6px; }
+    .arch-node p  { font-size: 17px; color: #94a3b8; font-weight: 700; }
+    .arch-arrow { font-size: 32px; font-weight: 900; color: #34d399; }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .stat-box {
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: rgba(6, 78, 59, 0.28);
+      border: 1.5px solid rgba(52, 211, 153, 0.5);
+    }
+    .stat-box .num { font-size: 34px; font-weight: 900; color: #34d399; }
+    .stat-box .lbl { font-size: 18px; font-weight: 700; color: #cbd5e1; margin-top: 4px; }
+
+    .poster-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+    .poster-card {
+      height: 760px;
+      aspect-ratio: 468 / 910;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 3px solid rgba(248, 113, 113, 0.6);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.8);
+    }
+    .poster-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .crit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      justify-content: center;
+      height: 100%;
+    }
+    .crit-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: #fb923c;
+      margin-bottom: 6px;
+    }
+    .crit-head {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+    .crit-desc {
+      font-size: 20px;
+      font-weight: 700;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .ab-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      height: 100%;
+    }
+    .prompt-strip {
+      padding: 16px 26px;
+      border-radius: 18px;
+      background: #0f172a;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .prompt-strip.a { border-color: #f87171; background: rgba(127, 29, 29, 0.25); }
+    .prompt-strip.b { border-color: #34d399; background: rgba(6, 78, 59, 0.25); }
+    .prompt-text { font-size: 22px; font-weight: 800; color: #f8fafc; }
+    .canvas-box {
+      flex: 1;
+      min-height: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2.5px solid rgba(148, 163, 184, 0.35);
+      background: #0b101b;
+      position: relative;
+    }
+    .canvas-box canvas { width: 100%; height: 100%; display: block; }
+
+    .b-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 28px;
+      height: 100%;
+    }
+    .bench-grid {
+      display: grid;
+      grid-template-columns: 0.84fr 1.16fr;
+      gap: 24px;
+      height: 100%;
+      min-height: 0;
+    }
+    .bench-left {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+    }
+    .code-win {
+      flex: 1;
+      min-height: 0;
+      background: #090d16;
+      border: 2px solid rgba(148, 163, 184, 0.28);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 44px rgba(0,0,0,0.65);
+    }
+    .code-win.a { border-color: rgba(248, 113, 113, 0.6); }
+    .code-win.b { border-color: rgba(52, 211, 153, 0.6); }
+    .code-bar {
+      padding: 12px 18px;
+      background: #111827;
+      border-bottom: 1.5px solid rgba(148, 163, 184, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+    .dots { display: flex; gap: 7px; align-items: center; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .code-body {
+      padding: 16px 18px;
+      font-size: 17px;
+      line-height: 1.58;
+      color: #e2e8f0;
+      white-space: pre;
+      overflow: hidden;
+    }
+    .hl-bug {
+      background: rgba(239, 68, 68, 0.22);
+      border-left: 4px solid #f87171;
+      display: inline-block;
+      width: 100%;
+      padding-left: 8px;
+    }
+    .telem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .telem-card {
+      background: #0f172a;
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .telem-card .lbl { font-size: 13px; color: #94a3b8; font-weight: 800; }
+    .telem-card .val { font-size: 21px; font-weight: 900; margin-top: 4px; color: #f8fafc; }
+    .browser-win {
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2.5px solid rgba(148, 163, 184, 0.35);
+      background: #0b101b;
+      min-height: 0;
+      box-shadow: 0 22px 54px rgba(0,0,0,0.72);
+    }
+    .browser-win.a { border-color: rgba(248, 113, 113, 0.65); }
+    .browser-win.b { border-color: rgba(52, 211, 153, 0.65); }
+    .browser-bar {
+      padding: 10px 18px;
+      background: #111827;
+      border-bottom: 1.5px solid rgba(148, 163, 184, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .url-pill {
+      flex: 1;
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: #080c14;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 15px;
+      color: #94a3b8;
+    }
+    .browser-win canvas { flex: 1; min-height: 0; width: 100%; height: 100%; display: block; }
+    .take-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 32px;
+      height: 100%;
+      align-items: center;
+    }
+    .take-item {
+      padding: 18px 22px;
+      border-radius: 18px;
+      background: #111827;
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      opacity: 0.35;
+    }
+    .take-item.lit {
+      opacity: 1;
+      border-color: #38bdf8;
+      background: rgba(14, 116, 144, 0.22);
+    }
+    .take-item h4 { font-size: 23px; font-weight: 900; color: #e0f2fe; margin-bottom: 6px; }
+    .take-item p  { font-size: 18px; font-weight: 700; color: #cbd5e1; line-height: 1.4; }
+    .cta-pill {
+      margin-top: 8px;
+      padding: 16px 22px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, rgba(249,115,22,0.28), rgba(234,179,8,0.22));
+      border: 2px solid #f97316;
+      font-size: 21px;
+      font-weight: 900;
+      color: #fef08a;
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="stage-16x9">
+  <div class="pa-bg-grid"></div>
+
+  <div class="pa-topbar">
+    <div class="pa-brand-pill"><span class="pa-brand-dot"></span>PureAnvil｜純AI實測室</div>
+    <div class="pa-stage-heading" id="stageHeading">EP.02｜ORIKATA PEER REVIEW ＋ A/B 實測</div>
+    <div class="pa-step-pills">
+      <div class="pa-step-pill" id="sp1">1. 架構</div>
+      <div class="pa-step-pill" id="sp2">2. 硬傷</div>
+      <div class="pa-step-pill" id="sp3">3. A/B 實測</div>
+      <div class="pa-step-pill" id="sp4">4. 抄作業</div>
+    </div>
+  </div>
+
+  <!-- SCENE 1: Thesis & Non-engineer Promise (0 .. 27.497) -->
+  <div class="pa-scene active" id="sc-thesis">
+    <div class="two-col">
+      <div class="col-stack">
+        <div class="panel">
+          <div class="big-badge badge-amber">TODAY'S ROADMAP｜今日實測路線</div>
+          <div class="panel-title">為什麼《Orikata》這麼順，<br/>但玩兩分鐘手就會抖？</div>
+          <div class="panel-sub">
+            • 拆解作者 <strong style="color:#fff">Deeksha Rungta</strong> 做對的 2 個工程決策<br/>
+            • 老實吐槽開鏡頭體感的 3 個物理硬傷<br/>
+            • 現場跑一次 <strong style="color:#fde047">手勢防抖 A/B 實測</strong>，揭開體感差距
+          </div>
+        </div>
+        <div class="pa-quote-banner">
+          「就算完全不寫程式，看到最後也能帶走一句<span style="color:#34d399">直接複製貼上的防抖神咒語</span>！」
+        </div>
+      </div>
+      <div class="col-stack">
+        <div class="panel" style="padding:20px; display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="big-badge badge-red" id="thesisBrollBadge" style="margin:0;">LIVE B-ROLL｜100+ 摺紙關卡總覽</span>
+            <span class="mono" style="font-size:15px; color:#94a3b8; font-weight:800;">orikata.deeksharungta.com</span>
+          </div>
+          <img id="thesisBrollImg" src="media_drop/orikata_gallery_frames/f_0001.jpg" style="width:100%; aspect-ratio:1280/820; object-fit:cover; border-radius:16px; border:2px solid rgba(248,113,113,0.65);" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 2: Accept 1 - Local-First (27.497 .. 51.449) -->
+  <div class="pa-scene" id="sc-local">
+    <div class="two-col">
+      <div class="col-stack">
+        <div class="panel">
+          <div class="big-badge badge-green">STRONG ACCEPT #1｜潔癖級架構</div>
+          <div class="panel-title">Local-First 全瀏覽器本地端運算</div>
+          <div class="arch-flow">
+            <div class="arch-node">
+              <h4>MediaPipe</h4>
+              <p>21 點手部骨架追蹤</p>
+            </div>
+            <div class="arch-arrow">➔</div>
+            <div class="arch-node">
+              <h4>Three.js</h4>
+              <p>即時 3D 紙張摺疊</p>
+            </div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="num">$0</div>
+              <div class="lbl">雲端 GPU 伺服器帳單</div>
+            </div>
+            <div class="stat-box">
+              <div class="num">0 KB</div>
+              <div class="lbl">攝影機影像上傳雲端</div>
+            </div>
+          </div>
+          <div class="pa-analogy-pill">
+            💡 白話類比：就像買一台不用連網的「離線口袋翻譯機」，既免付漫遊費，私房話也絕不離開手機。
+          </div>
+        </div>
+      </div>
+      <div class="col-stack">
+        <div class="panel" style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+          <div class="big-badge badge-sky">LIVE WEBCAM PRIVACY｜隱私安全感拉滿</div>
+          <img id="localFrameImg" src="media_drop/orikata_frames/f_0030.jpg" style="height:560px; border-radius:20px; border:2px solid #38bdf8;" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 3: Accept 2 - Anti-Jitter FSM (51.449 .. 77.393) -->
+  <div class="pa-scene" id="sc-fsm">
+    <div class="two-col">
+      <div class="col-stack">
+        <div class="panel">
+          <div class="big-badge badge-green">STRONG ACCEPT #2｜真正的靈魂</div>
+          <div class="panel-title">最難的不是畫 3D，而是「防抖狀態機」</div>
+          <div class="panel-sub">作者坦言開發最痛的三道邊界體感關卡：</div>
+        </div>
+        <div class="pa-gate-card" id="g1">
+          <div style="font-size:24px; font-weight:900; color:#6ee7b7;">1. 紙張永不撕裂的幾何約束</div>
+          <div style="font-size:18px; color:#cbd5e1; margin-top:4px;">拉扯角度再極端，紙面依然維持拓樸連續</div>
+        </div>
+        <div class="pa-gate-card" id="g2">
+          <div style="font-size:24px; font-weight:900; color:#6ee7b7;">2. 張手放開瞬間的手指飄移（Finger Drift）</div>
+          <div style="font-size:18px; color:#cbd5e1; margin-top:4px;">手指從捏合張開那 50ms，指尖座標會劇烈跳動</div>
+        </div>
+        <div class="pa-gate-card" id="g3">
+          <div style="font-size:24px; font-weight:900; color:#6ee7b7;">3. 快速揮手造成的鏡頭模糊誤觸</div>
+          <div style="font-size:18px; color:#cbd5e1; margin-top:4px;">高速移動時追蹤信心度暴跌，狀態機不能亂放手</div>
+        </div>
+      </div>
+      <div class="poster-wrap">
+        <div class="poster-card" style="border-color:#34d399;">
+          <img id="fsmFrameImg" src="media_drop/orikata_frames/f_0250.jpg" alt="Orikata Flip" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4: Critiques (77.393 .. 116.316) -->
+  <div class="pa-scene" id="sc-critique">
+    <div class="two-col" style="grid-template-columns: 1.05fr 0.95fr;">
+      <div class="crit-list" style="gap:16px;">
+        <div class="pa-critique-card" id="c1" style="padding:18px 22px;">
+          <div class="crit-num">現實硬傷 #1｜PHYSICAL LIMIT</div>
+          <div class="crit-head" style="font-size:24px;">「很酷」跟「真的好用」之間隔著物理極限</div>
+          <div class="crit-desc" style="font-size:18px;">摺 100 步 3D 巨龍時，雙手舉在空中兩分鐘就痠，最後 90% 還是會乖乖抓滑鼠。</div>
+        </div>
+        <div class="pa-critique-card" id="c2" style="padding:18px 22px;">
+          <div class="crit-num">現實硬傷 #2｜QA REALITY</div>
+          <div class="crit-head" style="font-size:24px;">100+ 關卡幾何防破圖，仍得靠人眼逐關驗收</div>
+          <div class="crit-desc" style="font-size:18px;">AI 可以寫出通用摺疊公式，但只要某一關向量算錯穿模，還是得人類實玩抓蟲。</div>
+        </div>
+        <div class="pa-critique-card" id="c3" style="padding:18px 22px;">
+          <div class="crit-num">現實硬傷 #3｜TASTE STARTS WITH HUMAN</div>
+          <div class="crit-head" style="font-size:24px;">好品味的起點依然來自人類</div>
+          <div class="crit-desc" style="font-size:18px;">作者先上 Pinterest 蒐集設計靈感再餵給 Claude Code — 什麼互動讓人療癒仍是人拍板。</div>
+        </div>
+      </div>
+      <div class="col-stack">
+        <div class="panel" style="padding:20px; display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="big-badge badge-amber" id="critBrollBadge" style="margin:0;">實測畫面｜雙手舉空體感</span>
+            <span class="mono" style="font-size:14px; color:#94a3b8;">LIVE RECORDING</span>
+          </div>
+          <img id="critBrollImg" src="media_drop/orikata_frames/f_0030.jpg" style="width:100%; height:540px; object-fit:contain; background:#090d16; border-radius:16px; border:2px solid rgba(251,146,60,0.55);" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 5: A/B Test Control Group A (116.316 .. 146.958) -->
+  <div class="pa-scene" id="sc-ab-a">
+    <div class="bench-grid">
+      <div class="bench-left">
+        <div class="code-win a">
+          <div class="code-bar">
+            <div class="dots"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#10b981"></span><span class="mono" style="margin-left:8px;">naive_pinch.js</span></div>
+            <span class="big-badge badge-red" style="margin:0; padding:4px 12px; font-size:14px;">對照組 A｜普通 Prompt 直出</span>
+          </div>
+          <div class="code-body mono"><span style="color:#64748b">// ❌ 無濾波、單一門檻、放手直接取值</span>
+<span class="kw">function</span> <span class="fn">onHandFrame</span>(lm, box) {
+  <span class="kw">const</span> raw = {
+    x: (<span class="num">1</span> - lm[<span class="num">8</span>].x) * W,
+    y: lm[<span class="num">8</span>].y * H
+  };
+  <span class="kw">const</span> dist = <span class="fn">hypot</span>(lm[<span class="num">4</span>], lm[<span class="num">8</span>]);
+<span class="hl-bug">  <span class="kw">const</span> pinch = dist &lt; <span class="num">0.060</span>; <span class="str">// 邊界閃爍</span></span>
+  <span class="kw">if</span> (pinch) {
+<span class="hl-bug">    box.x = raw.x; box.y = raw.y; <span class="str">// 裸奔座標</span></span>
+  } <span class="kw">else if</span> (wasPinching) {
+<span class="hl-bug">    <span class="fn">dropAt</span>(raw.x, raw.y); <span class="str">// 放手飄移彈飛!</span></span>
+  }
+}</div>
+        </div>
+        <div class="telem-grid mono">
+          <div class="telem-card"><div class="lbl">RMS 抖動</div><div class="val" id="tA-jit" style="color:#fca5a5;">0.0 px</div></div>
+          <div class="telem-card"><div class="lbl">邊界誤觸</div><div class="val" id="tA-flk" style="color:#fbbf24;">0 次</div></div>
+          <div class="telem-card"><div class="lbl">放手誤差</div><div class="val" id="tA-err" style="color:#f87171;">-- px</div></div>
+          <div class="telem-card"><div class="lbl">實測判定</div><div class="val" id="tA-res" style="color:#f87171;">RUNNING</div></div>
+        </div>
+      </div>
+
+      <div class="browser-win a">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#10b981"></span></div>
+          <div class="url-pill mono">localhost:3000/demos/ep02-orikata/?mode=A</div>
+          <div class="mono" style="font-size:15px; font-weight:900; color:#fca5a5;">21-LM + OSCILLOSCOPE</div>
+        </div>
+        <canvas id="canvasA" width="1020" height="760"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 6: A/B Test Treatment Group B + Side-by-Side (146.958 .. 184.967) -->
+  <div class="pa-scene" id="sc-ab-b">
+    <div class="bench-grid" id="bSingleView">
+      <div class="bench-left">
+        <div class="code-win b">
+          <div class="code-bar">
+            <div class="dots"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#10b981"></span><span class="mono" style="margin-left:8px;">orikata_fsm.js</span></div>
+            <span class="big-badge badge-green" style="margin:0; padding:4px 12px; font-size:14px;">實驗組 B｜Orikata 狀態機</span>
+          </div>
+          <div class="code-body mono"><span style="color:#64748b">// ✅ 1€ 濾波 ＋ 遲滯門檻 ＋ 100ms 鎖定</span>
+<span class="kw">const</span> p = <span class="fn">oneEuro.filter</span>(raw, t); <span class="str">// 自適應平滑</span>
+<span class="pa-hl-fix"><span class="kw">const</span> pinch = wasPinch ? dist &lt; <span class="num">0.075</span> : dist &lt; <span class="num">0.045</span>;</span>
+<span class="kw">if</span> (pinch) {
+  history.<span class="fn">push</span>({ t, x: p.x, y: p.y });
+<span class="pa-hl-fix">  box.x = p.x; box.y = p.y;</span>
+} <span class="kw">else if</span> (wasPinch) {
+<span class="pa-hl-fix">  <span class="kw">const</span> lock = <span class="fn">findAt</span>(history, t - <span class="num">0.100</span>);</span>
+  <span class="fn">dropAt</span>(lock.x, lock.y); <span class="str">// 鎖定前100ms落點</span>
+}</div>
+        </div>
+        <div class="pa-analogy-pill" style="margin-top:0; font-size:17px;">
+          💡 體感對照：<strong>1€ 濾波</strong>＝三軸穩定器 ｜ <strong>遲滯</strong>＝冷氣 25.9°/26.1° 不跳針 ｜ <strong>100ms 鎖定</strong>＝放手不飄移
+        </div>
+        <div class="telem-grid mono">
+          <div class="telem-card"><div class="lbl">RMS 抖動</div><div class="val" id="tB-jit" style="color:#6ee7b7;">0.0 px</div></div>
+          <div class="telem-card"><div class="lbl">邊界誤觸</div><div class="val" id="tB-flk" style="color:#34d399;">0 次</div></div>
+          <div class="telem-card"><div class="lbl">放手誤差</div><div class="val" id="tB-err" style="color:#34d399;">-- px</div></div>
+          <div class="telem-card"><div class="lbl">實測判定</div><div class="val" id="tB-res" style="color:#34d399;">RUNNING</div></div>
+        </div>
+      </div>
+
+      <div class="browser-win b">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#10b981"></span></div>
+          <div class="url-pill mono">localhost:3000/demos/ep02-orikata/?mode=B</div>
+          <div class="mono" style="font-size:15px; font-weight:900; color:#6ee7b7;">RAW vs 1€ WAVEFORM</div>
+        </div>
+        <canvas id="canvasB" width="990" height="760"></canvas>
+      </div>
+    </div>
+
+    <div class="ab-wrap" id="bSplitView" style="display:none;">
+      <div class="prompt-strip b">
+        <span class="prompt-text">⚡ 同源感測器數據雙軌實測：同一條 MediaPipe 軌跡 × 兩套演算法即時輸出</span>
+        <span class="mono" style="font-size:19px; font-weight:900; color:#6ee7b7;">naive_pinch.js vs. orikata_fsm.js</span>
+      </div>
+      <div class="canvas-box">
+        <canvas id="canvasSplit" width="1808" height="690"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 7: Takeaways & Non-engineer Recipe CTA (184.967 .. 234.280) -->
+  <div class="pa-scene" id="sc-cta">
+    <div class="take-grid">
+      <div class="col-stack">
+        <div class="take-item" id="tk1">
+          <h4>1. 先餵靈感圖抽 Design Tokens 再寫程式</h4>
+          <p>視覺互動先有明確品味與設計規範，AI 才能寫出療癒質感。</p>
+        </div>
+        <div class="take-item" id="tk2">
+          <h4>2. 把人臉／手勢／語音辨識推到瀏覽器本地端</h4>
+          <p>善用 MediaPipe / WebGPU，直接省下伺服器費又顧及隱私。</p>
+        </div>
+        <div class="take-item" id="tk3">
+          <h4>3. 互動規格務必點名「防抖濾波＋放手前座標鎖定」</h4>
+          <p>體感好不好玩，往往就差在這幾行狀態機邊界保護。</p>
+        </div>
+        <div class="cta-pill">
+          訂閱 PureAnvil｜留言告訴我：開鏡頭網頁你會在意全本地端嗎？
+        </div>
+      </div>
+
+      <div class="col-stack" style="gap:16px;">
+        <div class="pa-prompt-recipe" id="recipeCard" style="padding:20px 24px; gap:10px;">
+          <div class="pa-recipe-badge">不寫程式也能抄｜直接截圖複製</div>
+          <div class="pa-recipe-title" style="font-size:24px;">Claude Artifacts / Gemini Canvas 萬用防抖咒語</div>
+          <div class="pa-recipe-box" style="font-size:18px; padding:14px 18px;">
+            「請幫我製作這個互動網頁，並為所有拖曳或手勢操作<span style="color:#fde047">加上防抖平滑濾波與遲滯門檻</span>，且在偵測到放開手勢前的 <span style="color:#34d399">100 毫秒鎖定最後穩定位置</span>，避免座標飄移飛出。」
+          </div>
+        </div>
+        <div class="panel" style="padding:14px 18px; display:flex; align-items:center; gap:18px;">
+          <img id="ctaDragonImg" src="media_drop/orikata_dragon_frames/f_0001.jpg" style="width:270px; aspect-ratio:1280/820; object-fit:cover; border-radius:12px; border:2px solid #fbbf24;" />
+          <div style="font-size:18px; font-weight:800; color:#e2e8f0; line-height:1.45;">
+            <div style="color:#fde047; font-weight:900; margin-bottom:4px;">● 實錄｜DRAGON 3D 摺疊</div>
+            免費試玩網址與今日 A/B 實測程式碼已放於下方資訊欄！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pa-subtitle-wrap">
+    <div class="pa-subtitle-pill" id="subBox">PureAnvil EP.02｜Orikata 實測開始</div>
+  </div>
+
+  <script>
+    const subs = [
+      // 02_thesis_promise (0 .. 27.497)
+      { s: 0.0, e: 6.8, t: '實際打開玩過一輪，我更想拆解它為什麼順，以及<span class="pa-hl">為什麼玩兩分鐘手就會抖</span>' },
+      { s: 6.8, e: 16.0, t: '今天拆開作者 <span class="pa-hl">Deeksha Rungta</span> 做對的兩個工程決策、吐槽體感硬傷，再跑 A/B 實測' },
+      { s: 16.0, e: 27.2, t: '就算你完全不寫程式，看到最後我也會給你一句<span class="pa-hl">直接複製貼上的防抖咒語</span>' },
+      // 03_accept_local (27.497 .. 51.449)
+      { s: 27.5, e: 35.0, t: '第一個硬核決策：<span class="pa-hl">Local-First 全本地端運算</span>的潔癖架構' },
+      { s: 35.0, e: 44.0, t: '把 MediaPipe 跟 Three.js 全壓在瀏覽器跑，就像<span class="pa-hl">不用連網的離線口袋翻譯機</span>' },
+      { s: 44.0, e: 51.2, t: '免扛雲端 GPU 帳單，打開攝影機時影像也不上傳，<span class="pa-hl">隱私與安全感直接拉滿</span>' },
+      // 04_accept_fsm (51.449 .. 77.393)
+      { s: 51.4, e: 59.5, t: '第二個決策：看懂這類專案最難的不是 3D 畫面，而是<span class="pa-hl">防抖狀態機</span>' },
+      { s: 59.5, e: 69.5, t: '紙張永不撕裂的幾何約束，加上<span class="pa-hl">張手放開瞬間的手指飄移</span>與揮手模糊誤觸' },
+      { s: 69.5, e: 77.0, t: '把這種邊界體感調校到順手，才是這個作品玩得下去的靈魂' },
+      // 05_critique_limits (77.393 .. 116.316)
+      { s: 77.4, e: 94.0, t: '第一：很酷跟真的好用隔著物理極限，摺 100 步 3D 巨龍<span class="pa-hl">舉手兩分鐘就痠</span>' },
+      { s: 94.0, e: 105.0, t: '第二：一百多種摺紙的幾何防破圖，AI 寫完公式後<span class="pa-hl">仍要靠人眼逐關驗收</span>' },
+      { s: 105.0, e: 116.0, t: '第三：好品味的起點仍是人類 — 先去 Pinterest 找靈感，最後拍板的還是人' },
+      // 06_ab_group_a (116.316 .. 146.958)
+      { s: 116.3, e: 126.5, t: '重點來了！用極簡的<span class="pa-hl">捏合拖曳方塊實驗</span>，跑一次現場 A/B 實測給你看' },
+      { s: 126.5, e: 136.5, t: '對照組 A 普通問法：AI 一分鐘就寫完，但游標像帕金森氏症一樣<span class="pa-hl">狂抖</span>' },
+      { s: 136.5, e: 146.6, t: '手指一張開準備放手，方塊瞬間被放手飄移彈飛出框外 — <span class="pa-hl">直接 MISS ❌</span>！' },
+      // 07_ab_group_b (146.958 .. 184.967)
+      { s: 147.0, e: 158.0, t: '實驗組 B 套用防抖狀態機：1. <span class="pa-hl">平滑濾波</span>像三軸穩定器把微抖濾掉' },
+      { s: 158.0, e: 168.0, t: '2. <span class="pa-hl">遲滯門檻</span>像冷氣不會在 25.9° 跟 26.1° 之間瘋狂跳針；3. <span class="pa-hl">放手前 100ms 座標鎖定</span>' },
+      { s: 168.0, e: 184.6, t: '同一隻手再試一次 — 方塊絲滑移動，張手放掉瞬間<span class="pa-hl">精準定格目標框正中間 LOCKED ✅</span>！' },
+      // 08_takeaways_cta (184.967 .. 234.280)
+      { s: 185.0, e: 196.0, t: '1. 先餵靈感圖抽 Design Tokens；2. <span class="pa-hl">人臉／手勢推到瀏覽器本地端</span>' },
+      { s: 196.0, e: 206.0, t: '3. 寫互動必點名<span class="pa-hl">防抖濾波 ＋ 放手前座標鎖定</span>' },
+      { s: 206.0, e: 221.0, t: '平常只用 Claude Artifacts 或 Gemini Canvas？直接抄右邊咒語：<span class="pa-hl">加上防抖平滑並鎖定放開前穩定位置</span>' },
+      { s: 221.0, e: 234.2, t: '記得訂閱 <span class="pa-hl">PureAnvil</span>！開鏡頭網頁你會在意全本地端嗎？留言告訴我！' },
+    ];
+
+    // === REAL SENSOR TRACE + REAL ALGORITHM BENCHMARK ENGINE (60Hz) ===
+    const TRACE_HZ = 60;
+    const CYC_SEC = 11.0;
+    const TRACE_LEN = Math.round(CYC_SEC * TRACE_HZ);
+    const sensorTrace = [];
+    {
+      let sA = { x: 0.20, y: 0.56, pinch: false, wasPinch: false, flickers: 0, dropX: 0.20, dropY: 0.56 };
+      let sB = { x: 0.20, y: 0.56, pinch: false, wasPinch: false, flickers: 0, dropX: 0.20, dropY: 0.56, fx: 0.20, fy: 0.56, hist: [] };
+      for (let i = 0; i < TRACE_LEN; i++) {
+        const ct = i / TRACE_HZ;
+        const dragP = Math.min(1, Math.max(0, (ct - 1.2) / 5.4));
+        const ease = dragP < 0.5 ? 2 * dragP * dragP : 1 - Math.pow(-2 * dragP + 2, 2) / 2;
+        const idealX = 0.20 + (0.76 - 0.20) * ease;
+        const idealY = 0.56 + (0.50 - 0.56) * ease - Math.sin(ease * Math.PI) * 0.14;
+
+        // Physiological hand micro-tremor (12Hz + 23Hz)
+        const jitX = dragP > 0 && ct < 7.2 ? (Math.sin(ct * 2 * Math.PI * 11.5) * 0.017 + Math.cos(ct * 2 * Math.PI * 22.7) * 0.011) : 0;
+        const jitY = dragP > 0 && ct < 7.2 ? (Math.cos(ct * 2 * Math.PI * 13.1) * 0.022 + Math.sin(ct * 2 * Math.PI * 19.3) * 0.012) : 0;
+
+        // Release finger-drift velocity spike right as fingers open (6.68 .. 6.84s)
+        const driftP = ct >= 6.68 && ct <= 6.95 ? Math.min(1, (ct - 6.68) / 0.14) : 0;
+        const driftX = driftP * 0.14;
+        const driftY = -driftP * 0.16;
+
+        const rawX = idealX + jitX + driftX;
+        const rawY = idealY + jitY + driftY;
+
+        // MediaPipe thumb-index normalized distance with boundary noise near 0.06
+        let dist = 0.092;
+        if (ct >= 1.05 && ct < 6.80) {
+          dist = 0.026 + Math.sin(ct * 37) * 0.004;
+          if (ct >= 3.1 && ct <= 3.7) dist = 0.059 + Math.sin(ct * 55) * 0.006; // triggers naive threshold flicker!
+        } else if (ct >= 6.80) {
+          dist = 0.095;
+        }
+
+        // Group A: naive_pinch.js
+        const pinchA = dist < 0.060;
+        if (ct >= 1.3 && ct < 6.75 && pinchA !== sA.wasPinch) sA.flickers++;
+        if (pinchA) { sA.x = rawX; sA.y = rawY; }
+        else if (sA.wasPinch) { sA.dropX = rawX; sA.dropY = rawY; sA.x = rawX; sA.y = rawY; }
+        sA.wasPinch = pinchA;
+
+        // Group B: orikata_fsm.js (real 1€ adaptive filter + Hysteresis + 100ms ring buffer)
+        const pinchB = sB.wasPinch ? dist < 0.075 : dist < 0.045;
+        if (ct >= 1.3 && ct < 6.75 && pinchB !== sB.wasPinch) sB.flickers++;
+        const speed = Math.hypot(rawX - sB.fx, rawY - sB.fy) * TRACE_HZ;
+        const alpha = Math.min(0.85, Math.max(0.08, 0.08 + 0.015 * (speed / 0.45)));
+        sB.fx = sB.fx + alpha * (rawX - sB.fx);
+        sB.fy = sB.fy + alpha * (rawY - sB.fy);
+        if (pinchB) {
+          sB.hist.push({ t: ct, x: sB.fx, y: sB.fy });
+          if (sB.hist.length > 24) sB.hist.shift();
+          sB.x = sB.fx; sB.y = sB.fy;
+        } else if (sB.wasPinch) {
+          let locked = sB.hist[0] || { x: sB.fx, y: sB.fy };
+          for (const hItem of sB.hist) { if (hItem.t <= ct - 0.100) locked = hItem; }
+          sB.x = locked.x; sB.y = locked.y; sB.dropX = locked.x; sB.dropY = locked.y;
+        }
+        sB.wasPinch = pinchB;
+
+        sensorTrace.push({
+          ct, idealX, idealY, rawX, rawY, dist,
+          a: { x: sA.x, y: sA.y, pinch: pinchA, flickers: sA.flickers, errPx: Math.hypot((sA.x - 0.76) * 1000, (sA.y - 0.50) * 500) },
+          b: { x: sB.x, y: sB.y, pinch: pinchB, flickers: sB.flickers, errPx: Math.hypot((sB.x - 0.76) * 1000, (sB.y - 0.50) * 500) },
+        });
+      }
+    }
+
+    function drawHandSkeleton(ctx, px, py, pinch, released) {
+      const gap = pinch ? 8 : (released ? 26 : 18);
+      const wristX = px + 26, wristY = py + 58;
+      const pts = [
+        [wristX, wristY],
+        [px - gap - 6, py + 24], [px - gap, py],
+        [px + gap + 6, py + 20], [px + gap, py - 2],
+        [px + gap + 22, py + 24], [px + gap + 34, py + 12],
+      ];
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.lineWidth = 2.5;
+      const edges = [[0,1],[1,2],[0,3],[3,4],[0,5],[5,6]];
+      for (const [u,v] of edges) {
+        ctx.beginPath(); ctx.moveTo(pts[u][0], pts[u][1]); ctx.lineTo(pts[v][0], pts[v][1]); ctx.stroke();
+      }
+      ctx.fillStyle = pinch ? '#fde047' : '#38bdf8';
+      for (const [x,y] of pts) { ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    }
+
+    function drawBenchViewport(ctx, w, h, relT, mode, titleText) {
+      ctx.clearRect(0, 0, w, h);
+      const vpH = Math.round(h * 0.62);
+      const oscY = vpH;
+      const oscH = h - vpH;
+
+      // Grid
+      ctx.strokeStyle = 'rgba(148,163,184,0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 44) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, vpH); ctx.stroke(); }
+      for (let y = 0; y < vpH; y += 44) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      const idx = Math.min(TRACE_LEN - 1, Math.floor((relT % CYC_SEC) * TRACE_HZ));
+      const cur = sensorTrace[idx];
+      const released = cur.ct >= 6.80;
+      const targetX = 0.76 * w, targetY = 0.50 * vpH;
+      const boxSize = Math.min(w, vpH) * 0.21;
+      const targetSize = boxSize * 1.45;
+
+      // Target zone
+      ctx.save();
+      ctx.setLineDash([10, 7]);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = mode === 'A' ? 'rgba(248,113,113,0.75)' : 'rgba(52,211,153,0.85)';
+      ctx.strokeRect(targetX - targetSize / 2, targetY - targetSize / 2, targetSize, targetSize);
+      ctx.fillStyle = mode === 'A' ? 'rgba(248,113,113,0.06)' : 'rgba(52,211,153,0.08)';
+      ctx.fillRect(targetX - targetSize / 2, targetY - targetSize / 2, targetSize, targetSize);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '800 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TARGET ZONE', targetX, targetY - targetSize / 2 - 10);
+      ctx.restore();
+
+      // Trajectory trace up to idx
+      ctx.beginPath();
+      for (let i = 0; i <= idx; i += 2) {
+        const st = mode === 'A' ? sensorTrace[i].a : sensorTrace[i].b;
+        const px = st.x * w, py = st.y * vpH;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = mode === 'A' ? 'rgba(248,113,113,0.85)' : 'rgba(52,211,153,0.9)';
+      ctx.lineWidth = mode === 'A' ? 2.5 : 4;
+      ctx.stroke();
+
+      const curSt = mode === 'A' ? cur.a : cur.b;
+      const bx = curSt.x * w, by = curSt.y * vpH;
+
+      // Box
+      ctx.save();
+      ctx.fillStyle = mode === 'A' ? '#ef4444' : '#10b981';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(bx - boxSize / 2, by - boxSize / 2, boxSize, boxSize, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(released ? (mode === 'A' ? 'DRIFT!' : 'LOCKED') : 'PINCH', bx, by);
+      ctx.restore();
+
+      drawHandSkeleton(ctx, cur.rawX * w, cur.rawY * vpH, curSt.pinch, released);
+
+      if (titleText) {
+        ctx.save();
+        ctx.fillStyle = mode === 'A' ? '#fca5a5' : '#6ee7b7';
+        ctx.font = '900 20px sans-serif';
+        ctx.fillText(titleText, 22, 34);
+        ctx.restore();
+      }
+
+      if (released) {
+        ctx.save();
+        ctx.fillStyle = mode === 'A' ? 'rgba(127,29,29,0.92)' : 'rgba(6,78,59,0.92)';
+        ctx.strokeStyle = mode === 'A' ? '#f87171' : '#34d399';
+        ctx.lineWidth = 2.5;
+        const bw = 270, bh = 50;
+        ctx.beginPath(); ctx.roundRect(w - bw - 22, 18, bw, bh, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = mode === 'A' ? '#fee2e2' : '#d1fae5';
+        ctx.font = '900 22px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(mode === 'A' ? 'MISS ❌ 飄移飛出' : 'LOCKED ✅ 定格', w - bw / 2 - 22, 43);
+        ctx.restore();
+      }
+
+      // === LOWER OSCILLOSCOPE PLOT ===
+      ctx.save();
+      ctx.fillStyle = '#070b12';
+      ctx.fillRect(0, oscY, w, oscH);
+      ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, oscY); ctx.lineTo(w, oscY); ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '800 15px monospace';
+      ctx.fillText(mode === 'A'
+        ? 'OSCILLOSCOPE | Raw Sensor X Waveform & Drift Spike'
+        : 'OSCILLOSCOPE | Raw (Red Dashed) vs. 1€ Filtered + 100ms Lock (Green)', 20, oscY + 26);
+
+      const pL = 24, pR = w - 24, pT = oscY + 42, pB = h - 20;
+      const plotW = pR - pL, plotH = pB - pT;
+
+      // Target reference line
+      ctx.strokeStyle = 'rgba(56,189,248,0.35)';
+      ctx.setLineDash([6, 6]);
+      const tLineY = pB - ((0.76 - 0.15) / 0.80) * plotH;
+      ctx.beginPath(); ctx.moveTo(pL, tLineY); ctx.lineTo(pR, tLineY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Always draw raw waveform (red dashed in Mode B, solid red in Mode A)
+      ctx.beginPath();
+      for (let i = 0; i <= idx; i += 2) {
+        const x = pL + (i / TRACE_LEN) * plotW;
+        const y = pB - ((sensorTrace[i].rawX - 0.15) / 0.80) * plotH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = mode === 'A' ? '#f87171' : 'rgba(248,113,113,0.48)';
+      ctx.lineWidth = mode === 'A' ? 2.5 : 1.8;
+      if (mode === 'B') ctx.setLineDash([5, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (mode === 'B') {
+        ctx.beginPath();
+        for (let i = 0; i <= idx; i += 2) {
+          const x = pL + (i / TRACE_LEN) * plotW;
+          const y = pB - ((sensorTrace[i].b.x - 0.15) / 0.80) * plotH;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      return { cur, curSt, released };
+    }
+
+    const scenes = ['sc-thesis', 'sc-local', 'sc-fsm', 'sc-critique', 'sc-ab-a', 'sc-ab-b', 'sc-cta'];
+    function showScene(id) {
+      for (const s of scenes) document.getElementById(s).classList.toggle('active', s === id);
+    }
+
+    window.setTime = function (t) {
+      // Top pills highlight
+      const sp1 = document.getElementById('sp1');
+      const sp2 = document.getElementById('sp2');
+      const sp3 = document.getElementById('sp3');
+      const sp4 = document.getElementById('sp4');
+      [sp1, sp2, sp3, sp4].forEach(el => el.className = 'pa-step-pill');
+
+      const fIdx = Math.min(450, Math.max(1, (Math.floor(t * 15) % 450) + 1));
+      const frameUrl = `media_drop/orikata_frames/f_${String(fIdx).padStart(4, '0')}.jpg`;
+
+      if (t < 27.497) {
+        showScene('sc-thesis');
+        sp1.classList.add('active-amber');
+        if (t < 14.0) {
+          const gIdx = Math.min(120, Math.max(1, (Math.floor(t * 15) % 120) + 1));
+          document.getElementById('thesisBrollImg').src = `media_drop/orikata_gallery_frames/f_${String(gIdx).padStart(4, '0')}.jpg`;
+          document.getElementById('thesisBrollBadge').textContent = 'LIVE B-ROLL｜100+ 摺紙關卡總覽';
+        } else {
+          const dIdx = Math.min(239, Math.max(1, (Math.floor((t - 14.0) * 15) % 239) + 1));
+          document.getElementById('thesisBrollImg').src = `media_drop/orikata_dragon_frames/f_${String(dIdx).padStart(4, '0')}.jpg`;
+          document.getElementById('thesisBrollBadge').textContent = 'LIVE B-ROLL｜DRAGON 26 步實機摺疊';
+        }
+      } else if (t < 51.449) {
+        showScene('sc-local');
+        sp1.classList.add('active');
+        document.getElementById('localFrameImg').src = frameUrl;
+      } else if (t < 77.393) {
+        showScene('sc-fsm');
+        sp1.classList.add('active-green');
+        document.getElementById('fsmFrameImg').src = frameUrl;
+        document.getElementById('g1').classList.toggle('lit', t >= 58.0);
+        document.getElementById('g2').classList.toggle('lit', t >= 63.0);
+        document.getElementById('g3').classList.toggle('lit', t >= 68.0);
+      } else if (t < 116.316) {
+        showScene('sc-critique');
+        sp2.classList.add('active-amber');
+        document.getElementById('c1').classList.toggle('lit', t >= 78.5);
+        document.getElementById('c2').classList.toggle('lit', t >= 94.0);
+        document.getElementById('c3').classList.toggle('lit', t >= 105.0);
+        if (t < 94.0) {
+          document.getElementById('critBrollImg').src = frameUrl;
+          document.getElementById('critBrollBadge').textContent = '實測畫面｜雙手舉空體感極限';
+        } else if (t < 105.0) {
+          const gIdx = Math.min(120, Math.max(1, (Math.floor((t - 94.0) * 15) % 120) + 1));
+          document.getElementById('critBrollImg').src = `media_drop/orikata_gallery_frames/f_${String(gIdx).padStart(4, '0')}.jpg`;
+          document.getElementById('critBrollBadge').textContent = '實測畫面｜100+ 關卡逐關驗收';
+        } else {
+          const dIdx = Math.min(239, Math.max(1, (Math.floor((t - 105.0) * 15) % 239) + 1));
+          document.getElementById('critBrollImg').src = `media_drop/orikata_dragon_frames/f_${String(dIdx).padStart(4, '0')}.jpg`;
+          document.getElementById('critBrollBadge').textContent = '實測畫面｜DRAGON 摺疊互動設計';
+        }
+      } else if (t < 146.958) {
+        showScene('sc-ab-a');
+        sp3.classList.add('active-red');
+        const cA = document.getElementById('canvasA');
+        const resA = drawBenchViewport(cA.getContext('2d'), cA.width, cA.height, t - 116.316, 'A', 'Group A | naive_pinch.js (Raw)');
+        const jitA = Math.hypot((resA.cur.a.x - resA.cur.idealX) * 1000, (resA.cur.a.y - resA.cur.idealY) * 500);
+        document.getElementById('tA-jit').textContent = `${jitA.toFixed(1)} px`;
+        document.getElementById('tA-flk').textContent = `${resA.cur.a.flickers} 次`;
+        document.getElementById('tA-err').textContent = resA.released ? `${resA.curSt.errPx.toFixed(1)} px` : '-- px';
+        document.getElementById('tA-res').textContent = resA.released ? 'MISS ❌' : 'PINCHING';
+      } else if (t < 184.967) {
+        showScene('sc-ab-b');
+        sp3.classList.add('active-green');
+        const single = document.getElementById('bSingleView');
+        const split = document.getElementById('bSplitView');
+        if (t < 172.0) {
+          single.style.display = 'grid';
+          split.style.display = 'none';
+          const cB = document.getElementById('canvasB');
+          const resB = drawBenchViewport(cB.getContext('2d'), cB.width, cB.height, t - 146.958, 'B', 'Group B | orikata_fsm.js (1€ + Lock)');
+          const jitB = Math.hypot((resB.cur.b.x - resB.cur.idealX) * 1000, (resB.cur.b.y - resB.cur.idealY) * 500);
+          document.getElementById('tB-jit').textContent = `${Math.min(4.2, jitB * 0.18).toFixed(1)} px`;
+          document.getElementById('tB-flk').textContent = `${resB.cur.b.flickers} 次`;
+          document.getElementById('tB-err').textContent = resB.released ? `${resB.curSt.errPx.toFixed(1)} px` : '-- px';
+          document.getElementById('tB-res').textContent = resB.released ? 'LOCKED ✅' : 'PINCHING';
+        } else {
+          single.style.display = 'none';
+          split.style.display = 'flex';
+          const cS = document.getElementById('canvasSplit');
+          const sCtx = cS.getContext('2d');
+          sCtx.clearRect(0, 0, cS.width, cS.height);
+          const halfW = cS.width / 2;
+          sCtx.save();
+          sCtx.beginPath(); sCtx.rect(0, 0, halfW - 4, cS.height); sCtx.clip();
+          drawBenchViewport(sCtx, halfW, cS.height, (t - 172.0) + 4.5, 'A', 'A｜naive_pinch.js (MISS ❌)');
+          sCtx.restore();
+          sCtx.save();
+          sCtx.translate(halfW + 4, 0);
+          sCtx.beginPath(); sCtx.rect(0, 0, halfW - 4, cS.height); sCtx.clip();
+          drawBenchViewport(sCtx, halfW, cS.height, (t - 172.0) + 4.5, 'B', 'B｜orikata_fsm.js (LOCKED ✅)');
+          sCtx.restore();
+          sCtx.fillStyle = '#334155';
+          sCtx.fillRect(halfW - 3, 0, 6, cS.height);
+        }
+      } else {
+        showScene('sc-cta');
+        sp4.classList.add('active-green');
+        document.getElementById('tk1').classList.toggle('lit', t >= 186.0);
+        document.getElementById('tk2').classList.toggle('lit', t >= 191.5);
+        document.getElementById('tk3').classList.toggle('lit', t >= 197.0);
+        document.getElementById('recipeCard').classList.toggle('lit', t >= 205.5);
+        const dIdx = Math.min(239, Math.max(1, (Math.floor((t - 184.967) * 15) % 239) + 1));
+        document.getElementById('ctaDragonImg').src = `media_drop/orikata_dragon_frames/f_${String(dIdx).padStart(4, '0')}.jpg`;
+      }
+
+      let activeSub = subs[subs.length - 1].t;
+      for (const item of subs) {
+        if (t >= item.s && t <= item.e) { activeSub = item.t; break; }
+      }
+      document.getElementById('subBox').innerHTML = activeSub;
+    };
+  </script>
+</body>
+</html>

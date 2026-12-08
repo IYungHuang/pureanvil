@@ -141,6 +141,32 @@
     border: 2.5px solid #34d399; border-radius: 28px;
     display: flex; flex-direction: column; justify-content: center; gap: 16px;
   }
+
+  /* Full-screen Silent-Host Screening Window */
+  .screen-win {
+    position: absolute; inset: 0; z-index: 60; background: #000; display: none;
+  }
+  .screen-win.active { display: block; }
+  .screen-win img { width: 100%; height: 100%; object-fit: cover; }
+  .scr-pill {
+    position: absolute; top: 38px; left: 48px;
+    padding: 12px 26px; border-radius: 16px;
+    font-size: 26px; font-weight: 900;
+    background: rgba(9,13,22,0.88); border: 2px solid #f87171; color: #fecaca;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.75);
+  }
+  .scr-pill.b { border-color: #34d399; color: #a7f3d0; }
+  .scr-mute-tag {
+    position: absolute; top: 38px; right: 48px;
+    padding: 10px 22px; border-radius: 999px;
+    font-size: 21px; font-weight: 800;
+    background: rgba(9,13,22,0.85); border: 1.5px solid rgba(251,191,36,0.65); color: #fde68a;
+  }
+  .scr-track {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: rgba(255,255,255,0.16);
+  }
+  .scr-fill { height: 100%; width: 0%; background: #f87171; }
+  .scr-fill.b { background: #34d399; }
 </style>
 </head>
 <body class="stage-16x9">
@@ -379,6 +405,14 @@
     </div>
   </div>
 
+  <!-- FULL-SCREEN SILENT-HOST SCREENING WINDOW -->
+  <div id="sc-screen" class="screen-win">
+    <img id="scr-img" src="/media_drop/ab_a_frames/f_0001.jpg" />
+    <div id="scr-pill" class="scr-pill">🎬 試映體驗｜對照組 A：純文字直出 ＋ 單一乾扁音軌</div>
+    <div class="scr-mute-tag">🎧 原音試映中（主播靜音 · BGM 關閉）</div>
+    <div class="scr-track"><div id="scr-fill" class="scr-fill"></div></div>
+  </div>
+
   <div class="pa-subtitle-wrap"><div id="sub-pill" class="pa-subtitle-pill"></div></div>
 
 <script>
@@ -413,22 +447,25 @@ const SUBS = [
   [86.20, 98.20, '第二，<span class="pa-hl">9 個工具訂閱費</span>與切換摩擦爆表，個人藝術片很帥，但商業量產會崩潰'],
   [98.20, 111.00, '第三，強風格化是雙面刃：遇到精準對嘴或真實商品特寫的案子，<span class="pa-hl">這招無法直接複製</span>'],
 
-  // 06_ab_group_a: 111.401 .. 140.451
+  // 06_ab_group_a: 111.401 .. 140.451 (followed by Screening A 140.6 .. 147.6)
   [111.40, 120.20, '不用一上來就課金 9 個工具，真正值錢的是<span class="pa-hl">「首幀鎖畫風」跟「三層聲音」</span>'],
   [120.20, 129.80, '先看對照組 A：直接對影片模型打純文字提示詞，再隨手貼一首<span class="pa-hl">單一背景音樂</span>'],
-  [129.80, 140.50, '畫面又是那種熟悉的<span class="pa-hl">塑膠蠟像感</span>，聲音也乾乾扁扁，完全沒有故事張力'],
+  [129.80, 140.50, '畫面又是熟悉的<span class="pa-hl">塑膠蠟像感</span>——接下來我閉嘴 7 秒、關掉底樂，你直接聽聽看這段原音'],
 
-  // 07_ab_group_b: 140.901 .. 168.492
-  [140.90, 150.20, '接著看實驗組 B：第一步先用靜態圖鎖死繪本筆觸，第二步餵給影片模型<span class="pa-hl">當首幀起點</span>'],
-  [150.20, 159.50, '第三步聲音拆三層：<span class="pa-hl">生鏽門軸摩擦 ＋ 緊張氣息 ＋ 低頻提琴鋪底</span>'],
-  [159.50, 168.60, '把 A 跟 B 並排播一次——從測試片變正片預告，<span class="pa-hl">差別就在這兩步</span>！'],
+  // 07_ab_group_b: 148.000 .. 175.591 (followed by Screening B 175.8 .. 183.3)
+  [148.00, 157.20, '接著看實驗組 B：第一步先用靜態圖鎖死繪本筆觸，第二步餵給影片模型<span class="pa-hl">當首幀起點</span>'],
+  [157.20, 166.80, '第三步聲音拆三層：<span class="pa-hl">生鏽門軸摩擦 ＋ 緊張氣息 ＋ 低頻提琴鋪底</span>'],
+  [166.80, 175.65, '同樣把底樂關掉、全螢幕純播 7 秒半，你注意聽<span class="pa-hl">聲音跟畫風的差距</span>！'],
 
-  // 08_takeaways_cta: 169.042 .. 212.207
-  [169.04, 177.20, '第一，先用靜態圖鎖死畫風再轉動態；第二，聲音至少拆<span class="pa-hl">人聲、配樂、環境音三層</span>'],
-  [177.20, 185.80, '第三，從<span class="pa-hl">一生圖、一生影、一音效加剪輯</span>的四工具最小管線起步'],
-  [185.80, 194.20, '平常只用免費 AI 做短片或簡報？記住右邊口訣：<span class="pa-hl">先畫一張風格圖當起點</span>'],
-  [194.20, 201.00, '再幫畫面多加一層<span class="pa-hl">環境音效</span>，塑膠味立刻少一半！'],
-  [201.00, 212.30, '喜歡這種實測對比記得<span class="pa-hl">訂閱 PureAnvil</span>，留言告訴我你最多串過幾個工具，下支實測見！'],
+  // Side-by-side split: 183.3 .. 187.8
+  [183.30, 187.75, '把 A 跟 B 並排看一次——從測試片變正片預告，<span class="pa-hl">差別就在這兩步</span>！'],
+
+  // 08_takeaways_cta: 187.800 .. 230.965
+  [187.80, 196.00, '第一，先用靜態圖鎖死畫風再轉動態；第二，聲音至少拆<span class="pa-hl">人聲、配樂、環境音三層</span>'],
+  [196.00, 204.50, '第三，從<span class="pa-hl">一生圖、一生影、一音效加剪輯</span>的四工具最小管線起步'],
+  [204.50, 212.90, '平常只用免費 AI 做短片或簡報？記住右邊口訣：<span class="pa-hl">先畫一張風格圖當起點</span>'],
+  [212.90, 219.80, '再幫畫面多加一層<span class="pa-hl">環境音效</span>，塑膠味立刻少一半！'],
+  [219.80, 231.10, '喜歡這種實測對比記得<span class="pa-hl">訂閱 PureAnvil</span>，留言告訴我你最多串過幾個工具，下支實測見！'],
 ];
 
 async function setFrame(imgEl, url) {
@@ -438,12 +475,46 @@ async function setFrame(imgEl, url) {
 }
 
 window.setTime = async function(t) {
-  ['sc-1','sc-2a','sc-2b','sc-3','sc-4ab','sc-4split','sc-5a','sc-5b'].forEach(id => {
+  ['sc-1','sc-2a','sc-2b','sc-3','sc-4ab','sc-4split','sc-5a','sc-5b','sc-screen'].forEach(id => {
     document.getElementById(id).classList.remove('active');
   });
   ['sp-1','sp-2','sp-3','sp-4','sp-5'].forEach(id => document.getElementById(id).className = 'pa-step-pill');
 
+  const topbar = document.querySelector('.pa-topbar');
+  const subWrap = document.querySelector('.pa-subtitle-wrap');
   const subPill = document.getElementById('sub-pill');
+  const isScreenA = t >= 140.600 && t < 147.600;
+  const isScreenB = t >= 175.800 && t < 183.300;
+
+  if (isScreenA || isScreenB) {
+    topbar.style.display = 'none';
+    subWrap.style.display = 'none';
+    const scr = document.getElementById('sc-screen');
+    const pill = document.getElementById('scr-pill');
+    const fill = document.getElementById('scr-fill');
+    scr.classList.add('active');
+    if (isScreenA) {
+      pill.className = 'scr-pill';
+      pill.textContent = '🎬 試映體驗｜對照組 A：純文字直出 ＋ 單一乾扁音軌';
+      fill.className = 'scr-fill';
+      const p = Math.min(1, Math.max(0, (t - 140.6) / 7.0));
+      fill.style.width = `${(p * 100).toFixed(2)}%`;
+      const idx = Math.min(210, Math.max(1, Math.floor(p * 209) + 1));
+      await setFrame(document.getElementById('scr-img'), `/media_drop/ab_a_frames/f_${String(idx).padStart(4, '0')}.jpg`);
+    } else {
+      pill.className = 'scr-pill b';
+      pill.textContent = '🎬 試映體驗｜實驗組 B：首幀鎖畫風 ＋ 3 層立體音場';
+      fill.className = 'scr-fill b';
+      const p = Math.min(1, Math.max(0, (t - 175.8) / 7.5));
+      fill.style.width = `${(p * 100).toFixed(2)}%`;
+      const idx = Math.min(225, Math.max(1, Math.floor(p * 224) + 1));
+      await setFrame(document.getElementById('scr-img'), `/media_drop/ab_b_frames/f_${String(idx).padStart(4, '0')}.jpg`);
+    }
+    return;
+  }
+
+  topbar.style.display = 'flex';
+  subWrap.style.display = 'block';
   const sub = SUBS.find(([a, b]) => t >= a && t < b);
   if (sub) { subPill.style.display = 'inline-block'; subPill.innerHTML = sub[2]; }
   else { subPill.style.display = 'none'; }
@@ -476,9 +547,9 @@ window.setTime = async function(t) {
     document.getElementById('cr-1').className = t >= 76.5 ? 'pa-critique-card lit' : 'pa-critique-card';
     document.getElementById('cr-2').className = t >= 86.2 ? 'pa-critique-card lit' : 'pa-critique-card';
     document.getElementById('cr-3').className = t >= 98.2 ? 'pa-critique-card lit' : 'pa-critique-card';
-  } else if (t < 159.5) {
+  } else if (t < 183.300) {
     document.getElementById('sc-4ab').classList.add('active');
-    const isB = t >= 140.901;
+    const isB = t >= 147.600;
     document.getElementById('sp-4').className = isB ? 'pa-step-pill active-green' : 'pa-step-pill active-red';
     h.textContent = isB ? '實驗組 B｜首幀鎖畫風 ＋ 三層音效' : '對照組 A｜純文字直出 ＋ 單一 BGM';
 
@@ -495,49 +566,41 @@ window.setTime = async function(t) {
       badge.textContent = '對照組 A｜純文字直出盲盒';
       title.innerHTML = '一般人的做法：<br>純文字 Prompt ＋ 單一 BGM';
       steps.innerHTML = '1. 直接輸入「男子推開神祕紅門」<br>2. 隨手貼一首單一懸疑背景音樂<br>➔ 結果：蠟像塑膠感 ＋ 聲音乾扁 ❌';
-      sfxTag.textContent = '🔊 目前音軌：單一扁平合成音（缺乏空間與物件質感）';
+      sfxTag.textContent = '🎬 即將進入 7 秒全螢幕原音試映（BGM 靜音）';
       vLabel.style.color = '#fecaca';
-      vLabel.textContent = 'GROUP A · TEXT-TO-VIDEO (5.0s)';
-      const localT = Math.max(0, t - 125.0) % 5.0;
-      const idx = Math.min(299, Math.max(1, Math.floor((localT / 5.0) * 150) + 1));
-      await setFrame(document.getElementById('ab-vid-img'), `/media_drop/ab_a_frames/f_${String(idx).padStart(4, '0')}.jpg`);
+      vLabel.textContent = 'GROUP A · PREVIEW';
+      await setFrame(document.getElementById('ab-vid-img'), '/media_drop/ab_a_frames/f_0030.jpg');
     } else {
       vCard.className = 'ab-video-card b';
       badge.style.color = '#6ee7b7';
       badge.textContent = '實驗組 B｜最小 4 步配方';
       title.innerHTML = '《REDDOOR》核心心法：<br>首幀鎖畫風 ＋ 三層音訊';
       steps.innerHTML = '1. 先用靜態圖鎖死手繪繪本筆觸<br>2. 把這張首幀圖餵給影片模型動起來<br>3. 疊上門軸摩擦 ＋ 氣息 ＋ 低頻提琴 ✅';
-      sfxTag.textContent = '🔊 目前音軌：門軸生鏽 ＋ 氣息 ＋ 低頻提琴 3 層立體聲';
+      sfxTag.textContent = '🎬 即將進入 7.5 秒全螢幕原音試映（BGM 靜音）';
       vLabel.style.color = '#a7f3d0';
-      vLabel.textContent = 'GROUP B · FIRST-FRAME + 3-LAYER AUDIO';
-      if (t < 147.0) {
-        await setFrame(document.getElementById('ab-vid-img'), '/media_drop/ab_b_firstframe.png');
-      } else {
-        const localT = (t - 147.0) % 5.0;
-        const idx = Math.min(240, Math.max(1, Math.floor((localT / 5.0) * 150) + 1));
-        await setFrame(document.getElementById('ab-vid-img'), `/media_drop/ab_b_frames/f_${String(idx).padStart(4, '0')}.jpg`);
-      }
+      vLabel.textContent = 'GROUP B · FIRST-FRAME LOCKED';
+      await setFrame(document.getElementById('ab-vid-img'), '/media_drop/ab_b_firstframe.png');
     }
-  } else if (t < 169.042) {
+  } else if (t < 187.800) {
     document.getElementById('sc-4split').classList.add('active');
     document.getElementById('sp-4').className = 'pa-step-pill active-green';
-    h.textContent = 'A vs B 同框實測：從「測試片」變「電影預告」';
-    const localT = (t - 159.5) % 5.0;
-    const idxA = Math.min(299, Math.max(1, Math.floor((localT / 5.0) * 150) + 1));
-    const idxB = Math.min(240, Math.max(1, Math.floor((localT / 5.0) * 150) + 1));
+    h.textContent = 'A vs B 同框對比：從「測試片」變「電影預告」';
+    const localT = (t - 183.3) % 4.5;
+    const idxA = Math.min(299, Math.max(1, Math.floor((localT / 4.5) * 150) + 1));
+    const idxB = Math.min(240, Math.max(1, Math.floor((localT / 4.5) * 150) + 1));
     await Promise.all([
       setFrame(document.getElementById('sp-img-a'), `/media_drop/ab_a_frames/f_${String(idxA).padStart(4, '0')}.jpg`),
       setFrame(document.getElementById('sp-img-b'), `/media_drop/ab_b_frames/f_${String(idxB).padStart(4, '0')}.jpg`),
     ]);
-  } else if (t < 201.0) {
+  } else if (t < 219.800) {
     document.getElementById('sc-5a').classList.add('active');
     document.getElementById('sp-5').className = 'pa-step-pill active';
-    const isRecap = t >= 185.8;
+    const isRecap = t >= 204.5;
     h.textContent = isRecap ? '免費工具也能抄！告別塑膠味 4 步口訣' : '不用課金 9 工具，明天帶走這 3 件事';
     document.getElementById('rules-wrap').style.opacity = isRecap ? '0.55' : '1';
-    document.getElementById('rl-1').className = t >= 169.2 ? 'rule-card lit' : 'rule-card';
-    document.getElementById('rl-2').className = t >= 173.5 ? 'rule-card lit' : 'rule-card';
-    document.getElementById('rl-3').className = t >= 177.2 ? 'rule-card lit' : 'rule-card';
+    document.getElementById('rl-1').className = t >= 188.0 ? 'rule-card lit' : 'rule-card';
+    document.getElementById('rl-2').className = t >= 192.2 ? 'rule-card lit' : 'rule-card';
+    document.getElementById('rl-3').className = t >= 196.0 ? 'rule-card lit' : 'rule-card';
     const rc = document.getElementById('recipe-card');
     rc.className = isRecap ? 'pa-prompt-recipe lit' : 'pa-prompt-recipe';
     rc.style.opacity = isRecap ? '1' : '0.45';

@@ -26,6 +26,7 @@ export function mixBgmWithDucking({
   bgmBaseVolume = 0.72,
   tailSec = 5.4,
   fadeOutSec = 1.8,
+  muteWindows = [],
 }) {
   const origDur = probeDuration(videoMp4);
   const totalDur = Number((origDur + tailSec).toFixed(3));
@@ -71,8 +72,19 @@ export function mixBgmWithDucking({
 
   // 3. Smooth level consistency (`dynaudnorm`), -3.5dB @ 2.1kHz vocal pocket, rich solo volume, fade in/out
   const fadeOutStart = Math.max(0, totalDur - fadeOutSec).toFixed(2);
+  let muteExpr = '';
+  if (muteWindows.length > 0) {
+    const terms = muteWindows.map(([s, e]) => {
+      const s0 = Math.max(0, s - 0.35).toFixed(3);
+      const s1 = Number(s).toFixed(3);
+      const e0 = Number(e).toFixed(3);
+      const e1 = (Number(e) + 0.45).toFixed(3);
+      return `if(between(t,${s0},${s1}),(${s1}-t)/0.35,if(between(t,${s1},${e0}),0,if(between(t,${e0},${e1}),(t-${e0})/0.45,1)))`;
+    });
+    muteExpr = `,volume='${terms.join('*')}':eval=frame`;
+  }
   filterParts.push(
-    `[bgm_raw]atrim=0:${totalDur.toFixed(3)},asetpts=PTS-STARTPTS,dynaudnorm=f=300:g=15:p=0.88:m=2.5,equalizer=f=2100:t=q:w=1.1:g=-3.5,volume=${bgmBaseVolume},afade=t=in:st=0:d=0.50,afade=t=out:st=${fadeOutStart}:d=${fadeOutSec}[bgm_eq]`
+    `[bgm_raw]atrim=0:${totalDur.toFixed(3)},asetpts=PTS-STARTPTS,dynaudnorm=f=300:g=15:p=0.88:m=2.5,equalizer=f=2100:t=q:w=1.1:g=-3.5,volume=${bgmBaseVolume},afade=t=in:st=0:d=0.50,afade=t=out:st=${fadeOutStart}:d=${fadeOutSec}${muteExpr}[bgm_eq]`
   );
 
   // 4. Sidechain ducking: tucks BGM cleanly under voiceover, then blooms to full rich groove on the solo outro bar!
@@ -123,11 +135,14 @@ export function mixBgmWithDucking({
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const [videoMp4, bgmFile, outMp4, bgmStartArg, volArg, tailArg] = process.argv.slice(2);
+  const [videoMp4, bgmFile, outMp4, bgmStartArg, volArg, tailArg, muteArg] = process.argv.slice(2);
   if (!videoMp4 || !bgmFile || !outMp4) {
-    console.error('Usage: node mix_bgm.mjs <video-final.mp4> <bgm.m4a|mp3> <out-bgm.mp4> [bgmStartSec=1.75] [bgmVolume=0.72] [tailSec=5.4]');
+    console.error('Usage: node mix_bgm.mjs <video-final.mp4> <bgm.m4a|mp3> <out-bgm.mp4> [bgmStartSec=1.75] [bgmVolume=0.72] [tailSec=5.4] [muteWindows=s1-e1,s2-e2]');
     process.exit(1);
   }
+  const muteWindows = muteArg
+    ? muteArg.split(',').map((p) => p.split('-').map(Number)).filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b) && b > a)
+    : [];
   mixBgmWithDucking({
     videoMp4: path.resolve(videoMp4),
     bgmFile: path.resolve(bgmFile),
@@ -135,6 +150,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     bgmStartSec: bgmStartArg !== undefined ? Number(bgmStartArg) : 1.75,
     bgmBaseVolume: volArg !== undefined ? Number(volArg) : 0.72,
     tailSec: tailArg !== undefined ? Number(tailArg) : 5.4,
+    muteWindows,
   });
-  console.log(`Mixed stereo 48kHz BGM (vol=${volArg ?? 0.72}, soloTail=+${tailArg ?? 5.4}s) -> ${path.resolve(outMp4)}`);
+  console.log(`Mixed stereo 48kHz BGM (vol=${volArg ?? 0.72}, soloTail=+${tailArg ?? 5.4}s, muteWindows=${muteWindows.length}) -> ${path.resolve(outMp4)}`);
 }

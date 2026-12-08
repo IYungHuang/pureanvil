@@ -100,6 +100,15 @@
       </div>
     </div>
 
+    <!-- SOLO SCREENING CONTRAST (25.5..31.5) -->
+    <div id="sc-solo" class="sh-card" style="display:none;padding:18px;border-color:#fbbf24">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span id="sh-solo-tag" style="font-size:25px;font-weight:900;color:#fecaca">🎧 原音試映 A｜純文字直出 ❌</span>
+        <span style="font-size:19px;font-weight:800;color:#fde68a">BGM 已關閉</span>
+      </div>
+      <div class="sh-img-wrap" style="border-color:#334155"><img id="sh-solo-img" src="/media_drop/ab_a_frames/f_0060.jpg" /></div>
+    </div>
+
     <!-- CTA -->
     <div id="sc-cta" class="sh-cta" style="display:none">
       <div style="font-size:26px;font-weight:800;color:#fdba74;border:1.5px solid #f97316;padding:8px 24px;border-radius:999px">PureAnvil｜純 AI 實測室</div>
@@ -130,9 +139,9 @@ const SUBS = [
   [14.50, 20.60, '下面先用靜態圖鎖畫風當首幀，再疊<span class="pa-hl">門軸＋氣息＋低頻配樂</span>'],
   [20.60, 25.45, '質感瞬間從測試片變成<span class="pa-hl">電影預告</span>！'],
 
-  // 11_shorts_cta: 25.694 .. 36.607
-  [25.69, 31.50, '免費社群短片也通用！先鎖風格圖再多加一層<span class="pa-hl">環境音</span>，塑膠味減半'],
-  [31.50, 36.85, '完整 5 分鐘帳單拆解跟 4 步配方，點下方<span class="pa-hl">關聯影片</span>直接看！'],
+  // 11_shorts_cta: 31.800 .. 42.713 (after 25.5..31.5 solo screening contrast)
+  [31.80, 37.60, '免費社群短片也通用！先鎖風格圖再多加一層<span class="pa-hl">環境音</span>，塑膠味減半'],
+  [37.60, 42.95, '完整 5 分鐘帳單拆解跟 4 步配方，點下方<span class="pa-hl">關聯影片</span>直接看！'],
 ];
 
 async function setFrame(imgEl, url) {
@@ -149,13 +158,14 @@ window.setTime = async function(t) {
 
   document.getElementById('sc-hook').style.display = 'none';
   document.getElementById('sc-ab').style.display = 'none';
+  document.getElementById('sc-solo').style.display = 'none';
   document.getElementById('sc-cta').style.display = 'none';
 
   if (t < 8.95) {
     document.getElementById('sc-hook').style.display = 'flex';
     document.getElementById('sh-title').textContent = '告別 AI 影片塑膠味！';
     document.getElementById('hk-img').style.transform = `scale(${(1 + 0.06 * (t / 9)).toFixed(4)})`;
-  } else if (t < 25.65) {
+  } else if (t < 25.50) {
     document.getElementById('sc-ab').style.display = 'flex';
     document.getElementById('sh-title').textContent = '純文字直出 vs 首幀鎖風＋3層音';
     const localT = (t - 8.95) % 5.0;
@@ -165,6 +175,22 @@ window.setTime = async function(t) {
       setFrame(document.getElementById('sh-a-img'), `/media_drop/ab_a_frames/f_${String(idxA).padStart(4, '0')}.jpg`),
       setFrame(document.getElementById('sh-b-img'), `/media_drop/ab_b_frames/f_${String(idxB).padStart(4, '0')}.jpg`),
     ]);
+  } else if (t < 31.50) {
+    document.getElementById('sc-solo').style.display = 'flex';
+    const isB = t >= 28.50;
+    document.getElementById('sh-title').textContent = isB ? '🎧 原音實測 B（首幀＋3層音）' : '🎧 原音實測 A（純文字直出）';
+    const tag = document.getElementById('sh-solo-tag');
+    if (!isB) {
+      tag.style.color = '#fecaca';
+      tag.textContent = '🎧 原音試映 A｜純文字直出 ❌';
+      const idx = Math.min(240, Math.max(60, Math.floor(((t - 25.5) / 3.0) * 90) + 60));
+      await setFrame(document.getElementById('sh-solo-img'), `/media_drop/ab_a_frames/f_${String(idx).padStart(4, '0')}.jpg`);
+    } else {
+      tag.style.color = '#a7f3d0';
+      tag.textContent = '🎧 原音試映 B｜首幀鎖畫風＋3層音 ✅';
+      const idx = Math.min(240, Math.max(60, Math.floor(((t - 28.5) / 3.0) * 90) + 60));
+      await setFrame(document.getElementById('sh-solo-img'), `/media_drop/ab_b_frames/f_${String(idx).padStart(4, '0')}.jpg`);
+    }
   } else {
     document.getElementById('sc-cta').style.display = 'flex';
     document.getElementById('sh-title').textContent = '免費也能抄的 4 步配方';

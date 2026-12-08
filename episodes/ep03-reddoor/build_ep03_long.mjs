@@ -39,8 +39,8 @@ const coNoVo  = path.join(workDir, 'ep03_co_no_vo.mp4');
 mixAudioAndMux({ silentMp4: coSilent, durationSec: coDur, events: [...coVo, ...coSfx], outMp4: coFinal });
 mixAudioAndMux({ silentMp4: coSilent, durationSec: coDur, events: coSfx, outMp4: coNoVo });
 
-// 2. Render Main Body (212.71s)
-const mainDur = 212.71;
+// 2. Render Main Body (231.50s — includes two Silent-Host Full-Screen Screening Windows!)
+const mainDur = 231.50;
 const mainSilent = path.join(workDir, 'ep03_main_silent.mp4');
 console.log(`=== Rendering EP.03 Main (${mainDur}s @ 1920x1080 30fps) ===`);
 await renderHtmlToVideo({
@@ -54,23 +54,24 @@ await renderHtmlToVideo({
 });
 
 const mainSfx = [
-  { path: path.join(sfxDir, 'whoosh.wav'),     startSec: 0.05,   gain: 0.50 },
-  { path: path.join(sfxDir, 'ding.wav'),       startSec: 14.50,  gain: 0.55 },
-  { path: path.join(sfxDir, 'whoosh.wav'),     startSec: 25.887, gain: 0.50 },
-  { path: path.join(sfxDir, 'pop.wav'),        startSec: 56.80,  gain: 0.45 },
-  { path: path.join(sfxDir, 'pop.wav'),        startSec: 60.00,  gain: 0.45 },
-  { path: path.join(sfxDir, 'pop.wav'),        startSec: 63.20,  gain: 0.45 },
-  { path: path.join(sfxDir, 'whoosh.wav'),     startSec: 76.325, gain: 0.50 },
-  { path: path.join(sfxDir, 'pop.wav'),        startSec: 86.20,  gain: 0.45 },
-  { path: path.join(sfxDir, 'pop.wav'),        startSec: 98.20,  gain: 0.45 },
-  { path: path.join(sfxDir, 'ding.wav'),       startSec: 111.401, gain: 0.65 },
-  { path: path.join(sfxDir, 'ab_a_flat.wav'),  startSec: 125.00, gain: 0.42 },
-  { path: path.join(sfxDir, 'ding.wav'),       startSec: 140.901, gain: 0.65 },
-  { path: path.join(sfxDir, 'ab_b_3layer.wav'),startSec: 147.00, gain: 0.52 },
-  { path: path.join(sfxDir, 'ab_b_3layer.wav'),startSec: 159.50, gain: 0.55 },
-  { path: path.join(sfxDir, 'success.wav'),    startSec: 169.042, gain: 0.65 },
-  { path: path.join(sfxDir, 'ding.wav'),       startSec: 185.80, gain: 0.65 },
-  { path: path.join(sfxDir, 'pop.wav'),        startSec: 201.00, gain: 0.50 },
+  { path: path.join(sfxDir, 'whoosh.wav'),      startSec: 0.05,    gain: 0.50 },
+  { path: path.join(sfxDir, 'ding.wav'),        startSec: 14.50,   gain: 0.55 },
+  { path: path.join(sfxDir, 'whoosh.wav'),      startSec: 25.887,  gain: 0.50 },
+  { path: path.join(sfxDir, 'pop.wav'),         startSec: 56.80,   gain: 0.45 },
+  { path: path.join(sfxDir, 'pop.wav'),         startSec: 60.00,   gain: 0.45 },
+  { path: path.join(sfxDir, 'pop.wav'),         startSec: 63.20,   gain: 0.45 },
+  { path: path.join(sfxDir, 'whoosh.wav'),      startSec: 76.325,  gain: 0.50 },
+  { path: path.join(sfxDir, 'pop.wav'),         startSec: 86.20,   gain: 0.45 },
+  { path: path.join(sfxDir, 'pop.wav'),         startSec: 98.20,   gain: 0.45 },
+  { path: path.join(sfxDir, 'ding.wav'),        startSec: 111.401, gain: 0.65 },
+  // Screening Window A (140.6..147.6): native dry audio solo (host silent, BGM muted)
+  { path: path.join(sfxDir, 'ab_a_native.wav'), startSec: 140.600, gain: 1.05 },
+  { path: path.join(sfxDir, 'ding.wav'),        startSec: 147.800, gain: 0.60 },
+  // Screening Window B (175.8..183.3): native rich 3-layer soundscape solo (host silent, BGM muted)
+  { path: path.join(sfxDir, 'ab_b_native.wav'), startSec: 175.800, gain: 1.25 },
+  { path: path.join(sfxDir, 'success.wav'),     startSec: 187.800, gain: 0.65 },
+  { path: path.join(sfxDir, 'ding.wav'),        startSec: 204.500, gain: 0.65 },
+  { path: path.join(sfxDir, 'pop.wav'),         startSec: 219.800, gain: 0.50 },
 ];
 
 const mainVo = [
@@ -79,8 +80,8 @@ const mainVo = [
   { path: path.join(audDir, '04_accept_audio.wav'),   startSec: 49.005,  gain: 1.18 },
   { path: path.join(audDir, '05_critique_costs.wav'), startSec: 76.325,  gain: 1.18 },
   { path: path.join(audDir, '06_ab_group_a.wav'),     startSec: 111.401, gain: 1.18 },
-  { path: path.join(audDir, '07_ab_group_b.wav'),     startSec: 140.901, gain: 1.18 },
-  { path: path.join(audDir, '08_takeaways_cta.wav'),  startSec: 169.042, gain: 1.18 },
+  { path: path.join(audDir, '07_ab_group_b.wav'),     startSec: 148.000, gain: 1.18 },
+  { path: path.join(audDir, '08_takeaways_cta.wav'),  startSec: 187.800, gain: 1.18 },
 ];
 
 const mainFinal = path.join(workDir, 'ep03_main_final.mp4');

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Deep matte obsidian background -->
+    <radialGradient id="bgGlow" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#172033" />
+      <stop offset="55%" stop-color="#0E121A" />
+      <stop offset="100%" stop-color="#0B0D12" />
+    </radialGradient>
+
+    <!-- Subtle ambient spark glow -->
+    <radialGradient id="sparkAura" cx="52%" cy="41%" r="24%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.28" />
+      <stop offset="45%" stop-color="#38BDF8" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#0B0D12" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Anvil top plate metallic gradient -->
+    <linearGradient id="anvilTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="50%" stop-color="#CBD5E1" />
+      <stop offset="100%" stop-color="#94A3B8" />
+    </linearGradient>
+
+    <!-- Anvil waist & shadow facet -->
+    <linearGradient id="anvilBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#64748B" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+
+    <!-- Anvil stepped base gradient -->
+    <linearGradient id="anvilBaseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="50%" stop-color="#94A3B8" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+
+    <!-- Precision strike beam gradient -->
+    <linearGradient id="beamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0" />
+      <stop offset="45%" stop-color="#38BDF8" stop-opacity="0.9" />
+      <stop offset="85%" stop-color="#FBBF24" stop-opacity="1" />
+      <stop offset="100%" stop-color="#FEF08A" stop-opacity="1" />
+    </linearGradient>
+
+    <!-- Molten amber-gold spark gradient -->
+    <linearGradient id="goldSpark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A" />
+      <stop offset="55%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#EA580C" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1024" height="1024" fill="url(#bgGlow)" />
+  <rect width="1024" height="1024" fill="url(#sparkAura)" />
+
+  <!-- Subtle outer precision ring (subtle Swiss-tech framing, well inside circle crop) -->
+  <circle cx="512" cy="512" r="392" fill="none" stroke="#1E293B" stroke-width="2" opacity="0.65" />
+
+  <!-- Precision Vertical Strike Beam -->
+  <rect x="525" y="256" width="6" height="174" rx="3" fill="url(#beamGrad)" />
+
+  <!-- Diagonal Geometric Sparks -->
+  <path d="M 528 426 L 462 356 L 470 350 L 528 420 Z" fill="#FBBF24" opacity="0.9" />
+  <path d="M 528 426 L 598 364 L 591 357 L 528 420 Z" fill="#38BDF8" opacity="0.85" />
+  <circle cx="446" cy="338" r="4.5" fill="#FEF08A" />
+  <circle cx="614" cy="346" r="4" fill="#38BDF8" />
+
+  <!-- Anvil: Lower Base -->
+  <polygon points="348,644 676,644 692,684 332,684" fill="url(#anvilBaseGrad)" />
+  <line x1="348" y1="644" x2="676" y2="644" stroke="#CBD5E1" stroke-width="2" opacity="0.45" />
+
+  <!-- Anvil: Upper Base Step -->
+  <polygon points="388,608 636,608 652,644 372,644" fill="#475569" />
+  <line x1="388" y1="608" x2="636" y2="608" stroke="#94A3B8" stroke-width="2" opacity="0.5" />
+
+  <!-- Anvil: Waist Column -->
+  <polygon points="414,518 614,512 592,608 432,608" fill="url(#anvilBodyGrad)" />
+  <!-- Left light facet on waist -->
+  <polygon points="414,518 476,516 468,608 432,608" fill="#94A3B8" opacity="0.32" />
+
+  <!-- Anvil: Top Face, Horn (Left) & Heel (Right) -->
+  <path d="M 256 466
+           L 368 438
+           L 744 438
+           L 730 486
+           L 614 514
+           L 414 520
+           C 368 520, 326 492, 256 466 Z"
+        fill="url(#anvilTopGrad)" />
+
+  <!-- Anvil: Underside Shadow Facet for Crisp Depth -->
+  <path d="M 382 486 L 730 486 L 614 514 L 414 520 Z" fill="#475569" opacity="0.55" />
+
+  <!-- Precision Cyan Edge Highlight on Anvil Top Deck -->
+  <line x1="368" y1="438" x2="744" y2="438" stroke="#38BDF8" stroke-width="3.5" opacity="0.75" />
+
+  <!-- Impact Starburst Spark at Strike Point (528, 434) -->
+  <polygon points="528,392 537,424 570,434 537,443 528,476 519,443 486,434 519,424" fill="url(#goldSpark)" />
+  <circle cx="528" cy="434" r="7" fill="#FFFFFF" />
+</svg>

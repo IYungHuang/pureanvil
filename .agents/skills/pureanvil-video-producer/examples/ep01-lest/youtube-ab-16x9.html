@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #080c14;
+    font-family: "PingFang TC", "Hiragino Sans CNS", "Noto Sans CJK TC", -apple-system, sans-serif;
+    color: #f0f6fc;
+    position: relative;
+  }
+  .mono {
+    font-family: "SF Mono", "JetBrains Mono", "Menlo", "Monaco", monospace;
+  }
+  .bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 18% 20%, rgba(249, 115, 22, 0.12), transparent 48%),
+      radial-gradient(circle at 82% 78%, rgba(52, 211, 153, 0.10), transparent 50%),
+      linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  }
+
+  /* Top Header */
+  .topbar {
+    position: absolute;
+    top: 32px;
+    left: 56px;
+    right: 56px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+  }
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1.5px solid rgba(249, 115, 22, 0.6);
+    padding: 10px 24px;
+    border-radius: 999px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fed7aa;
+  }
+  .brand-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: #f97316; box-shadow: 0 0 10px #f97316;
+  }
+  .stage-title {
+    font-size: 32px;
+    font-weight: 900;
+    color: #fef08a;
+    letter-spacing: 0.5px;
+  }
+  .mode-pills {
+    display: flex;
+    gap: 12px;
+  }
+  .mpill {
+    padding: 9px 20px;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: 800;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1.5px solid rgba(148, 163, 184, 0.25);
+    color: #64748b;
+  }
+  .mpill.on-intro { border-color: #38bdf8; color: #bae6fd; background: rgba(14, 116, 144, 0.35); }
+  .mpill.on-a { border-color: #f87171; color: #fecaca; background: rgba(127, 29, 29, 0.45); }
+  .mpill.on-b { border-color: #34d399; color: #a7f3d0; background: rgba(6, 78, 59, 0.48); }
+
+  .scene { position: absolute; inset: 0; display: none; }
+  .scene.active { display: block; }
+
+  /* SCENE 1: Intro & 5 Devilish Edge Cases */
+  .intro-grid {
+    position: absolute;
+    top: 122px;
+    left: 56px;
+    right: 56px;
+    bottom: 148px;
+    display: grid;
+    grid-template-columns: 740px 1fr;
+    gap: 34px;
+  }
+  .intro-left {
+    background: #0d1320;
+    border: 2px solid rgba(148, 163, 184, 0.26);
+    border-radius: 26px;
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  }
+  .mini-crt {
+    width: 100%;
+    height: 410px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 2px solid #334155;
+    background: #000;
+    position: relative;
+  }
+  .mini-crt img {
+    width: 118%;
+    height: 104%;
+    object-fit: cover;
+    object-position: left center;
+  }
+  .bridge-box {
+    background: rgba(30, 41, 59, 0.72);
+    border: 1.5px solid rgba(251, 191, 36, 0.45);
+    border-radius: 18px;
+    padding: 20px 24px;
+  }
+  .bridge-kicker { font-size: 20px; font-weight: 800; color: #fbbf24; margin-bottom: 8px; }
+  .bridge-text { font-size: 26px; font-weight: 800; line-height: 1.4; color: #f8fafc; }
+
+  .intro-right {
+    background: #0d1117;
+    border: 2px solid #30363d;
+    border-radius: 26px;
+    padding: 32px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  }
+  .trap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #30363d;
+    padding-bottom: 16px;
+  }
+  .trap-title { font-size: 30px; font-weight: 900; color: #f8fafc; }
+  .trap-fn {
+    background: rgba(56, 189, 248, 0.16);
+    border: 1.5px solid #38bdf8;
+    color: #7dd3fc;
+    padding: 6px 16px;
+    border-radius: 10px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .trap-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .trap-card {
+    background: #161b22;
+    border: 1.5px solid #30363d;
+    border-radius: 16px;
+    padding: 16px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    opacity: 0.25;
+    transform: translateX(12px);
+  }
+  .trap-card.lit {
+    opacity: 1;
+    transform: translateX(0);
+    border-color: rgba(251, 191, 36, 0.65);
+    background: rgba(30, 41, 59, 0.85);
+  }
+  .trap-name { font-size: 24px; font-weight: 800; color: #f1f5f9; }
+  .trap-code { font-size: 21px; color: #fda4af; font-weight: 700; }
+
+  /* SCENE 2: 16:9 VS Code Workspace (Left 37% Agent Panel, Right 63% Code + Terminal) */
+  .vs-workspace {
+    position: absolute;
+    top: 118px;
+    left: 56px;
+    right: 56px;
+    bottom: 148px;
+    background: #0d1117;
+    border: 2.5px solid #30363d;
+    border-radius: 24px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 650px 1fr;
+    box-shadow: 0 28px 75px rgba(0,0,0,0.8);
+  }
+  .agent-pane {
+    background: #131822;
+    border-right: 2px solid #30363d;
+    padding: 24px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .pane-label {
+    font-size: 19px;
+    font-weight: 800;
+    color: #94a3b8;
+    letter-spacing: 1px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chat-bubble {
+    border-radius: 16px;
+    padding: 18px 20px;
+    font-size: 23px;
+    line-height: 1.45;
+  }
+  .chat-user {
+    background: rgba(30, 41, 59, 0.95);
+    border-left: 5px solid #38bdf8;
+    color: #f1f5f9;
+  }
+  .chat-user.guard {
+    background: rgba(6, 78, 59, 0.38);
+    border-left-color: #34d399;
+  }
+  .chat-ai {
+    background: #1e2636;
+    border: 1.5px solid #60a5fa;
+    color: #dbeafe;
+    font-weight: 700;
+  }
+  .disaster-box {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .dis-item {
+    background: rgba(69, 10, 10, 0.78);
+    border: 2px solid #fb7185;
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #ffe4e6;
+  }
+  .guard-log {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .glog-item {
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 21px;
+    font-weight: 800;
+  }
+  .glog-warn { background: rgba(120, 53, 15, 0.45); border: 1.5px solid #fbbf24; color: #fef3c7; }
+  .glog-ok   { background: rgba(6, 78, 59, 0.55); border: 2px solid #34d399; color: #d1fae5; }
+
+  .right-pane {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .editor-half {
+    height: 45%;
+    padding: 18px 28px;
+    border-bottom: 2px solid #30363d;
+    background: #0d1117;
+    position: relative;
+  }
+  .tab-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .file-tab {
+    background: #161b22;
+    border: 1px solid #30363d;
+    padding: 6px 16px;
+    border-radius: 10px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #e6edf3;
+  }
+  .ff-pill {
+    background: rgba(245, 158, 11, 0.22);
+    border: 1.5px solid #fbbf24;
+    color: #fde68a;
+    padding: 6px 16px;
+    border-radius: 10px;
+    font-size: 19px;
+    font-weight: 900;
+  }
+  .code-pre {
+    font-size: 20px;
+    line-height: 1.46;
+    white-space: pre;
+    color: #e6edf3;
+  }
+  .kw { color: #ff7b72; }
+  .fn { color: #d2a8ff; }
+  .num { color: #79c0ff; }
+  .str { color: #a5d6ff; }
+  .hl-fix {
+    background: rgba(46, 160, 67, 0.26);
+    border-left: 4px solid #3fb950;
+    display: inline-block;
+    width: 100%;
+    padding-left: 8px;
+  }
+
+  .term-half {
+    flex: 1;
+    background: #06090e;
+    padding: 18px 28px;
+    display: flex;
+    flex-direction: column;
+    transform-origin: center center;
+  }
+  .term-cmd { font-size: 21px; color: #58a6ff; font-weight: 700; margin-bottom: 12px; }
+  .t-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .t-row {
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .t-row.fail { background: rgba(248, 81, 73, 0.16); border: 1px solid rgba(248,81,73,0.45); color: #ffa198; }
+  .t-row.pass { background: rgba(46, 160, 67, 0.18); border: 1px solid rgba(46,160,67,0.45); color: #7ee787; }
+  .t-row.span2 { grid-column: span 2; }
+  .t-summary {
+    margin-top: auto;
+    padding: 14px 24px;
+    border-radius: 14px;
+    font-size: 28px;
+    font-weight: 900;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .t-summary.fail { background: linear-gradient(90deg, #991b1b, #7f1d1d); border: 2px solid #f87171; color: #fff; }
+  .t-summary.pass { background: linear-gradient(90deg, #065f46, #064e3b); border: 2px solid #34d399; color: #fff; }
+
+  /* SCENE 3: Side-by-side Final Takeaway */
+  .outro-wrap {
+    position: absolute;
+    top: 130px;
+    left: 56px;
+    right: 56px;
+    bottom: 152px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+  }
+  .out-card {
+    border-radius: 28px;
+    padding: 44px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 28px 70px rgba(0,0,0,0.8);
+  }
+  .out-card.a { background: linear-gradient(145deg, #2a0f14, #12070a); border: 3px solid #f87171; }
+  .out-card.b { background: linear-gradient(145deg, #08291f, #051410); border: 3px solid #34d399; }
+  .out-kicker { font-size: 28px; font-weight: 800; }
+  .out-score { font-size: 72px; font-weight: 900; }
+  .out-points { font-size: 28px; font-weight: 700; line-height: 1.55; color: #e2e8f0; }
+
+  /* Bottom Subtitle Bar */
+  .sub-bar {
+    position: absolute;
+    bottom: 36px;
+    left: 80px;
+    right: 80px;
+    text-align: center;
+    z-index: 50;
+  }
+  .sub-pill {
+    display: inline-block;
+    background: rgba(8, 12, 20, 0.92);
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    padding: 14px 36px;
+    border-radius: 18px;
+    font-size: 34px;
+    font-weight: 900;
+    color: #fff;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.8);
+  }
+  .sub-hl { color: #fde047; }
+</style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <div class="topbar">
+    <div class="brand-pill"><span class="brand-dot"></span>PUREANVIL｜純AI實測室 · EP.01</div>
+    <div id="stage-title" class="stage-title">《LEST》自動護欄心法 ➔ 日常專案 A/B 實測</div>
+    <div class="mode-pills">
+      <div id="mp-1" class="mpill">1. 測試題目</div>
+      <div id="mp-2" class="mpill">2. 對照組 A (裸跑)</div>
+      <div id="mp-3" class="mpill">3. 實驗組 B (自動裁判)</div>
+    </div>
+  </div>
+
+  <!-- SCENE 1: INTRO -->
+  <div id="sc-intro" class="scene">
+    <div class="intro-grid">
+      <div class="intro-left">
+        <div class="mini-crt">
+          <img id="intro-gp" src="/gp/gp_0001.jpg" />
+        </div>
+        <div class="bridge-box">
+          <div class="bridge-kicker">核心工程心法移植</div>
+          <div class="bridge-text">不寫 6502 組語也能照抄：<br>把「編譯期無情安檢」搬進日常 JS / TS 專案</div>
+        </div>
+      </div>
+
+      <div class="intro-right">
+        <div class="trap-header">
+          <div class="trap-title">實測題目：電商購物車結帳計算器</div>
+          <div class="trap-fn mono">calcTotal(items, discount)</div>
+        </div>
+        <div class="trap-list">
+          <div id="tr-1" class="trap-card">
+            <span class="trap-name">💣 地雷 1｜浮點數精度陷阱</span>
+            <span class="trap-code mono">0.1 + 0.2 === 0.3</span>
+          </div>
+          <div id="tr-2" class="trap-card">
+            <span class="trap-name">💣 地雷 2｜負數數量或負數單價</span>
+            <span class="trap-code mono">qty: -2 ➔ 必須拋錯</span>
+          </div>
+          <div id="tr-3" class="trap-card">
+            <span class="trap-name">💣 地雷 3｜空陣列 [] 與 null 輸入</span>
+            <span class="trap-code mono">calcTotal(null) === 0</span>
+          </div>
+          <div id="tr-4" class="trap-card">
+            <span class="trap-name">💣 地雷 4｜超過 100% 或負數非法折扣</span>
+            <span class="trap-code mono">discount: 1.5 ➔ 拋錯</span>
+          </div>
+          <div id="tr-5" class="trap-card">
+            <span class="trap-name">💣 地雷 5｜小數兩位進位邊界</span>
+            <span class="trap-code mono">1.005 ➔ 1.01 (非 1.00)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 2: VS CODE WORKSPACE -->
+  <div id="sc-vs" class="scene">
+    <div class="vs-workspace">
+      <div class="agent-pane">
+        <div class="pane-label">
+          <span class="mono">AI CODING AGENT</span>
+          <span id="agent-mode-tag" class="mono" style="color:#f87171">UNCONSTRAINED</span>
+        </div>
+        <div id="chat-user" class="chat-bubble chat-user"></div>
+        <div id="chat-ai" class="chat-bubble chat-ai" style="display:none"></div>
+        <div id="disaster-box" class="disaster-box" style="display:none">
+          <div class="dis-item">😱 負數數量未攔截 ➔ 算出 -$200 倒貼客人錢 ❌</div>
+          <div class="dis-item">💥 浮點數誤差未處理 ➔ 0.30000000000000004 ❌</div>
+        </div>
+        <div id="guard-log" class="guard-log" style="display:none"></div>
+      </div>
+
+      <div class="right-pane">
+        <div class="editor-half">
+          <div class="tab-strip">
+            <div id="ed-tab" class="file-tab mono">demo-a / calc.mjs</div>
+            <div id="ff-pill" class="ff-pill" style="display:none">⚡ 4x 快轉｜自動撞牆修正</div>
+          </div>
+          <div id="ed-code" class="code-pre mono"></div>
+        </div>
+
+        <div id="term-half" class="term-half mono">
+          <div id="t-cmd" class="term-cmd">$ _</div>
+          <div id="t-rows" class="t-rows"></div>
+          <div id="t-summary" class="t-summary" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 3: OUTRO SIDE-BY-SIDE -->
+  <div id="sc-outro" class="scene">
+    <div class="outro-wrap">
+      <div class="out-card a">
+        <div class="out-kicker" style="color:#fca5a5">對照組 A｜只用嘴叫 AI 裸寫</div>
+        <div class="out-score mono" style="color:#f87171">✖ 4 FAILED / 5</div>
+        <div class="out-points">
+          • 程式碼表面超乾淨、AI 兩秒自信交卷<br>
+          • 負數算出負帳單倒貼錢 ❌<br>
+          • 浮點數與進位邊界全面炸裂 ❌
+        </div>
+      </div>
+      <div class="out-card b">
+        <div class="out-kicker" style="color:#6ee7b7">實驗組 B｜LEST 自動裁判護欄</div>
+        <div class="out-score mono" style="color:#34d399">✔ 5 PASSED / 5</div>
+        <div class="out-points">
+          • 先鎖死 5 個極端邊界測試當無情裁判<br>
+          • 明令禁止 AI 偷改測試檔與亂裝套件<br>
+          • AI 撞牆自動讀錯重算，五關全綠通過 ✅
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-bar">
+    <div id="sub-pill" class="sub-pill"></div>
+  </div>
+
+<script>
+const CODE_NAIVE = `<span class="kw">export function</span> <span class="fn">calcTotal</span>(items, discount = <span class="num">0</span>) {
+  <span class="kw">if</span> (!items) <span class="kw">return</span> <span class="num">0</span>;
+  <span class="kw">const</span> subtotal = items.<span class="fn">reduce</span>((sum, item) => sum + item.price * item.qty, <span class="num">0</span>);
+  <span class="kw">return</span> subtotal * (<span class="num">1</span> - discount);
+}`;
+
+const CODE_B1 = `<span class="kw">export function</span> <span class="fn">calcTotal</span>(items, discount = <span class="num">0</span>) {
+  <span class="kw">if</span> (!items?.length) <span class="kw">return</span> <span class="num">0</span>;
+  <span class="kw">if</span> (discount &lt; <span class="num">0</span> || discount &gt; <span class="num">1</span>) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">'Invalid discount'</span>);
+  <span class="kw">let</span> subtotal = <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="kw">const</span> { price, qty } <span class="kw">of</span> items) {
+    <span class="kw">if</span> (price &lt; <span class="num">0</span> || qty &lt; <span class="num">0</span>) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">'Negative item'</span>);
+    subtotal += price * qty;
+  }
+  <span class="kw">return</span> <span class="fn">Number</span>((subtotal * (<span class="num">1</span> - discount)).<span class="fn">toFixed</span>(<span class="num">2</span>));
+}`;
+
+const CODE_B2 = `<span class="kw">export function</span> <span class="fn">calcTotal</span>(items, discount = <span class="num">0</span>) {
+  <span class="kw">if</span> (!items?.length) <span class="kw">return</span> <span class="num">0</span>;
+  <span class="kw">if</span> (discount &lt; <span class="num">0</span> || discount &gt; <span class="num">1</span>) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">'Invalid discount'</span>);
+  <span class="kw">let</span> milliCents = <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="kw">const</span> { price, qty } <span class="kw">of</span> items) {
+    <span class="kw">if</span> (price &lt; <span class="num">0</span> || qty &lt; <span class="num">0</span>) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">'Negative item'</span>);
+<span class="hl-fix">    milliCents += Math.<span class="fn">round</span>(price * <span class="num">10000</span>) * qty;</span>
+  }
+<span class="hl-fix">  <span class="kw">return</span> Math.<span class="fn">round</span>((milliCents * (<span class="num">1</span> - discount)) / <span class="num">100</span> + Number.EPSILON) / <span class="num">100</span>;</span>
+}`;
+
+const ROWS_A = [
+  [false, '✖ 1. 浮點數精度 (0.1 + 0.2 === 0.3)'],
+  [false, '✖ 2. 負數數量或單價必須拋錯'],
+  [true,  '✔ 3. 空購物車 [] 或 null 回傳 0'],
+  [false, '✖ 4. 非法折扣 (< 0 或 > 1) 必須拋錯'],
+  [false, '✖ 5. 進位邊界 (1.005 -> 1.01)', true],
+];
+
+const ROWS_B1 = [
+  [true,  '✔ 1. 浮點數精度 (0.1 + 0.2 === 0.3)'],
+  [true,  '✔ 2. 負數數量或單價必須拋錯'],
+  [true,  '✔ 3. 空購物車 [] 或 null 回傳 0'],
+  [true,  '✔ 4. 非法折扣 (< 0 或 > 1) 必須拋錯'],
+  [false, '✖ 5. 進位邊界失敗：expected 1.01, got 1 (toFixed 浮點誤差)', true],
+];
+
+const ROWS_B2 = [
+  [true, '✔ 1. 浮點數精度 (0.1 + 0.2 === 0.3)'],
+  [true, '✔ 2. 負數數量或單價必須拋錯'],
+  [true, '✔ 3. 空購物車 [] 或 null 回傳 0'],
+  [true, '✔ 4. 非法折扣 (< 0 或 > 1) 必須拋錯'],
+  [true, '✔ 5. 進位邊界 (1.005 -> 1.01) 精準通過', true],
+];
+
+const SUBS = [
+  [0.20, 4.90, '我們一輩子不會去寫 6502 組合語言，但《LEST》這套<span class="sub-hl">自動護欄心法</span>'],
+  [4.90, 8.60, '明天寫專案就能直接抄！現在就來跑一次現場 <span class="sub-hl">A/B 實測</span>'],
+  [8.60, 13.10, '叫 AI 寫一個<span class="sub-hl">電商結帳計算函數</span>'],
+  [13.10, 18.15, '裡面藏了浮點數誤差、負數、空陣列跟極端折扣 <span class="sub-hl">5 個地雷</span>'],
+
+  [18.60, 23.40, '先看<span class="sub-hl">對照組 A</span> 一般人的裸跑問法：只打一句「幫我寫購物車結帳計算函數」'],
+  [23.40, 27.90, 'AI 兩秒寫完還自信說「已完成」，看起來很乾淨對吧？'],
+  [27.90, 33.10, '現在跑一下預先寫好的 5 個魔鬼測試——<span class="sub-hl">當場紅燈炸掉四個 ❌</span>'],
+  [33.10, 37.60, '負數數量直接算出負帳單<span class="sub-hl">幫客人倒貼錢</span>'],
+  [37.60, 41.45, '浮點數還出現經典的<span class="sub-hl">小數點尾巴</span>！'],
+
+  [42.10, 46.90, '接著看<span class="sub-hl">實驗組 B</span>，套用《LEST》的無情裁判心法：開工前先寫死 5 個邊界測試'],
+  [46.90, 53.30, '並下三條硬約束：<span class="sub-hl">不准偷改測試檔、不准亂裝套件、自己跑到五關全綠</span>'],
+  [53.30, 58.60, '看畫面快轉——AI 第一輪跑測試在<span class="sub-hl">進位邊界撞了紅燈</span>'],
+  [58.60, 62.60, '但它馬上讀到報錯訊息，自動改用<span class="sub-hl">整數分錢重算</span>'],
+  [62.60, 65.85, '下一秒，<span class="sub-hl">五關全綠通過 ✅</span>'],
+
+  [66.20, 71.25, '這就是「只用嘴叫 AI 寫」跟<span class="sub-hl">「幫 AI 裝上自動裁判」</span>的天壤之別！'],
+];
+
+function fillRows(rows) {
+  document.getElementById('t-rows').innerHTML = rows.map(([ok, txt, span2]) =>
+    `<div class="t-row ${ok ? 'pass' : 'fail'} ${span2 ? 'span2' : ''}">${txt}</div>`
+  ).join('');
+}
+
+window.setTime = async function(t) {
+  const scIntro = document.getElementById('sc-intro');
+  const scVs = document.getElementById('sc-vs');
+  const scOutro = document.getElementById('sc-outro');
+  scIntro.classList.remove('active');
+  scVs.classList.remove('active');
+  scOutro.classList.remove('active');
+
+  const mp1 = document.getElementById('mp-1');
+  const mp2 = document.getElementById('mp-2');
+  const mp3 = document.getElementById('mp-3');
+  mp1.className = 'mpill'; mp2.className = 'mpill'; mp3.className = 'mpill';
+
+  const subPill = document.getElementById('sub-pill');
+  const sub = SUBS.find(([a, b]) => t >= a && t < b);
+  if (sub) { subPill.style.display = 'inline-block'; subPill.innerHTML = sub[2]; }
+  else { subPill.style.display = 'none'; }
+
+  if (t < 18.40) {
+    scIntro.classList.add('active');
+    mp1.className = 'mpill on-intro';
+    document.getElementById('stage-title').textContent = '《LEST》自動護欄心法 ➔ 日常專案 A/B 實測';
+
+    const idx = Math.min(329, Math.max(1, Math.floor((t / 18.4) * 328) + 1));
+    const want = `/gp/gp_${String(idx).padStart(4, '0')}.jpg`;
+    const img = document.getElementById('intro-gp');
+    if (!img.src.endsWith(want)) {
+      await new Promise((r) => { img.onload = r; img.onerror = r; img.src = want; });
+    }
+
+    const thresholds = [8.8, 10.6, 12.4, 14.2, 15.8];
+    thresholds.forEach((th, i) => {
+      document.getElementById(`tr-${i + 1}`).className = t >= th ? 'trap-card lit' : 'trap-card';
+    });
+  } else if (t < 66.05) {
+    scVs.classList.add('active');
+    const chatUser = document.getElementById('chat-user');
+    const chatAi = document.getElementById('chat-ai');
+    const disBox = document.getElementById('disaster-box');
+    const gLog = document.getElementById('guard-log');
+    const edTab = document.getElementById('ed-tab');
+    const ffPill = document.getElementById('ff-pill');
+    const edCode = document.getElementById('ed-code');
+    const tCmd = document.getElementById('t-cmd');
+    const tSum = document.getElementById('t-summary');
+    const modeTag = document.getElementById('agent-mode-tag');
+
+    chatAi.style.display = 'none';
+    disBox.style.display = 'none';
+    gLog.style.display = 'none';
+    ffPill.style.display = 'none';
+    tSum.style.display = 'none';
+
+    if (t < 41.85) {
+      // GROUP A
+      mp2.className = 'mpill on-a';
+      document.getElementById('stage-title').textContent = '對照組 A｜一般人裸跑 Prompt（無測試護欄）';
+      modeTag.textContent = 'NO GUARDRAILS';
+      modeTag.style.color = '#f87171';
+      edTab.textContent = 'demo-a / calc.mjs';
+      chatUser.className = 'chat-bubble chat-user';
+      chatUser.innerHTML = `<div style="font-size:18px;color:#38bdf8;font-weight:800;margin-bottom:6px">USER PROMPT</div>「幫我寫一個購物車結帳金額計算函數 calcTotal()」`;
+
+      edCode.innerHTML = t < 20.5 ? `<span style="color:#8b949e">// AI 正在生成程式碼...</span>` : CODE_NAIVE;
+
+      if (t >= 23.4) {
+        chatAi.style.display = 'block';
+        chatAi.innerHTML = `🤖 AI：已完成 <span class="mono">calcTotal()</span>！程式碼非常簡潔乾淨 ✨`;
+      }
+
+      if (t < 28.5) {
+        tCmd.textContent = '$ _';
+        fillRows([]);
+      } else {
+        tCmd.textContent = '$ node --test verify-a.test.mjs';
+        const cnt = Math.min(5, Math.floor((t - 28.5) * 8) + 1);
+        fillRows(ROWS_A.slice(0, cnt));
+        if (cnt >= 5) {
+          tSum.style.display = 'flex';
+          tSum.className = 't-summary fail';
+          tSum.innerHTML = `<span>✖ 4 FAILED ❌（當場炸掉 4 關！）</span><span style="font-size:21px">pass 1 / fail 4</span>`;
+        }
+      }
+
+      if (t >= 33.1) {
+        disBox.style.display = 'flex';
+      }
+    } else {
+      // GROUP B
+      mp3.className = 'mpill on-b';
+      document.getElementById('stage-title').textContent = '實驗組 B｜套用《LEST》無情自動裁判心法';
+      modeTag.textContent = 'GUARDRAILS LOCKED 🔒';
+      modeTag.style.color = '#34d399';
+      edTab.textContent = 'demo-b / calc.mjs  (🔒 calc.test.mjs 已鎖定)';
+      chatUser.className = 'chat-bubble chat-user guard';
+      chatUser.innerHTML = `<div style="font-size:18px;color:#34d399;font-weight:800;margin-bottom:6px">🛡️ HARD CONSTRAINTS PROMPT</div>1. 嚴禁修改 calc.test.mjs 任何一行<br>2. 嚴禁安裝任何外部套件<br>3. 自己跑 node --test 直到 5/5 全綠為止`;
+
+      if (t < 53.5) {
+        edCode.innerHTML = CODE_B1;
+        tCmd.textContent = '$ node --test  # 準備執行第 1 輪自動驗證...';
+        fillRows([]);
+      } else if (t < 62.2) {
+        ffPill.style.display = 'block';
+        tCmd.textContent = '$ node --test  # Round 1 -> 攔截到進位誤差！';
+        fillRows(ROWS_B1);
+        gLog.style.display = 'flex';
+        if (t < 58.6) {
+          edCode.innerHTML = CODE_B1;
+          gLog.innerHTML = `<div class="glog-item glog-warn">⚠️ Round 1 撞牆：Test #5 (1.005 -> 1 !== 1.01)</div>`;
+        } else {
+          edCode.innerHTML = CODE_B2;
+          gLog.innerHTML = `
+            <div class="glog-item glog-warn">⚠️ Round 1 撞牆：Test #5 (1.005 -> 1 !== 1.01)</div>
+            <div class="glog-item glog-ok">🔧 AI 自動讀取錯誤訊息 ➔ 改用整數分重算並重跑測試...</div>`;
+        }
+      } else {
+        ffPill.style.display = 'block';
+        ffPill.textContent = '⚡ Round 2 自動重測完成';
+        edCode.innerHTML = CODE_B2;
+        tCmd.textContent = '$ node --test  # Round 2 -> 5/5 ALL PASSED!';
+        fillRows(ROWS_B2);
+        gLog.style.display = 'flex';
+        gLog.innerHTML = `
+          <div class="glog-item glog-warn">⚠️ Round 1 撞牆：Test #5 進位誤差已自動修復</div>
+          <div class="glog-item glog-ok">✅ Round 2 驗證通過：5 / 5 全綠 PASS（零人工介入）</div>`;
+        tSum.style.display = 'flex';
+        tSum.className = 't-summary pass';
+        tSum.innerHTML = `<span>✔ 5 PASSED ✅（五關全綠通過！）</span><span style="font-size:21px">pass 5 / fail 0</span>`;
+      }
+    }
+  } else {
+    // SCENE 3: OUTRO
+    scOutro.classList.add('active');
+    mp2.className = 'mpill on-a';
+    mp3.className = 'mpill on-b';
+    document.getElementById('stage-title').textContent = '實測總結：裸跑許願 vs. 自動裁判護欄';
+  }
+};
+</script>
+</body>
+</html>

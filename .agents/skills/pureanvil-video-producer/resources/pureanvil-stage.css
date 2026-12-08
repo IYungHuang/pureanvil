@@ -1,0 +1,253 @@
+/* PureAnvil Video Stage & UI Components Design System (16:9 & 9:16) */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  overflow: hidden;
+  background: #080c14;
+  font-family: "PingFang TC", "Hiragino Sans CNS", "Noto Sans CJK TC", -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #f0f6fc;
+  position: relative;
+}
+
+body.stage-16x9 { width: 1920px; height: 1080px; }
+body.stage-9x16 { width: 1080px; height: 1920px; }
+
+.mono {
+  font-family: "SF Mono", "JetBrains Mono", "Menlo", "Monaco", monospace;
+}
+
+.pa-bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(249, 115, 22, 0.13), transparent 48%),
+    radial-gradient(circle at 82% 78%, rgba(56, 189, 248, 0.10), transparent 52%),
+    linear-gradient(rgba(255,255,255,0.024) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.024) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+/* Top Brand & Progress Bar */
+.pa-topbar {
+  position: absolute;
+  top: 30px;
+  left: 56px;
+  right: 56px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+}
+
+.pa-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid rgba(249, 115, 22, 0.65);
+  padding: 9px 22px;
+  border-radius: 999px;
+  font-size: 21px;
+  font-weight: 800;
+  color: #fed7aa;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+}
+
+.pa-brand-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #f97316;
+  box-shadow: 0 0 10px #f97316;
+}
+
+.pa-stage-heading {
+  font-size: 30px;
+  font-weight: 900;
+  color: #fef08a;
+  letter-spacing: 0.5px;
+}
+
+.pa-step-pills {
+  display: flex;
+  gap: 10px;
+}
+
+.pa-step-pill {
+  padding: 8px 16px;
+  border-radius: 11px;
+  font-size: 18px;
+  font-weight: 800;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1.5px solid rgba(148, 163, 184, 0.22);
+  color: #64748b;
+}
+.pa-step-pill.active       { border-color: #38bdf8; color: #e0f2fe; background: rgba(14, 116, 144, 0.38); }
+.pa-step-pill.active-amber { border-color: #fbbf24; color: #fef3c7; background: rgba(146, 64, 14, 0.42); }
+.pa-step-pill.active-red   { border-color: #f87171; color: #fee2e2; background: rgba(127, 29, 29, 0.48); }
+.pa-step-pill.active-green { border-color: #34d399; color: #d1fae5; background: rgba(6, 78, 59, 0.50); }
+
+/* Generic Scene Container */
+.pa-scene {
+  position: absolute;
+  top: 114px;
+  left: 56px;
+  right: 56px;
+  bottom: 138px;
+  display: none;
+}
+.pa-scene.active { display: block; }
+
+/* Card Surfaces */
+.pa-card {
+  background: #0d121d;
+  border: 2px solid rgba(148, 163, 184, 0.26);
+  border-radius: 26px;
+  box-shadow: 0 26px 68px rgba(0,0,0,0.72);
+}
+
+/* Gate / Guardrail Cards */
+.pa-gate-card {
+  background: #131a29;
+  border: 2px solid rgba(148, 163, 184, 0.2);
+  border-radius: 20px;
+  padding: 20px 24px;
+  opacity: 0.32;
+}
+.pa-gate-card.lit {
+  opacity: 1;
+  border-color: #34d399;
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(15, 23, 42, 0.92));
+  box-shadow: 0 12px 32px rgba(16, 185, 129, 0.16);
+}
+
+/* Critique Cards */
+.pa-critique-card {
+  background: #121723;
+  border: 2px solid rgba(148, 163, 184, 0.2);
+  border-radius: 22px;
+  padding: 24px 28px;
+  opacity: 0.26;
+}
+.pa-critique-card.lit {
+  opacity: 1;
+  border-color: rgba(251, 146, 60, 0.72);
+  background: linear-gradient(145deg, rgba(67, 20, 7, 0.38), rgba(15, 23, 42, 0.95));
+}
+
+.pa-quote-banner {
+  background: linear-gradient(90deg, rgba(249, 115, 22, 0.22), rgba(234, 179, 8, 0.16));
+  border: 2px solid #fbbf24;
+  border-radius: 20px;
+  padding: 20px 30px;
+  color: #fef9c3;
+  font-size: 27px;
+  font-weight: 900;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+}
+
+/* Code Highlighting */
+.kw { color: #ff7b72; }
+.fn { color: #d2a8ff; }
+.num { color: #79c0ff; }
+.str { color: #a5d6ff; }
+.pa-hl-fix {
+  background: rgba(46, 160, 67, 0.26);
+  border-left: 4px solid #3fb950;
+  display: inline-block;
+  width: 100%;
+  padding-left: 8px;
+}
+
+/* Synchronized Subtitle Pill */
+.pa-subtitle-wrap {
+  position: absolute;
+  bottom: 34px;
+  left: 80px;
+  right: 80px;
+  text-align: center;
+  z-index: 50;
+  pointer-events: none;
+}
+body.stage-9x16 .pa-subtitle-wrap {
+  bottom: 350px;
+  left: 54px;
+  right: 54px;
+}
+.pa-subtitle-pill {
+  display: inline-block;
+  background: rgba(8, 12, 20, 0.93);
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  padding: 14px 34px;
+  border-radius: 18px;
+  font-size: 33px;
+  font-weight: 900;
+  line-height: 1.36;
+  color: #ffffff;
+  box-shadow: 0 12px 34px rgba(0,0,0,0.82);
+}
+.pa-hl { color: #fde047; }
+
+/* 9. Everyday Analogy Pill (for non-engineers inside technical cards) */
+.pa-analogy-pill {
+  margin-top: 10px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1.5px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+/* 10. Non-engineer Screenshot Prompt Recipe Card */
+.pa-prompt-recipe {
+  padding: 26px 30px;
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(6, 78, 59, 0.35), rgba(13, 18, 29, 0.97));
+  border: 2.5px solid rgba(52, 211, 153, 0.55);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+}
+.pa-prompt-recipe.lit {
+  border-color: #34d399;
+  box-shadow: 0 0 36px rgba(52, 211, 153, 0.22), 0 18px 44px rgba(0, 0, 0, 0.72);
+}
+.pa-recipe-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.18);
+  border: 1.5px solid #34d399;
+  color: #6ee7b7;
+  font-size: 18px;
+  font-weight: 900;
+}
+.pa-recipe-title {
+  font-size: 28px;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.3;
+}
+.pa-recipe-box {
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: rgba(9, 13, 22, 0.92);
+  border-left: 4px solid #fbbf24;
+  font-size: 20px;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.55;
+}
+.pa-recipe-tip {
+  font-size: 18px;
+  font-weight: 800;
+  color: #a7f3d0;
+  line-height: 1.4;
+}

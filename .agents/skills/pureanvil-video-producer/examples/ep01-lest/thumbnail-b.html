@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #05080d;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans CJK TC", -apple-system, sans-serif;
+    color: #fff;
+    position: relative;
+  }
+  .mono { font-family: "SF Mono", "JetBrains Mono", "Menlo", monospace; }
+  .bg-photo {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    object-fit: cover;
+    filter: contrast(1.08) saturate(1.12);
+  }
+  /* Top & bottom dark gradient vignette for ultra-crisp text contrast without covering the two computers */
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(6, 10, 18, 0.92) 0%, rgba(6, 10, 18, 0.55) 21%, rgba(6, 10, 18, 0.0) 40%, rgba(6, 10, 18, 0.0) 74%, rgba(6, 10, 18, 0.92) 100%);
+  }
+
+  /* Top Header Lockup */
+  .top-row {
+    position: absolute;
+    top: 36px;
+    left: 56px;
+    right: 56px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .anvil-badge {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(13, 19, 32, 0.94);
+    border: 2.5px solid #f97316;
+    padding: 10px 26px 10px 12px;
+    border-radius: 999px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.85);
+    flex-shrink: 0;
+  }
+  .anvil-badge img { width: 58px; height: 58px; border-radius: 50%; }
+  .anvil-badge span { font-size: 28px; font-weight: 900; color: #fed7aa; letter-spacing: 1.5px; }
+
+  .hero-title {
+    font-size: 126px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: 2px;
+    color: #ffffff;
+    text-shadow: 0 10px 36px rgba(0,0,0,0.98), 0 3px 10px rgba(0,0,0,0.95);
+  }
+  .hl-gold { color: #fde047; }
+
+  /* Era Callout Pills right above each machine */
+  .era-left {
+    position: absolute;
+    top: 222px;
+    left: 196px;
+    background: rgba(120, 53, 15, 0.92);
+    border: 3px solid #fbbf24;
+    color: #fef08a;
+    font-size: 34px;
+    font-weight: 900;
+    padding: 8px 28px;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.85);
+  }
+  .era-right {
+    position: absolute;
+    top: 194px;
+    right: 170px;
+    background: rgba(6, 78, 59, 0.92);
+    border: 3px solid #34d399;
+    color: #a7f3d0;
+    font-size: 34px;
+    font-weight: 900;
+    padding: 8px 28px;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.85);
+  }
+
+  /* Bottom-left Sub-banner (keeps bottom-right 340px wide clear for YouTube duration overlay!) */
+  .bottom-strip {
+    position: absolute;
+    bottom: 38px;
+    left: 56px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .sub-pill-gold {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: #ffffff;
+    font-size: 46px;
+    font-weight: 900;
+    padding: 16px 38px;
+    border-radius: 22px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.9);
+  }
+  .sub-pill-green {
+    background: rgba(6, 78, 59, 0.95);
+    border: 3.5px solid #34d399;
+    color: #ecfdf5;
+    font-size: 44px;
+    font-weight: 900;
+    padding: 14px 36px;
+    border-radius: 22px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.9);
+  }
+</style>
+</head>
+<body>
+  <img class="bg-photo" src="/thumb_b_bg.png" />
+  <div class="vignette"></div>
+
+  <div class="top-row">
+    <div class="anvil-badge">
+      <img src="/project-assets/pureanvil-avatar.png" />
+      <span class="mono">EP.01</span>
+    </div>
+    <div class="hero-title">AI 寫 <span class="hl-gold">44 年前</span>組語？！</div>
+  </div>
+
+  <div class="era-left mono">1982 C64 · 僅 64KB</div>
+  <div class="era-right mono">Claude Code + 零容錯護欄</div>
+
+  <div class="bottom-strip">
+    <div class="sub-pill-gold">四寶爸破 40 年 3D 魔咒</div>
+    <div class="sub-pill-green mono">✔ 現場 A/B 實測</div>
+  </div>
+</body>
+</html>

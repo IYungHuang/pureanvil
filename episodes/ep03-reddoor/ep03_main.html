@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="/skill-res/pureanvil-stage.css" />
+<style>
+  /* Scene 1: Thesis & Pipeline Cost */
+  .thesis-grid {
+    width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 620px; gap: 28px;
+  }
+  .pipe-card { padding: 26px 30px; display: flex; flex-direction: column; justify-content: space-between; }
+  .pipe-row {
+    display: flex; align-items: center; gap: 14px;
+    background: #141c2b; border: 1.5px solid rgba(56,189,248,0.28); border-radius: 16px;
+    padding: 16px 20px;
+  }
+  .pipe-row.lit {
+    border-color: #38bdf8;
+    background: linear-gradient(135deg, rgba(14,116,144,0.34), rgba(15,23,42,0.95));
+  }
+  .pr-badge {
+    padding: 6px 14px; border-radius: 10px; font-size: 17px; font-weight: 900;
+    background: rgba(56,189,248,0.18); color: #7dd3fc; white-space: nowrap;
+  }
+  .pr-txt { font-size: 22px; font-weight: 800; color: #f8fafc; }
+  .roadmap-col { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+  .rm-box { padding: 18px 22px; background: #101725; border-left: 5px solid #fbbf24; border-radius: 16px; }
+  .nondev-egg {
+    padding: 16px 20px; border-radius: 16px;
+    background: rgba(251,191,36,0.10); border: 2px solid rgba(251,191,36,0.45);
+    font-size: 20px; font-weight: 800; color: #fde68a; line-height: 1.4; opacity: 0.45;
+  }
+  .nondev-egg.lit {
+    opacity: 1; border-color: #fbbf24;
+    background: linear-gradient(135deg, rgba(251,191,36,0.22), rgba(6,78,59,0.45));
+    box-shadow: 0 0 26px rgba(251,191,36,0.25);
+  }
+
+  /* Scene 2A: Strong Accept #1 (Style vs Uncanny Valley) */
+  .style-grid { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .vs-card { padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+  .vs-img-box {
+    flex: 1; border-radius: 18px; overflow: hidden; border: 2px solid #334155; background: #000; position: relative;
+  }
+  .vs-img-box img { width: 100%; height: 100%; object-fit: cover; }
+  .vs-pill {
+    position: absolute; top: 16px; left: 16px; padding: 8px 18px; border-radius: 12px;
+    font-size: 21px; font-weight: 900;
+  }
+  .vs-pill.bad { background: rgba(127,29,29,0.92); border: 2px solid #f87171; color: #fecaca; }
+  .vs-pill.good { background: rgba(6,78,59,0.92); border: 2px solid #34d399; color: #a7f3d0; }
+
+  /* Scene 2B: Strong Accept #2 (3-Layer Audio) */
+  .audio-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .track-card {
+    flex: 1; padding: 20px 28px; border-radius: 22px;
+    background: #101725; border: 2px solid rgba(148,163,184,0.24);
+    display: grid; grid-template-columns: 300px 1fr 340px; align-items: center; gap: 24px;
+    opacity: 0.35;
+  }
+  .track-card.lit {
+    opacity: 1; border-color: #34d399;
+    background: linear-gradient(135deg, rgba(6,78,59,0.34), rgba(15,23,42,0.96));
+  }
+  .wave-bar {
+    height: 46px; border-radius: 12px; background: rgba(15,23,42,0.9);
+    border: 1px solid rgba(148,163,184,0.25); display: flex; align-items: center; gap: 6px; padding: 0 14px;
+    overflow: hidden;
+  }
+  .w-seg { flex: 1; border-radius: 4px; background: #34d399; }
+
+  /* Scene 3: 3 Critiques */
+  .crit-cols { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  .crit-cols .pa-critique-card { display: flex; flex-direction: column; justify-content: space-between; }
+  .c-tag { font-size: 19px; font-weight: 900; color: #fb923c; margin-bottom: 10px; }
+  .c-head { font-size: 30px; font-weight: 900; color: #fff; margin-bottom: 14px; line-height: 1.3; }
+  .c-body { font-size: 22px; font-weight: 700; color: #cbd5e1; line-height: 1.48; }
+
+  /* Scene 4A & 4B: Live A/B Test */
+  .ab-stage { width: 100%; height: 100%; display: grid; grid-template-columns: 560px 1fr; gap: 28px; }
+  .ab-left { padding: 26px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+  .ab-video-card {
+    padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    border-radius: 26px; background: #0b111e; border: 3px solid #f87171;
+  }
+  .ab-video-card.b { border-color: #34d399; }
+  .ab-vid-box {
+    flex: 1; border-radius: 18px; overflow: hidden; background: #000; position: relative;
+  }
+  .ab-vid-box img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Scene 4C: Side-by-Side Split Compare */
+  .split-ab { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .split-half {
+    padding: 22px; border-radius: 26px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+  .split-half.a { background: linear-gradient(145deg, #2a0f14, #14080b); border: 3px solid #f87171; }
+  .split-half.b { background: linear-gradient(145deg, #092920, #061712); border: 3px solid #34d399; }
+  .split-vid { flex: 1; border-radius: 16px; overflow: hidden; background: #000; position: relative; }
+  .split-vid img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Scene 5A & 5B: Takeaways + Recipe + CTA */
+  .takeaways-grid { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 730px; gap: 26px; }
+  .rules-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .rule-card {
+    flex: 1; padding: 18px 24px; border-radius: 22px;
+    background: #111826; border: 2px solid rgba(148,163,184,0.22);
+    display: flex; align-items: center; gap: 20px; opacity: 0.25;
+  }
+  .rule-card.lit {
+    opacity: 1; border-color: #38bdf8;
+    background: linear-gradient(135deg, rgba(14,116,144,0.34), rgba(15,23,42,0.95));
+  }
+  .r-num {
+    width: 60px; height: 60px; border-radius: 16px;
+    background: rgba(56,189,248,0.18); border: 2px solid #38bdf8;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 900; color: #7dd3fc; flex-shrink: 0;
+  }
+  .r-title { font-size: 25px; font-weight: 900; color: #fff; margin-bottom: 4px; }
+  .r-desc { font-size: 19px; font-weight: 700; color: #cbd5e1; line-height: 1.4; }
+  .r-nondev { display: block; margin-top: 4px; color: #fde68a; font-weight: 800; }
+
+  .cta-grid { width: 100%; height: 100%; display: grid; grid-template-columns: 820px 1fr; gap: 34px; }
+  .brand-card {
+    padding: 40px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; gap: 22px;
+    background: linear-gradient(145deg, rgba(249,115,22,0.16), rgba(13,18,29,0.96));
+    border: 2.5px solid rgba(249,115,22,0.65); border-radius: 28px;
+  }
+  .avatar-img { width: 170px; height: 170px; border-radius: 38px; border: 3px solid #f97316; }
+  .sub-btn {
+    background: linear-gradient(135deg, #f97316, #ea580c); color: #fff;
+    font-size: 30px; font-weight: 900; padding: 18px 42px; border-radius: 20px;
+  }
+  .discuss-col { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; }
+  .links-card { padding: 26px 32px; background: #101725; border: 2px solid rgba(148,163,184,0.28); border-radius: 24px; }
+  .question-card {
+    flex: 1; padding: 34px 38px;
+    background: linear-gradient(145deg, rgba(6,78,59,0.45), rgba(13,18,29,0.96));
+    border: 2.5px solid #34d399; border-radius: 28px;
+    display: flex; flex-direction: column; justify-content: center; gap: 16px;
+  }
+</style>
+</head>
+<body class="stage-16x9">
+  <div class="pa-bg-grid"></div>
+
+  <div class="pa-topbar">
+    <div class="pa-brand-pill"><span class="pa-brand-dot"></span>PUREANVIL｜純AI實測室 · EP.03</div>
+    <div id="heading" class="pa-stage-heading">把 9 工具《REDDOOR》管線攤開來算帳</div>
+    <div class="pa-step-pills">
+      <div id="sp-1" class="pa-step-pill">1. 帳單算帳</div>
+      <div id="sp-2" class="pa-step-pill">2. 避谷＋3層音</div>
+      <div id="sp-3" class="pa-step-pill">3. 現實代價</div>
+      <div id="sp-4" class="pa-step-pill">4. A/B 實測</div>
+      <div id="sp-5" class="pa-step-pill">5. 4步配方</div>
+    </div>
+  </div>
+
+  <!-- SCENE 1: THESIS & 9-TOOL PIPELINE -->
+  <div id="sc-1" class="pa-scene">
+    <div class="thesis-grid">
+      <div class="pa-card pipe-card">
+        <div style="font-size:26px;font-weight:900;color:#7dd3fc">《REDDOOR》9 工具完整管線拆解（錢花在哪？）</div>
+        <div id="pr-1" class="pipe-row"><span class="pr-badge">STEP 1 · 鎖畫風</span><span class="pr-txt">Midjourney ＋ GPT Image 2（定調手繪繪本筆觸）</span></div>
+        <div id="pr-2" class="pipe-row"><span class="pr-badge">STEP 2 · 生動態</span><span class="pr-txt">Seedance 2.5 ＋ Higgsfield（動態生成＋畫質放大）</span></div>
+        <div id="pr-3" class="pipe-row"><span class="pr-badge">STEP 3 · 3層音</span><span class="pr-txt">ElevenLabs（氣息）＋ Suno（配樂）＋ Mirelo（音效）</span></div>
+        <div id="pr-4" class="pipe-row"><span class="pr-badge">STEP 4 · 人類救場</span><span class="pr-txt">Photoshop ＋ Premiere Pro（修穿幫與完剪節奏）</span></div>
+        <div class="pa-analogy-pill">💡 白話：他不是靠單一模型抽盲盒，而是像拍電影一樣分工外包</div>
+      </div>
+
+      <div class="roadmap-col">
+        <div class="rm-box"><div style="font-size:17px;font-weight:800;color:#fbbf24">PART 01 · STRONG ACCEPT</div><div style="font-size:24px;font-weight:900;margin-top:4px">強風格化避開恐怖谷 ＋ 三層電影音訊</div></div>
+        <div class="rm-box"><div style="font-size:17px;font-weight:800;color:#fbbf24">PART 02 · REALITY CHECK</div><div style="font-size:24px;font-weight:900;margin-top:4px">攤開 3 個訂閱帳單與商業現實代價</div></div>
+        <div class="rm-box"><div style="font-size:17px;font-weight:800;color:#fbbf24">PART 03 · LIVE A/B TEST</div><div style="font-size:24px;font-weight:900;margin-top:4px">5 秒「推開紅門」實測：不用 9 工具也能跳一階</div></div>
+        <div id="nondev-egg" class="nondev-egg">
+          🎁 非工程師彩蛋：片尾附免費工具也能照抄的「告別塑膠味 4 步公式」
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 2A: STRONG ACCEPT #1 (STYLE VS UNCANNY) -->
+  <div id="sc-2a" class="pa-scene">
+    <div class="style-grid">
+      <div class="pa-card vs-card">
+        <div class="vs-img-box">
+          <img src="/media_drop/ab_a_frames/f_0150.jpg" />
+          <div class="vs-pill bad">寫實直出：恐怖谷塑膠感 ❌</div>
+        </div>
+        <div style="font-size:23px;font-weight:800;color:#fca5a5">
+          寫實照片只要臉歪 1 毫米或皮膚過亮，觀眾立刻出戲覺得詭異
+        </div>
+      </div>
+      <div class="pa-card vs-card" style="border-color:#34d399">
+        <div class="vs-img-box" style="border-color:#34d399">
+          <img src="/media_drop/ab_b_firstframe.png" />
+          <div class="vs-pill good">強風格化：手繪繪本降維打擊 ✅</div>
+        </div>
+        <div style="font-size:23px;font-weight:800;color:#a7f3d0">
+          先用靜態圖鎖死繪本筆觸，AI 偶爾的形變反而變成超現實張力！
+        </div>
+        <div class="pa-analogy-pill">💡 白話：畫漫畫時線條誇張是特色；寫實照臉歪卻像靈異事件</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 2B: STRONG ACCEPT #2 (3-LAYER AUDIO) -->
+  <div id="sc-2b" class="pa-scene">
+    <div class="audio-wrap">
+      <div id="tk-1" class="track-card">
+        <div><div style="font-size:18px;font-weight:800;color:#34d399">LAYER 01 · VOICE</div><div style="font-size:28px;font-weight:900">ElevenLabs 人聲氣息</div></div>
+        <div class="wave-bar" id="wb-1"></div>
+        <div style="font-size:21px;font-weight:700;color:#cbd5e1">零對白也用急促呼吸、嘆氣撐出角色情緒</div>
+      </div>
+      <div id="tk-2" class="track-card">
+        <div><div style="font-size:18px;font-weight:800;color:#38bdf8">LAYER 02 · SCORE</div><div style="font-size:28px;font-weight:900">Suno 動態配樂</div></div>
+        <div class="wave-bar" id="wb-2"></div>
+        <div style="font-size:21px;font-weight:700;color:#cbd5e1">弦樂與低頻隨劇情推進換情緒，不再一曲到底</div>
+      </div>
+      <div id="tk-3" class="track-card">
+        <div><div style="font-size:18px;font-weight:800;color:#fbbf24">LAYER 03 · FOLEY</div><div style="font-size:28px;font-weight:900">Mirelo 環境音效</div></div>
+        <div class="wave-bar" id="wb-3"></div>
+        <div style="font-size:21px;font-weight:700;color:#cbd5e1">門軸生鏽、腳步與金屬敲擊，讓畫面變立體</div>
+      </div>
+      <div class="pa-analogy-pill" style="font-size:21px;padding:12px 18px">
+        💡 白話：很多 AI 影片看起來廉價其實是「太乾」——聽覺一旦立體，大腦會自動幫畫面加電影濾鏡
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 3: 3 REALITY CRITIQUE CARDS -->
+  <div id="sc-3" class="pa-scene">
+    <div class="crit-cols">
+      <div id="cr-1" class="pa-critique-card">
+        <div>
+          <div class="c-tag mono">REALITY 01 · MYTH CHECK</div>
+          <div class="c-head">「一鍵生成電影」目前仍是神話</div>
+          <div class="c-body">整條管線最後還是進了 Photoshop 與 Premiere Pro 精修完剪。AI 負責生素材，人類導演負責救節奏跟修穿幫。</div>
+        </div>
+        <div class="pa-analogy-pill">💡 剪輯節奏感不好的人，拿同一套工具還是會剪出災難</div>
+      </div>
+      <div id="cr-2" class="pa-critique-card">
+        <div>
+          <div class="c-tag mono">REALITY 02 · SUBSCRIPTION HELL</div>
+          <div class="c-head">9 個工具帳單與切換成本爆表</div>
+          <div class="c-body">做個人藝術短片很帥，但如果要商業接案量產或團隊協作，光帳單疊加與檔案來回搬運就會讓人崩潰。</div>
+        </div>
+        <div class="pa-analogy-pill">💡 先用最小管線跑通，撞到瓶頸再花錢加工具</div>
+      </div>
+      <div id="cr-3" class="pa-critique-card">
+        <div>
+          <div class="c-tag mono">REALITY 03 · COMMERCIAL LIMIT</div>
+          <div class="c-head">強風格化是商業雙面刃</div>
+          <div class="c-body">手繪超現實很適合寓言，但遇到需要精準對嘴或真實商品特寫的業配案，這套靠畫風掩護動態破綻的解法無法直接複製。</div>
+        </div>
+        <div class="pa-analogy-pill">💡 真實商品案仍需更嚴格的實拍或參考圖控制</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4A/4B: LIVE 5s RED DOOR A/B TEST -->
+  <div id="sc-4ab" class="pa-scene">
+    <div class="ab-stage">
+      <div id="ab-panel" class="pa-card ab-left">
+        <div id="ab-badge" style="font-size:22px;font-weight:900;color:#fca5a5">對照組 A｜純文字直出盲盒</div>
+        <div id="ab-title" style="font-size:32px;font-weight:900;line-height:1.3">一般人的做法：<br>純文字 Prompt ＋ 單一 BGM</div>
+        <div id="ab-steps" style="font-size:21px;font-weight:700;color:#cbd5e1;line-height:1.65">
+          1. 直接輸入「男子推開神祕紅門」<br>
+          2. 隨手貼一首單一懸疑背景音樂<br>
+          ➔ 結果：蠟像塑膠感 ＋ 聲音乾扁 ❌
+        </div>
+        <div id="ab-sfx-tag" class="pa-analogy-pill">🔊 目前音軌：單一扁平合成音（缺乏空間與物件質感）</div>
+      </div>
+
+      <div id="ab-vid-card" class="ab-video-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span id="ab-vid-label" class="mono" style="font-size:23px;font-weight:900;color:#fecaca">GROUP A · TEXT-TO-VIDEO (5.0s)</span>
+          <span id="ab-vid-stat" style="font-size:20px;font-weight:900;color:#fca5a5">實測播放中 ▶</span>
+        </div>
+        <div class="ab-vid-box">
+          <img id="ab-vid-img" src="/media_drop/ab_a_frames/f_0001.jpg" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4C: SIDE-BY-SIDE A vs B SPLIT -->
+  <div id="sc-4split" class="pa-scene">
+    <div class="split-ab">
+      <div class="split-half a">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:28px;font-weight:900;color:#fecaca">對照組 A｜純文字直出 ❌</span>
+          <span class="mono" style="font-size:20px;color:#fca5a5">單一 BGM</span>
+        </div>
+        <div class="split-vid"><img id="sp-img-a" src="/media_drop/ab_a_frames/f_0001.jpg" /></div>
+        <div style="font-size:22px;font-weight:800;color:#fca5a5">蠟像塑膠臉 ＋ 單薄聲音 ＝ 像測試片</div>
+      </div>
+      <div class="split-half b">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:28px;font-weight:900;color:#a7f3d0">實驗組 B｜首幀鎖風＋3層音 ✅</span>
+          <span class="mono" style="font-size:20px;color:#6ee7b7">門軸＋氣息＋低頻弦樂</span>
+        </div>
+        <div class="split-vid"><img id="sp-img-b" src="/media_drop/ab_b_frames/f_0001.jpg" /></div>
+        <div style="font-size:22px;font-weight:800;color:#a7f3d0">繪本手繪筆觸 ＋ 立體音場 ＝ 正片預告</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 5A: 3 TAKEAWAYS + NON-ENGINEER MANTRA -->
+  <div id="sc-5a" class="pa-scene">
+    <div class="takeaways-grid">
+      <div id="rules-wrap" class="rules-wrap">
+        <div id="rl-1" class="rule-card">
+          <div class="r-num mono">01</div>
+          <div>
+            <div class="r-title">先用靜態圖鎖死畫風，再進影片模型</div>
+            <div class="r-desc">別拿純文字抽盲盒，先生成 1 張理想構圖與筆觸當首幀起點。<span class="r-nondev">▸ 一般人通用：做社群圖、簡報動畫都先定風格圖</span></div>
+          </div>
+        </div>
+        <div id="rl-2" class="rule-card">
+          <div class="r-num mono">02</div>
+          <div>
+            <div class="r-title">聲音至少分「人聲、配樂、環境音」三層</div>
+            <div class="r-desc">加上開門摩擦、呼吸或風聲，聽覺立體了質感立刻加 50%。<span class="r-nondev">▸ 一般人通用：免費剪映／CapCut 疊 1 軌環境音效就超有感</span></div>
+          </div>
+        </div>
+        <div id="rl-3" class="rule-card">
+          <div class="r-num mono">03</div>
+          <div>
+            <div class="r-title">從「4 工具最小管線」起步，撞牆再加</div>
+            <div class="r-desc">1 生圖 ＋ 1 生影 ＋ 1 音效 ＋ 剪輯軟體就夠打，別一開始課金 9 個工具。</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="recipe-card" class="pa-prompt-recipe" style="opacity:0.35">
+        <div class="pa-recipe-badge">📸 暫停截圖｜不用課金 9 工具也能抄的口訣</div>
+        <div class="pa-recipe-title">告別 AI 塑膠味「4 步萬用配方」</div>
+        <div class="pa-recipe-box">
+          1. <b>先畫風格圖</b>：先用 Gemini / AI Studio 生出 1 張畫風滿意的首幀圖；<br>
+          2. <b>圖生影動起來</b>：把這張圖當起點轉成 5 秒短片；<br>
+          3. <b>多加 1 層環境音</b>：剪輯時除了音樂，多疊「門軸 / 腳步 / 氣息」音效；<br>
+          4. <b>只留最小 4 工具</b>：1 生圖 ＋ 1 生影 ＋ 1 音效 ＋ 免費剪輯軟體！
+        </div>
+        <div class="pa-recipe-tip">✅ 適用：社群短片、簡報過場、個人故事片，塑膠味立刻少一半！</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 5B: SUBSCRIBE CTA -->
+  <div id="sc-5b" class="pa-scene">
+    <div class="cta-grid">
+      <div class="brand-card">
+        <img class="avatar-img" src="/project-assets/pureanvil-avatar.png" />
+        <div style="font-size:38px;font-weight:900">PureAnvil｜純AI實測室</div>
+        <div style="font-size:22px;font-weight:700;color:#cbd5e1;line-height:1.45">
+          不吹神話、只看配方與實測<br>專拆神級「純 AI 應用與影片」的硬核競技場 ⚒️
+        </div>
+        <div id="sub-btn" class="sub-btn">🔔 訂閱 PureAnvil 追下一支實測</div>
+      </div>
+      <div class="discuss-col">
+        <div class="links-card">
+          <div style="font-size:20px;font-weight:800;color:#fbbf24;margin-bottom:8px">📦 資訊欄資源包（免費取用）</div>
+          <div class="mono" style="font-size:21px;color:#e2e8f0;line-height:1.6">
+            🎬 《REDDOOR》原片連結：https://youtu.be/yv1v7N-Peao<br>
+            📋 告別 AI 塑膠味「4 步最小工具配方」文字版<br>
+            🎧 實測 B 組三層音軌設定清單（人聲＋配樂＋環境音）
+          </div>
+        </div>
+        <div class="question-card">
+          <div style="font-size:22px;font-weight:900;color:#6ee7b7">💬 留言區一起聊聊你的實戰經驗：</div>
+          <div style="font-size:34px;font-weight:900;line-height:1.38;color:#fff">
+            「你目前做 AI 影片或短片，<br>最多一次串過幾個工具？<br>最常卡關在哪一步？」
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pa-subtitle-wrap"><div id="sub-pill" class="pa-subtitle-pill"></div></div>
+
+<script>
+// Build deterministic waveform bars
+['wb-1','wb-2','wb-3'].forEach((id, idx) => {
+  const el = document.getElementById(id);
+  const colors = ['#34d399', '#38bdf8', '#fbbf24'];
+  el.innerHTML = Array.from({ length: 28 }, (_, i) => {
+    const h = 25 + Math.round(65 * Math.abs(Math.sin(i * 0.7 + idx * 1.4)));
+    return `<div class="w-seg" style="height:${h}%;background:${colors[idx]}"></div>`;
+  }).join('');
+});
+
+const SUBS = [
+  // 02_thesis_promise: 0 .. 25.337
+  [0.10, 5.80, '他用強烈的手繪繪本加上超現實黑色幽默，徹底逃離 AI 影片最致命的<span class="pa-hl">寫實塑膠感</span>'],
+  [5.80, 14.50, '今天把這條 <span class="pa-hl">9 工具管線</span>攤開來算帳，再現場用 5 秒「推開紅門」鏡頭跑 A/B 實測'],
+  [14.50, 25.40, '就算你完全沒剪過片，看到最後我也會給你一套<span class="pa-hl">不用課金 9 工具、直接能抄的 4 步公式</span>'],
+
+  // 03_accept_style: 25.887 .. 48.605
+  [25.88, 32.20, '第一個清醒決策：主動避開恐怖谷，用<span class="pa-hl">「強風格化」</span>降維打擊'],
+  [32.20, 39.80, '先用 Midjourney 加 GPT Image 2 把手繪繪本筆觸鎖死，再送進影片模型<span class="pa-hl">做動態與放大</span>'],
+  [39.80, 48.70, '就像畫漫畫時誇張變形是張力，寫實照只要臉歪一毫米，<span class="pa-hl">觀眾立刻覺得毛骨悚然</span>'],
+
+  // 04_accept_audio: 49.005 .. 75.825
+  [49.00, 56.80, '第二個關鍵決策：把<span class="pa-hl">「聲音」</span>當成半部電影在做，很多 AI 短片廉價其實是輸在聲音太乾'],
+  [56.80, 66.80, '導演把音訊硬拆成三層：ElevenLabs 人聲氣息、Suno 動態配樂、加上 <span class="pa-hl">Mirelo 環境音效</span>'],
+  [66.80, 75.90, '聽覺一旦立體起來，觀眾的腦袋就會自動幫畫面<span class="pa-hl">補上電影濾鏡</span>'],
+
+  // 05_critique_costs: 76.325 .. 110.901
+  [76.32, 86.20, '第一，<span class="pa-hl">「一鍵生成電影」仍是神話</span>——最後仍進了 PS 與 PR 精修完剪，節奏救場還是靠人'],
+  [86.20, 98.20, '第二，<span class="pa-hl">9 個工具訂閱費</span>與切換摩擦爆表，個人藝術片很帥，但商業量產會崩潰'],
+  [98.20, 111.00, '第三，強風格化是雙面刃：遇到精準對嘴或真實商品特寫的案子，<span class="pa-hl">這招無法直接複製</span>'],
+
+  // 06_ab_group_a: 111.401 .. 140.451
+  [111.40, 120.20, '不用一上來就課金 9 個工具，真正值錢的是<span class="pa-hl">「首幀鎖畫風」跟「三層聲音」</span>'],
+  [120.20, 129.80, '先看對照組 A：直接對影片模型打純文字提示詞，再隨手貼一首<span class="pa-hl">單一背景音樂</span>'],
+  [129.80, 140.50, '畫面又是那種熟悉的<span class="pa-hl">塑膠蠟像感</span>，聲音也乾乾扁扁，完全沒有故事張力'],
+
+  // 07_ab_group_b: 140.901 .. 168.492
+  [140.90, 150.20, '接著看實驗組 B：第一步先用靜態圖鎖死繪本筆觸，第二步餵給影片模型<span class="pa-hl">當首幀起點</span>'],
+  [150.20, 159.50, '第三步聲音拆三層：<span class="pa-hl">生鏽門軸摩擦 ＋ 緊張氣息 ＋ 低頻提琴鋪底</span>'],
+  [159.50, 168.60, '把 A 跟 B 並排播一次——從測試片變正片預告，<span class="pa-hl">差別就在這兩步</span>！'],
+
+  // 08_takeaways_cta: 169.042 .. 212.207
+  [169.04, 177.20, '第一，先用靜態圖鎖死畫風再轉動態；第二，聲音至少拆<span class="pa-hl">人聲、配樂、環境音三層</span>'],
+  [177.20, 185.80, '第三，從<span class="pa-hl">一生圖、一生影、一音效加剪輯</span>的四工具最小管線起步'],
+  [185.80, 194.20, '平常只用免費 AI 做短片或簡報？記住右邊口訣：<span class="pa-hl">先畫一張風格圖當起點</span>'],
+  [194.20, 201.00, '再幫畫面多加一層<span class="pa-hl">環境音效</span>，塑膠味立刻少一半！'],
+  [201.00, 212.30, '喜歡這種實測對比記得<span class="pa-hl">訂閱 PureAnvil</span>，留言告訴我你最多串過幾個工具，下支實測見！'],
+];
+
+async function setFrame(imgEl, url) {
+  if (!imgEl.src.endsWith(url)) {
+    await new Promise(r => { imgEl.onload = r; imgEl.onerror = r; imgEl.src = url; });
+  }
+}
+
+window.setTime = async function(t) {
+  ['sc-1','sc-2a','sc-2b','sc-3','sc-4ab','sc-4split','sc-5a','sc-5b'].forEach(id => {
+    document.getElementById(id).classList.remove('active');
+  });
+  ['sp-1','sp-2','sp-3','sp-4','sp-5'].forEach(id => document.getElementById(id).className = 'pa-step-pill');
+
+  const subPill = document.getElementById('sub-pill');
+  const sub = SUBS.find(([a, b]) => t >= a && t < b);
+  if (sub) { subPill.style.display = 'inline-block'; subPill.innerHTML = sub[2]; }
+  else { subPill.style.display = 'none'; }
+
+  const h = document.getElementById('heading');
+
+  if (t < 25.887) {
+    document.getElementById('sc-1').classList.add('active');
+    document.getElementById('sp-1').className = 'pa-step-pill active';
+    h.textContent = '把 9 工具《REDDOOR》管線攤開來算帳';
+    [2.0, 5.5, 9.0, 12.5].forEach((s, i) => {
+      document.getElementById(`pr-${i + 1}`).className = t >= s ? 'pipe-row lit' : 'pipe-row';
+    });
+    document.getElementById('nondev-egg').className = t >= 14.5 ? 'nondev-egg lit' : 'nondev-egg';
+  } else if (t < 49.005) {
+    document.getElementById('sc-2a').classList.add('active');
+    document.getElementById('sp-2').className = 'pa-step-pill active-green';
+    h.textContent = 'Strong Accept 01｜強風格化避開恐怖谷';
+  } else if (t < 76.325) {
+    document.getElementById('sc-2b').classList.add('active');
+    document.getElementById('sp-2').className = 'pa-step-pill active-green';
+    h.textContent = 'Strong Accept 02｜把聲音當成半部電影做';
+    document.getElementById('tk-1').className = t >= 56.8 ? 'track-card lit' : 'track-card';
+    document.getElementById('tk-2').className = t >= 60.0 ? 'track-card lit' : 'track-card';
+    document.getElementById('tk-3').className = t >= 63.2 ? 'track-card lit' : 'track-card';
+  } else if (t < 111.401) {
+    document.getElementById('sc-3').classList.add('active');
+    document.getElementById('sp-3').className = 'pa-step-pill active';
+    h.textContent = '現實檢驗｜9 工具帳單與商業限制';
+    document.getElementById('cr-1').className = t >= 76.5 ? 'pa-critique-card lit' : 'pa-critique-card';
+    document.getElementById('cr-2').className = t >= 86.2 ? 'pa-critique-card lit' : 'pa-critique-card';
+    document.getElementById('cr-3').className = t >= 98.2 ? 'pa-critique-card lit' : 'pa-critique-card';
+  } else if (t < 159.5) {
+    document.getElementById('sc-4ab').classList.add('active');
+    const isB = t >= 140.901;
+    document.getElementById('sp-4').className = isB ? 'pa-step-pill active-green' : 'pa-step-pill active-red';
+    h.textContent = isB ? '實驗組 B｜首幀鎖畫風 ＋ 三層音效' : '對照組 A｜純文字直出 ＋ 單一 BGM';
+
+    const vCard = document.getElementById('ab-vid-card');
+    const badge = document.getElementById('ab-badge');
+    const title = document.getElementById('ab-title');
+    const steps = document.getElementById('ab-steps');
+    const sfxTag = document.getElementById('ab-sfx-tag');
+    const vLabel = document.getElementById('ab-vid-label');
+
+    if (!isB) {
+      vCard.className = 'ab-video-card';
+      badge.style.color = '#fca5a5';
+      badge.textContent = '對照組 A｜純文字直出盲盒';
+      title.innerHTML = '一般人的做法：<br>純文字 Prompt ＋ 單一 BGM';
+      steps.innerHTML = '1. 直接輸入「男子推開神祕紅門」<br>2. 隨手貼一首單一懸疑背景音樂<br>➔ 結果：蠟像塑膠感 ＋ 聲音乾扁 ❌';
+      sfxTag.textContent = '🔊 目前音軌：單一扁平合成音（缺乏空間與物件質感）';
+      vLabel.style.color = '#fecaca';
+      vLabel.textContent = 'GROUP A · TEXT-TO-VIDEO (5.0s)';
+      const localT = Math.max(0, t - 125.0) % 5.0;
+      const idx = Math.min(299, Math.max(1, Math.floor((localT / 5.0) * 150) + 1));
+      await setFrame(document.getElementById('ab-vid-img'), `/media_drop/ab_a_frames/f_${String(idx).padStart(4, '0')}.jpg`);
+    } else {
+      vCard.className = 'ab-video-card b';
+      badge.style.color = '#6ee7b7';
+      badge.textContent = '實驗組 B｜最小 4 步配方';
+      title.innerHTML = '《REDDOOR》核心心法：<br>首幀鎖畫風 ＋ 三層音訊';
+      steps.innerHTML = '1. 先用靜態圖鎖死手繪繪本筆觸<br>2. 把這張首幀圖餵給影片模型動起來<br>3. 疊上門軸摩擦 ＋ 氣息 ＋ 低頻提琴 ✅';
+      sfxTag.textContent = '🔊 目前音軌：門軸生鏽 ＋ 氣息 ＋ 低頻提琴 3 層立體聲';
+      vLabel.style.color = '#a7f3d0';
+      vLabel.textContent = 'GROUP B · FIRST-FRAME + 3-LAYER AUDIO';
+      if (t < 147.0) {
+        await setFrame(document.getElementById('ab-vid-img'), '/media_drop/ab_b_firstframe.png');
+      } else {
+        const localT = (t - 147.0) % 5.0;
+        const idx = Math.min(240, Math.max(1, Math.floor((localT / 5.0) * 150) + 1));
+        await setFrame(document.getElementById('ab-vid-img'), `/media_drop/ab_b_frames/f_${String(idx).padStart(4, '0')}.jpg`);
+      }
+    }
+  } else if (t < 169.042) {
+    document.getElementById('sc-4split').classList.add('active');
+    document.getElementById('sp-4').className = 'pa-step-pill active-green';
+    h.textContent = 'A vs B 同框實測：從「測試片」變「電影預告」';
+    const localT = (t - 159.5) % 5.0;
+    const idxA = Math.min(299, Math.max(1, Math.floor((localT / 5.0) * 150) + 1));
+    const idxB = Math.min(240, Math.max(1, Math.floor((localT / 5.0) * 150) + 1));
+    await Promise.all([
+      setFrame(document.getElementById('sp-img-a'), `/media_drop/ab_a_frames/f_${String(idxA).padStart(4, '0')}.jpg`),
+      setFrame(document.getElementById('sp-img-b'), `/media_drop/ab_b_frames/f_${String(idxB).padStart(4, '0')}.jpg`),
+    ]);
+  } else if (t < 201.0) {
+    document.getElementById('sc-5a').classList.add('active');
+    document.getElementById('sp-5').className = 'pa-step-pill active';
+    const isRecap = t >= 185.8;
+    h.textContent = isRecap ? '免費工具也能抄！告別塑膠味 4 步口訣' : '不用課金 9 工具，明天帶走這 3 件事';
+    document.getElementById('rules-wrap').style.opacity = isRecap ? '0.55' : '1';
+    document.getElementById('rl-1').className = t >= 169.2 ? 'rule-card lit' : 'rule-card';
+    document.getElementById('rl-2').className = t >= 173.5 ? 'rule-card lit' : 'rule-card';
+    document.getElementById('rl-3').className = t >= 177.2 ? 'rule-card lit' : 'rule-card';
+    const rc = document.getElementById('recipe-card');
+    rc.className = isRecap ? 'pa-prompt-recipe lit' : 'pa-prompt-recipe';
+    rc.style.opacity = isRecap ? '1' : '0.45';
+    rc.style.transform = isRecap ? 'scale(1.02)' : 'scale(1)';
+  } else {
+    document.getElementById('sc-5b').classList.add('active');
+    document.getElementById('sp-5').className = 'pa-step-pill active';
+    h.textContent = 'PureAnvil｜純 AI 實測室 · 資訊欄領取 4 步配方';
+    const pulse = 1 + 0.025 * Math.sin(t * 6);
+    document.getElementById('sub-btn').style.transform = `scale(${pulse})`;
+  }
+};
+</script>
+</body>
+</html>

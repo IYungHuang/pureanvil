@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #070a11;
+    font-family: "PingFang TC", "Heiti TC", "Noto Sans CJK TC", -apple-system, sans-serif;
+    color: #fff;
+    position: relative;
+  }
+  .mono { font-family: "SF Mono", "JetBrains Mono", "Menlo", monospace; }
+  .bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 26% 45%, rgba(249, 115, 22, 0.24), transparent 52%),
+      radial-gradient(circle at 76% 52%, rgba(16, 185, 129, 0.22), transparent 55%),
+      linear-gradient(135deg, #0b101b 0%, #070a10 100%);
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1.5px, transparent 1.5px);
+    background-size: 56px 56px;
+  }
+
+  /* Left: Real LEST Pixel Angel CRT Showcase */
+  .angel-frame {
+    position: absolute;
+    top: 48px;
+    left: 52px;
+    width: 880px;
+    height: 770px;
+    background: #05070b;
+    border: 5px solid #f59e0b;
+    border-radius: 36px;
+    overflow: hidden;
+    box-shadow: 0 30px 90px rgba(0,0,0,0.9), 0 0 55px rgba(245, 158, 11, 0.28);
+  }
+  .angel-img {
+    position: absolute;
+    top: -55px;
+    left: -135px;
+    width: 1620px;
+    height: 990px;
+    filter: contrast(1.22) brightness(1.08);
+  }
+  /* Subtle 3D corridor inset at bottom-right of CRT */
+  .corridor-pip {
+    position: absolute;
+    right: 22px;
+    bottom: 22px;
+    width: 270px;
+    height: 185px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 3px solid #38bdf8;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.9);
+    background: #000;
+  }
+  .corridor-pip img {
+    position: absolute;
+    top: -14px;
+    left: -12px;
+    width: 455px;
+    height: 278px;
+  }
+
+  .hw-tag {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    background: linear-gradient(135deg, #f97316, #d97706);
+    color: #fff;
+    font-size: 36px;
+    font-weight: 900;
+    padding: 10px 26px;
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.75);
+    letter-spacing: 1px;
+  }
+  .brand-chip {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(11, 15, 25, 0.92);
+    border: 2px solid rgba(255,255,255,0.28);
+    padding: 8px 20px 8px 10px;
+    border-radius: 999px;
+  }
+  .brand-chip img { width: 44px; height: 44px; border-radius: 50%; }
+  .brand-chip span { font-size: 24px; font-weight: 900; color: #fed7aa; letter-spacing: 1px; }
+
+  /* Center VS Lightning Badge */
+  .vs-circle {
+    position: absolute;
+    left: 888px;
+    top: 370px;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fbbf24, #ea580c);
+    border: 6px solid #070a11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 46px;
+    font-weight: 900;
+    color: #090d16;
+    z-index: 25;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.85);
+  }
+
+  /* Right: Giant Mobile-Readable FAIL vs PASS Cards */
+  .right-stack {
+    position: absolute;
+    top: 48px;
+    right: 52px;
+    width: 910px;
+    height: 770px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .res-card {
+    flex: 1;
+    border-radius: 36px;
+    padding: 36px 46px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    box-shadow: 0 28px 70px rgba(0,0,0,0.85);
+  }
+  .res-card.fail {
+    background: linear-gradient(140deg, #450a0a 0%, #1c0609 100%);
+    border: 5px solid #f87171;
+  }
+  .res-card.pass {
+    background: linear-gradient(140deg, #064e3b 0%, #041f18 100%);
+    border: 5px solid #34d399;
+    box-shadow: 0 28px 75px rgba(0,0,0,0.85), 0 0 55px rgba(52, 211, 153, 0.28);
+  }
+  .res-kicker {
+    font-size: 40px;
+    font-weight: 900;
+    margin-bottom: 12px;
+  }
+  .res-big {
+    font-size: 98px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -1px;
+  }
+  .res-sub {
+    margin-top: 14px;
+    font-size: 32px;
+    font-weight: 800;
+    opacity: 0.92;
+  }
+
+  /* Bottom Massive Headline Banner (Left-aligned to leave bottom-right clear for YouTube duration badge!) */
+  .bottom-banner {
+    position: absolute;
+    bottom: 36px;
+    left: 52px;
+    width: 1560px;
+    height: 186px;
+    background: linear-gradient(90deg, #111827 0%, rgba(17, 24, 39, 0.92) 82%, rgba(17,24,39,0) 100%);
+    border-left: 14px solid #fbbf24;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    padding-left: 42px;
+    gap: 32px;
+  }
+  .main-headline {
+    font-size: 124px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #ffffff;
+    text-shadow: 0 10px 30px rgba(0,0,0,0.95);
+  }
+  .hl-yellow {
+    color: #fde047;
+  }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="grid"></div>
+
+  <div class="angel-frame">
+    <img class="angel-img" src="/angel_raw.jpg" />
+    <div class="hw-tag mono">1982 · 64KB</div>
+    <div class="brand-chip">
+      <img src="/project-assets/pureanvil-avatar.png" />
+      <span class="mono">PUREANVIL</span>
+    </div>
+    <div class="corridor-pip">
+      <img src="/corridor_raw.jpg" />
+    </div>
+  </div>
+
+  <div class="vs-circle mono">VS</div>
+
+  <div class="right-stack">
+    <div class="res-card fail">
+      <div class="res-kicker" style="color:#fca5a5">一般裸跑 Prompt</div>
+      <div class="res-big mono" style="color:#f87171">✖ 4 FAILED</div>
+      <div class="res-sub" style="color:#fecdd3">負數倒貼錢 · 浮點誤差當場炸裂</div>
+    </div>
+
+    <div class="res-card pass">
+      <div class="res-kicker" style="color:#6ee7b7">套用《LEST》自動護欄</div>
+      <div class="res-big mono" style="color:#34d399">✔ 5 PASSED</div>
+      <div class="res-sub" style="color:#d1fae5">撞牆自動修正 · 零人工五關全綠</div>
+    </div>
+  </div>
+
+  <div class="bottom-banner">
+    <div class="main-headline"><span class="hl-yellow">64KB</span> 跑純 AI 3D？！</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+
+# Large rendered or raw media files (kept locally, excluded from Git)
+*.mp4
+*.mov
+*.wav
+*.m4a
+*.mp3
+*_frames/
+episodes/*/verify/
+episodes/*/audio/
+episodes/*/audio_raw/
+episodes/*/sfx/

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="/skill-res/pureanvil-stage.css" />
+<style>
+  /* Part C: 3 Actionable Takeaways + Non-engineer Prompt Recipe + Subscribe CTA (1920x1080) */
+  .takeaways-grid {
+    width: 100%; height: 100%;
+    display: grid; grid-template-columns: 1fr 730px; gap: 26px;
+  }
+  .rules-wrap {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+  }
+  .rule-card {
+    flex: 1; padding: 20px 26px; border-radius: 24px;
+    background: #111826; border: 2px solid rgba(148,163,184,0.22);
+    display: flex; align-items: center; gap: 22px; opacity: 0.25;
+  }
+  .rule-card.lit {
+    opacity: 1; border-color: #38bdf8;
+    background: linear-gradient(135deg, rgba(14,116,144,0.34), rgba(15,23,42,0.95));
+    box-shadow: 0 18px 44px rgba(0,0,0,0.65);
+  }
+  .r-num {
+    width: 64px; height: 64px; border-radius: 18px;
+    background: rgba(56,189,248,0.18); border: 2px solid #38bdf8;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 900; color: #7dd3fc; flex-shrink: 0;
+  }
+  .r-title { font-size: 26px; font-weight: 900; color: #fff; margin-bottom: 6px; }
+  .r-desc { font-size: 19px; font-weight: 700; color: #cbd5e1; line-height: 1.42; }
+  .r-nondev { display: block; margin-top: 6px; color: #fde68a; font-weight: 800; }
+
+  /* CTA Subscribe Grid */
+  .cta-grid {
+    width: 100%; height: 100%;
+    display: grid; grid-template-columns: 820px 1fr; gap: 34px;
+  }
+  .brand-card {
+    padding: 40px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; gap: 24px;
+    background: linear-gradient(145deg, rgba(249,115,22,0.16), rgba(13,18,29,0.96));
+    border: 2.5px solid rgba(249,115,22,0.65); border-radius: 28px;
+  }
+  .avatar-img {
+    width: 180px; height: 180px; border-radius: 40px;
+    border: 3px solid #f97316; box-shadow: 0 18px 45px rgba(249,115,22,0.32);
+  }
+  .sub-btn {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: #fff; font-size: 32px; font-weight: 900;
+    padding: 18px 44px; border-radius: 20px;
+    box-shadow: 0 14px 36px rgba(249,115,22,0.45);
+  }
+  .discuss-col {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
+  }
+  .links-card {
+    padding: 28px 34px;
+    background: #101725; border: 2px solid rgba(148,163,184,0.28); border-radius: 24px;
+  }
+  .question-card {
+    flex: 1; padding: 36px 40px;
+    background: linear-gradient(145deg, rgba(6,78,59,0.45), rgba(13,18,29,0.96));
+    border: 2.5px solid #34d399; border-radius: 28px;
+    display: flex; flex-direction: column; justify-content: center; gap: 18px;
+  }
+</style>
+</head>
+<body class="stage-16x9">
+  <div class="pa-bg-grid"></div>
+
+  <div class="pa-topbar">
+    <div class="pa-brand-pill"><span class="pa-brand-dot"></span>PUREANVIL｜純AI實測室 · EP.01</div>
+    <div id="c-heading" class="pa-stage-heading">明天寫專案就能直接偷走的 3 條實戰法則</div>
+    <div class="pa-step-pills">
+      <div class="pa-step-pill">1. 開場實機</div>
+      <div class="pa-step-pill">2. 硬核護欄</div>
+      <div class="pa-step-pill">3. 現實代價</div>
+      <div class="pa-step-pill">4. A/B 實測</div>
+      <div class="pa-step-pill active">5. 實戰總結</div>
+    </div>
+  </div>
+
+  <!-- SCENE 5A: 3 TAKEAWAYS + NON-ENGINEER PROMPT RECIPE -->
+  <div id="sc-5a" class="pa-scene">
+    <div class="takeaways-grid">
+      <div class="rules-wrap">
+        <div id="rl-1" class="rule-card">
+          <div class="r-num mono">01</div>
+          <div>
+            <div class="r-title">先寫死「無情的自動裁判」，再放 AI 動手</div>
+            <div class="r-desc">
+              寫扣前先把空值、負數、浮點誤差寫進測試檔，下令「不准偷改測試、跑到全綠為止」。
+              <span class="r-nondev">▸ 日常 AI 通用：算報表、排行程前先給 3 條驗收紅線</span>
+            </div>
+          </div>
+        </div>
+        <div id="rl-2" class="rule-card">
+          <div class="r-num mono">02</div>
+          <div>
+            <div class="r-title">把 AI 省下的時間，全砸在它做不好的 90%</div>
+            <div class="r-desc">
+              AI 能讓東西迅速「能動」，但關卡設計、產品品味與真實互動體驗，仍靠人類打磨。
+              <span class="r-nondev">▸ 日常 AI 通用：讓 AI 生初稿，把力氣留在判斷與選題</span>
+            </div>
+          </div>
+        </div>
+        <div id="rl-3" class="rule-card">
+          <div class="r-num mono">03</div>
+          <div>
+            <div class="r-title">約束下得越死，AI 吐出來的東西越穩</div>
+            <div class="r-desc">
+              明確限制套件、記憶體、耗時與回傳格式，給它越少偷懶空間，它就越不敢敷衍你。
+              <span class="r-nondev">▸ 日常 AI 通用：直接規定字數上限、表格欄位與禁止瞎掰</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="recipe-card" class="pa-prompt-recipe" style="opacity:0.35">
+        <div class="pa-recipe-badge">📸 暫停截圖｜非工程師也能直接貼給 AI</div>
+        <div class="pa-recipe-title">把《LEST》護欄變成你的「AI 自我驗收咒語」</div>
+        <div class="pa-recipe-box">
+          「請幫我整理這份 [報表 / 行程 / 合約]，交卷前必須通過 3 道自檢：<br>
+          1. 所有數字加總必須吻合原檔，找不到就標『未知』不准瞎掰；<br>
+          2. 輸出嚴格遵守 [表格欄位 / 字數上限]；<br>
+          3. 先逐條核對上面兩點，全部打勾才給我最終版！」
+        </div>
+        <div class="pa-recipe-tip">✅ 適用：ChatGPT / Claude / Gemini 日常工作、Canvas 或 Artifacts 無程式碼小工具</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 5B: SUBSCRIBE & DISCUSSION CTA -->
+  <div id="sc-5b" class="pa-scene">
+    <div class="cta-grid">
+      <div class="brand-card">
+        <img class="avatar-img" src="/project-assets/pureanvil-avatar.png" />
+        <div style="font-size:40px;font-weight:900">PureAnvil｜純AI實測室</div>
+        <div style="font-size:23px;font-weight:700;color:#cbd5e1;line-height:1.45">
+          不吹神話、只看配方與實測<br>專拆神級「純 AI 應用與影片」的硬核競技場 ⚒️
+        </div>
+        <div id="sub-btn" class="sub-btn">🔔 訂閱 PureAnvil 追下一支實測</div>
+      </div>
+
+      <div class="discuss-col">
+        <div class="links-card">
+          <div style="font-size:20px;font-weight:800;color:#fbbf24;margin-bottom:10px">📦 資訊欄資源包（免費取用）</div>
+          <div class="mono" style="font-size:21px;color:#e2e8f0;line-height:1.55">
+            🔗 線上試玩：https://needlestack.github.io/lest-c64/<br>
+            🔗 原始碼 Repo：https://github.com/needlestack/lest-c64<br>
+            🧪 今日實測 5 大魔鬼邊界測試腳本（Node v22 零依賴直接跑）<br>
+            📋 非工程師福利：資訊欄附「AI 自我驗收萬用咒語」可直接複製貼上
+          </div>
+        </div>
+
+        <div class="question-card">
+          <div style="font-size:22px;font-weight:900;color:#6ee7b7">💬 留言區一起聊聊你的實戰經驗：</div>
+          <div style="font-size:34px;font-weight:900;line-height:1.38;color:#fff">
+            「管太死怕限制 AI 發揮、<br>放太鬆又怕它整組改壞——<br>你現在都怎麼拿捏給 AI 的自由度？」
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pa-subtitle-wrap">
+    <div id="sub-pill" class="pa-subtitle-pill"></div>
+  </div>
+
+<script>
+const SUBS = [
+  // p5a_rules: 0.20 .. 23.407
+  [0.20, 4.30, '看完這包程式，如果你明天也要叫 AI 寫扣，<span class="pa-hl">這三件事</span>可以直接偷走：'],
+  [4.30, 10.20, '第一，先寫<span class="pa-hl">無情的自動裁判（測試）</span>，再放 AI 寫核心碼'],
+  [10.20, 16.50, '第二，把省下來的時間，全砸在關卡設計或體驗那種<span class="pa-hl">它做不好的 90%</span>'],
+  [16.50, 23.50, '第三，<span class="pa-hl">約束下得越死</span>，AI 吐出來的東西越強，給明確上限它就不敢敷衍你'],
+
+  // 02_p5a_nondev_recap: 23.807 .. 43.394
+  [23.80, 27.60, '那如果你平常不寫程式，<span class="pa-hl">明天怎麼直接用</span>？'],
+  [27.60, 33.80, '下次叫 ChatGPT、Claude 或 Gemini 整理報表、排行程前，<span class="pa-hl">直接把右邊三條自檢貼給它</span>：'],
+  [33.80, 39.20, '數字必須吻合原檔、沒寫就標<span class="pa-hl">「未知」</span>不准瞎掰、逐條打勾檢查完才交最終版'],
+  [39.20, 43.55, '先設好裁判，AI 吐出來的答案<span class="pa-hl">立刻穩一個檔次</span>！'],
+
+  // p5b_cta: 43.844 .. 63.977
+  [43.84, 49.84, '《LEST》的試玩網址跟今天實測用的<span class="pa-hl">測試腳本</span>，都放在底下資訊欄了'],
+  [49.84, 55.24, '喜歡這種不吹神話、只講實測的硬核拆解，記得<span class="pa-hl">訂閱 PureAnvil</span>'],
+  [55.24, 61.84, '也在留言區告訴我：管太死怕限制發揮、放太鬆怕改壞，你都怎麼<span class="pa-hl">拿捏 AI 自由度</span>？'],
+  [61.84, 64.50, '我們<span class="pa-hl">下支實測見</span>！'],
+];
+
+window.setTime = async function(t) {
+  const s5a = document.getElementById('sc-5a');
+  const s5b = document.getElementById('sc-5b');
+  s5a.classList.remove('active');
+  s5b.classList.remove('active');
+
+  const subPill = document.getElementById('sub-pill');
+  const sub = SUBS.find(([a, b]) => t >= a && t < b);
+  if (sub) { subPill.style.display = 'inline-block'; subPill.innerHTML = sub[2]; }
+  else { subPill.style.display = 'none'; }
+
+  if (t < 43.844) {
+    s5a.classList.add('active');
+    const rulesWrap = document.querySelector('.rules-wrap');
+    const recipe = document.getElementById('recipe-card');
+    if (t < 23.807) {
+      document.getElementById('c-heading').textContent = '明天寫專案就能直接偷走的 3 條實戰法則';
+      rulesWrap.style.opacity = '1';
+      document.getElementById('rl-1').className = t >= 4.2 ? 'rule-card lit' : 'rule-card';
+      document.getElementById('rl-2').className = t >= 10.2 ? 'rule-card lit' : 'rule-card';
+      document.getElementById('rl-3').className = t >= 16.5 ? 'rule-card lit' : 'rule-card';
+      recipe.className = t >= 4.2 ? 'pa-prompt-recipe lit' : 'pa-prompt-recipe';
+      recipe.style.opacity = t >= 4.2 ? '1' : '0.35';
+      recipe.style.transform = 'scale(1)';
+    } else {
+      document.getElementById('c-heading').textContent = '非工程師也能直接貼進 ChatGPT / Claude / Gemini 的萬用咒語';
+      rulesWrap.style.opacity = '0.55';
+      document.getElementById('rl-1').className = 'rule-card lit';
+      document.getElementById('rl-2').className = 'rule-card lit';
+      document.getElementById('rl-3').className = 'rule-card lit';
+      recipe.className = 'pa-prompt-recipe lit';
+      recipe.style.opacity = '1';
+      recipe.style.transform = 'scale(1.02)';
+    }
+  } else {
+    s5b.classList.add('active');
+    document.getElementById('c-heading').textContent = 'PureAnvil｜純 AI 實測室 · 資訊欄領取實測腳本';
+    const pulse = 1 + 0.025 * Math.sin(t * 6);
+    document.getElementById('sub-btn').style.transform = `scale(${pulse})`;
+  }
+};
+</script>
+</body>
+</html>

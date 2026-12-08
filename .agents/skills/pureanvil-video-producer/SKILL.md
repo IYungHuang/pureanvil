@@ -1,0 +1,94 @@
+---
+name: pureanvil-video-producer
+description: >-
+  PureAnvil 專屬的可重複執行製片工作流與程式化動態渲染引擎。當需要為 PureAnvil 製作、渲染或更新
+  YouTube 16:9 長片、A/B 實測橫版片段、或 9:16 Shorts/Reels 直式短片時務必載入。支援「Google AI Studio
+  網頁手動免 API 投遞」與「CLI API 自動生成」雙軌切換、Flow Music 背景音樂自動壓低混音（Ducking）、
+  HTML/CSS 視覺說明組件庫與 Chrome CDP + ffmpeg 零掉幀輸出。
+---
+
+# PureAnvil Video Producer（雙軌程式化製片工作流）
+
+這套 Skill 將 `PureAnvil｜純AI實測室` 的影片製作標準化為**零外部 npm 依賴、畫面 100% 精準可控、且不綁死 API 額度**的可重複流水線。
+
+核心設計哲學：**「音訊長度驅動時間軸（Audio-Driven Timeline）」**——不論口播音檔是從 Google AI Studio 網頁手動下載，還是用 CLI 自動生成，都先量出每段 `.wav` 的真實秒數，再驅動 HTML/CSS 視覺說明組件逐幀渲染，確保口播、字幕、字卡動畫與音效永遠毫秒級同步，並一律同時輸出 **`final.mp4`（含口播成片）** 與 **`no-vo.mp4`（無人聲純畫面＋音效＋字幕版，方便疊加 Flow Music 或真人重配）**。
+
+---
+
+## 目錄與工具包結構
+
+- [SKILL.md](./SKILL.md)：主工作流說明（本檔）
+- **核心執行腳本**：
+  - [scripts/render_engine.mjs](./scripts/render_engine.mjs)：Headless Chrome CDP 逐幀截圖直灌 `ffmpeg` ＋ 多軌混音（支援 `--bgm` Flow Music 自動壓低混音）核心引擎。
+  - [scripts/generate_sfx.mjs](./scripts/generate_sfx.mjs)：本地數學合成免版權音效（`ding.wav`、`buzz.wav`、`success.wav`、`pop.wav`）。
+  - [scripts/mix_bgm.mjs](./scripts/mix_bgm.mjs)：將 Flow Music 背景音樂以 **48kHz 立體聲、無縫跨段淡入淡出循環、2.1kHz 人聲頻段避讓 EQ 與 `sidechaincompress` 動態壓低（Ducking）** 極速混入成片（`-c:v copy` 不重壓畫質）。
+  - [scripts/prep_voice_pack.mjs](./scripts/prep_voice_pack.mjs)：切分口播稿、產出網頁手動操作提示單（或 `--api` 自動呼叫 TTS）、裁切首尾靜音並輸出 `timeline.json` 秒數表。
+  - [scripts/capture_webpage.mjs](./scripts/capture_webpage.mjs)：用本機 Chrome 自動拍下 GitHub Repo 或作品網頁的高解析度截圖供影片嵌入。
+  - [scripts/render_stinger.mjs](./scripts/render_stinger.mjs) ＋ [resources/stinger-template.html](./resources/stinger-template.html)：參數化 **2 秒「鐵砧鍛造撞擊（The Anvil Strike）」頻道標誌性片頭與打鐵聲音商標生成器**（支援 `--ep "EP.XX" --topic "..."` 自動換字，標準擺放於長片 Cold Open 冷開場結束後約 `0:18–0:25` 轉折點）。
+  - [scripts/render_thumbnail.mjs](./scripts/render_thumbnail.mjs)：`1920×1080`（低於 2MB YouTube 上限）高點擊雙版本封面渲染器（支援真實素材對決版與 AI 底圖＋HTML 銳利壓字版，範例見 `examples/ep01-lest/thumbnail-a.html`、`thumbnail-b.html`）。
+- **視覺組件樣式與參考手冊**：
+  - [resources/pureanvil-stage.css](./resources/pureanvil-stage.css)：PureAnvil 16:9 / 9:16 共用視覺說明組件 CSS 樣式庫。
+  - [references/manual-web-workflow.md](./references/manual-web-workflow.md)：**必讀（省 API 額度）**——Google AI Studio 網頁版 Speech（`Puck` 音色設定）、Gemini / AI Studio 生圖生影投遞規範、Flow Music BGM 提示詞與混音流程。
+  - [references/ui-components-guide.md](./references/ui-components-guide.md)：**必讀（組裝畫面用）**——影片中所有「視覺說明組件」（實機框、架構護欄流程圖、批評標籤卡、VS Code 實測舞台、白話災情卡、A/B 對比卡、訂閱導流卡、白話萬用咒語卡＋白話類比膠囊、安全區字幕）的 HTML 寫法與防重疊鐵律。
+  - **完整舞台實作範例（`examples/ep01-lest/`）**：[shorts-9x16.html](./examples/ep01-lest/shorts-9x16.html)、[youtube-chapters1to3-16x9.html](./examples/ep01-lest/youtube-chapters1to3-16x9.html)、[youtube-ab-16x9.html](./examples/ep01-lest/youtube-ab-16x9.html)、[youtube-chapter5-cta-16x9.html](./examples/ep01-lest/youtube-chapter5-cta-16x9.html)。
+
+---
+
+## 互動式「手動免 API 模式」引導協議（當使用者要求手動生成時必遵）
+
+當使用者指定**「手動模式／免 API 模式／引導我手動生成」**製作新一集時，**嚴禁自行呼叫 `gemini-api` 消耗額度**，請分兩回合清楚引導使用者：
+
+### 回合 1｜建立集數工作包並交付「網頁複製清單」（完成後暫停等待使用者）
+1. 在專案內建立該集專屬投遞資料夾：`episodes/epXX-<slug>/`（內含 `audio_raw/` 與 `media_drop/`），方便使用者在 Finder 直接拖放檔案。
+2. 讀取該集已通過 `pureanvil-editorial` 的腳本，建立 `segments.json` 並執行：
+   `node .agents/skills/pureanvil-video-producer/scripts/prep_voice_pack.mjs episodes/epXX-<slug> --manual`
+3. 若該集需要「封面 B（AI 底圖版）」或「影片類 A/B 實測素材」，一併將對應的 **Google AI Studio / Gemini 生圖／生影英文 Prompt** 寫入 `episodes/epXX-<slug>/media_prompts.md`。
+4. **清楚回覆使用者一份「3 步投遞清單」並停下來等待**：
+   - 附上 `voice_prompts.md`（及 `media_prompts.md`）點擊連結；
+   - 提醒到 Google AI Studio 選 `Puck` 音色下載 `.wav`，按編號存進 `episodes/epXX-<slug>/audio_raw/`；
+   - 若有自己實玩的螢幕錄影（`.mov/.mp4`）或新 Flow Music 底樂（否則預設沿用 `docs/assets/audio/youtube-bgm.m4a`），請一併丟進 `episodes/epXX-<slug>/media_drop/`，放好後回覆「素材放好了」。
+
+### 回合 2｜收到「素材放好了」後，全自動本機零 API 產出全套成品
+1. 執行 `prep_voice_pack.mjs episodes/epXX-<slug> --measure` 切空白並產出精準 `timeline.json`。
+2. 本機免費完成：`capture_webpage.mjs` 抓作品頁截圖、`generate_sfx.mjs` 生音效、`render_stinger.mjs` 生當集 2 秒鐵砧撞擊片頭、Chrome CDP 逐幀渲染 `16:9 長片（Cold Open 後嵌片頭）`＋`9:16 Shorts`、`render_thumbnail.mjs` 出 A/B 雙封面、最後用 `mix_bgm.mjs` 混入立體聲 BGM 與片尾獨奏小節，並抽幀驗收。
+
+---
+
+## 5 階段標準製片流程（執行順序不可跳過）
+
+### Stage 1｜腳本切段與素材盤點
+1. 確認目標腳本（`docs/youtube/youtube-XX-*.md` 或 `docs/shorts/shorts-XX-*.md`）已通過 `pureanvil-editorial` 潤稿。
+2. 將口播拆為 **每段 5–24 秒** 的獨立語意段落（寫入工作目錄 `segments.json`），每段對應一個明確的畫面場景（例如：`01_hook`、`02_accept`、`03_critique`、`04_ab_test`、`05_takeaways`）。
+3. 盤點畫面素材：
+   - **實玩螢幕錄影**：用 `ffmpeg -vf fps=30` 預抽成序列圖（`gp_frames/gp_%04d.jpg`），避免瀏覽器 `<video>` seek 掉幀。
+   - **GitHub / 作品網頁**：執行 [scripts/capture_webpage.mjs](./scripts/capture_webpage.mjs) 自動擷取高清截圖。
+   - **影片類 A/B 生圖／生影素材**：若需 AI 畫面素材且不走 API，依 [references/manual-web-workflow.md](./references/manual-web-workflow.md) 產出 Prompt 請使用者在 Gemini / AI Studio 網頁生成後放入 `media_drop/`。
+
+### Stage 2｜雙軌口播生成與精準秒數量測
+依目前 API 額度狀況二選一（詳見 [references/manual-web-workflow.md](./references/manual-web-workflow.md)）：
+- **模式 A（網頁手動免 API 模式）**：
+  執行 `node .agents/skills/pureanvil-video-producer/scripts/prep_voice_pack.mjs <workdir> --manual`，產出分段文字與 **Google AI Studio Speech (`Puck` 音色)** 複製清單；待使用者將下載的 `.wav` 放入 `<workdir>/audio_raw/` 後，執行 `--measure` 自動裁切首尾空白並輸出 `<workdir>/timeline.json`。
+- **模式 B（CLI API 自動模式）**：
+  執行 `node .agents/skills/pureanvil-video-producer/scripts/prep_voice_pack.mjs <workdir> --api`，自動呼叫 `gemini-api tts`（模型 `gemini-3.8-flash-tts`、音色 `Puck`、`zh-TW`）並直接產出 `<workdir>/timeline.json`。
+- 同時執行 `node .agents/skills/pureanvil-video-producer/scripts/generate_sfx.mjs <workdir>/sfx` 備妥免版權音效。
+
+### Stage 3｜組裝 HTML 視覺說明組件舞台
+1. 讀取 [references/ui-components-guide.md](./references/ui-components-guide.md) 與 `<workdir>/timeline.json` 的真實秒數，建立舞台 HTML（引用 [resources/pureanvil-stage.css](./resources/pureanvil-stage.css)），並於技術護欄／片尾總結嵌入 `.pa-analogy-pill`（白話類比膠囊）與 `.pa-prompt-recipe`（白話萬用咒語卡），照顧非工程師觀眾。
+2. 舞台必須實作 `window.setTime = async function(t)`：所有動畫、字卡點亮、程式碼 Diff、終端機紅綠燈與底部字幕皆須為 **`t` 的純函數（Deterministic）**，嚴禁依賴 `setInterval` 或即時 CSS transition，確保逐幀截圖 100% 精準。
+3. **安全區鐵律**：
+   - `9:16 Shorts (1080×1920)`：字幕置於 `bottom: 350px`，核心組件置於 `top: 170px .. 1420px`（避開 Shorts 底部標題／關聯影片列與右側按讚列）。
+   - `16:9 YouTube (1920×1080)`：字幕置於 `bottom: 34px`，主舞台置於 `top: 116px .. 932px`。
+
+### Stage 4｜逐幀渲染與雙版本混音（支援 Flow Music BGM）
+使用 [scripts/render_engine.mjs](./scripts/render_engine.mjs) 進行渲染與混音：
+1. 渲染無聲高畫質視訊軌（30fps，`libx264` `crf 17` `yuv420p`）。
+2. 一次混音輸出兩個版本至 `docs/assets/videos/`：
+   - `*-final.mp4`：口播語音 ＋ UI/轉場音效（若 `<workdir>/bgm/` 內有使用者由 **Flow Music** 產出的 `.mp3/.wav`，自動鋪底並於人聲出現時壓低至 `-22dB`）。
+   - `*-no-vo.mp4`：僅保留 UI/轉場音效與同步字幕（無 AI 人聲），方便日後在剪輯軟體自行搭 Flow Music 或錄製真人配音。
+3. **既有片段無損重用**：若長片的某一段（例如 A/B 實測）已獨立渲染完成且解析度／幀率相同，直接用 `ffmpeg` concat 無損拼接，保留原獨立短片檔案不覆蓋。
+
+### Stage 5｜抽幀防重疊終審（必做驗證）
+渲染完成後，**必須**用 `ffmpeg` 對每個主要場景抽 1 張靜態圖，並用 `read_file` 肉眼檢查：
+1. 字卡、快轉標籤、白話災情卡是否有壓到程式碼或終端機測試結果？
+2. 實機截圖／影片裁切邊緣是否乾淨（沒有切一半的按鈕或文字）？
+3. `ffprobe` 驗證解析度、音軌 `24000Hz/48000Hz` AAC 與 `+faststart` 皆正常。若有重疊，立即調整 CSS 座標重算該段。

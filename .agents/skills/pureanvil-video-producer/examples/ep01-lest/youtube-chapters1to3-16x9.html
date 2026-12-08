@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="/skill-res/pureanvil-stage.css" />
+<style>
+  /* Part A Scene Layouts (1920x1080) */
+  .hook-grid {
+    width: 100%; height: 100%;
+    display: grid; grid-template-columns: 1040px 1fr; gap: 32px;
+  }
+  .crt-box {
+    padding: 22px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .crt-top {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 12px; border-bottom: 1px solid rgba(148,163,184,0.2);
+  }
+  .crt-viewport {
+    width: 992px; height: 708px; border-radius: 18px; overflow: hidden;
+    background: #000; border: 2px solid #334155; position: relative;
+  }
+  .crt-viewport img {
+    position: absolute; top: -44px; left: -36px;
+    width: 1640px; height: 1003px; max-width: none;
+  }
+  .hook-right {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  }
+  .persona-card {
+    padding: 26px 28px;
+    background: linear-gradient(145deg, rgba(249,115,22,0.16), rgba(15,23,42,0.95));
+    border: 2px solid rgba(249,115,22,0.55); border-radius: 24px;
+  }
+  .p-kicker { font-size: 20px; font-weight: 800; color: #fdba74; margin-bottom: 8px; }
+  .p-title { font-size: 33px; font-weight: 900; line-height: 1.32; color: #fff; }
+  .hw-chip {
+    padding: 20px 24px; border-radius: 20px;
+    background: #111827; border: 1.5px solid rgba(148,163,184,0.25);
+    opacity: 0.35;
+  }
+  .hw-chip.lit {
+    opacity: 1; border-color: #38bdf8;
+    background: linear-gradient(135deg, rgba(14,116,144,0.34), rgba(15,23,42,0.94));
+  }
+  .hw-head { font-size: 24px; font-weight: 900; color: #7dd3fc; margin-bottom: 6px; }
+  .hw-sub { font-size: 20px; font-weight: 700; color: #cbd5e1; line-height: 1.38; }
+
+  /* Scene 1B: GitHub Repo */
+  .repo-grid {
+    width: 100%; height: 100%;
+    display: grid; grid-template-columns: 1150px 1fr; gap: 32px;
+  }
+  .browser-card {
+    padding: 18px; display: flex; flex-direction: column; gap: 14px; position: relative;
+  }
+  .url-bar {
+    background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+    padding: 10px 18px; font-size: 20px; color: #94a3b8; display: flex; align-items: center; gap: 12px;
+  }
+  .repo-img-wrap {
+    flex: 1; border-radius: 16px; overflow: hidden; position: relative; border: 1px solid #30363d;
+  }
+  .repo-img-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .hl-box {
+    position: absolute; border: 3.5px solid #f97316; border-radius: 12px;
+    box-shadow: 0 0 0 4px rgba(249,115,22,0.25), 0 12px 30px rgba(0,0,0,0.7);
+    background: rgba(249,115,22,0.08);
+  }
+  .hl-tag {
+    position: absolute; top: -36px; left: 0; background: #f97316; color: #fff;
+    font-size: 18px; font-weight: 900; padding: 4px 14px; border-radius: 8px; white-space: nowrap;
+  }
+  .roadmap-card {
+    padding: 32px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .rm-item {
+    background: #141c2b; border-left: 5px solid #fbbf24; border-radius: 16px;
+    padding: 20px 22px;
+  }
+  .rm-num { font-size: 19px; font-weight: 800; color: #fbbf24; margin-bottom: 4px; }
+  .rm-txt { font-size: 25px; font-weight: 800; color: #f8fafc; line-height: 1.35; }
+
+  /* Scene 2A: 4 Guardrails Pipeline */
+  .arch-wrap {
+    width: 100%; height: 100%; display: flex; flex-direction: column; gap: 18px;
+  }
+  .pipe-top {
+    height: 108px; padding: 0 36px; display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(90deg, #0f172a, #131c2e); border: 2px solid rgba(56,189,248,0.4); border-radius: 22px;
+  }
+  .pipe-node {
+    display: flex; align-items: center; gap: 16px; font-size: 25px; font-weight: 900;
+  }
+  .pipe-arrow { font-size: 32px; color: #38bdf8; font-weight: 900; }
+  .gates-grid {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+  }
+  .gates-grid .pa-gate-card { padding: 18px 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  .gate-num { font-size: 18px; font-weight: 900; color: #34d399; margin-bottom: 4px; }
+  .gate-title { font-size: 26px; font-weight: 900; color: #ffffff; margin-bottom: 6px; }
+  .gate-desc { font-size: 20px; font-weight: 700; color: #cbd5e1; line-height: 1.35; }
+
+  /* Scene 2B: Mirror Trick + Strong Accept */
+  .mirror-grid {
+    width: 100%; height: 100%; display: grid; grid-template-columns: 980px 1fr; gap: 32px;
+  }
+  .trick-box { padding: 28px; display: flex; flex-direction: column; justify-content: space-between; }
+  .sym-demo {
+    position: relative; height: 470px; border-radius: 18px; overflow: hidden; border: 2px solid #38bdf8; background: #000;
+  }
+  .sym-demo img {
+    position: absolute; top: -35px; left: -20px; width: 1380px; height: 844px; max-width: none;
+  }
+  .sym-line {
+    position: absolute; left: 0; right: 0; top: 50%; height: 4px;
+    background: #fbbf24; box-shadow: 0 0 16px #fbbf24;
+  }
+  .sym-tag {
+    position: absolute; right: 18px; padding: 6px 16px; border-radius: 10px;
+    font-size: 20px; font-weight: 900; background: rgba(15,23,42,0.92); border: 1.5px solid #fbbf24; color: #fde047;
+  }
+  .accept-stamp-card {
+    padding: 40px; display: flex; flex-direction: column; justify-content: center; gap: 28px;
+    background: linear-gradient(145deg, rgba(6,78,59,0.52), rgba(9,16,26,0.96));
+    border: 3px solid #34d399; border-radius: 28px;
+  }
+  .stamp-badge {
+    display: inline-block; align-self: flex-start;
+    border: 3px solid #34d399; color: #6ee7b7; background: rgba(6,78,59,0.55);
+    padding: 12px 28px; border-radius: 16px; font-size: 34px; font-weight: 900; letter-spacing: 1px;
+  }
+
+  /* Scene 3: 3 Critiques + Honest Gameplay Quote */
+  .crit-layout {
+    width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
+  }
+  .crit-cols {
+    flex: 1; display: grid; grid-template-columns: 1fr 1.18fr 1fr; gap: 24px;
+  }
+  .c-tag { font-size: 20px; font-weight: 900; color: #fb923c; margin-bottom: 10px; }
+  .c-head { font-size: 30px; font-weight: 900; color: #fff; margin-bottom: 14px; line-height: 1.3; }
+  .c-body { font-size: 22px; font-weight: 700; color: #cbd5e1; line-height: 1.48; }
+  .mini-play-review {
+    margin-top: 16px; padding: 14px 18px; border-radius: 14px;
+    background: rgba(15,23,42,0.88); border: 1.5px solid rgba(251,191,36,0.45);
+    font-size: 21px; font-weight: 800; color: #fde68a; line-height: 1.42;
+  }
+</style>
+</head>
+<body class="stage-16x9">
+  <div class="pa-bg-grid"></div>
+
+  <div class="pa-topbar">
+    <div class="pa-brand-pill"><span class="pa-brand-dot"></span>PUREANVIL｜純AI實測室 · EP.01</div>
+    <div id="stage-heading" class="pa-stage-heading">1982 年 64KB 老主機跑純 AI 3D 遊戲《LEST》</div>
+    <div class="pa-step-pills">
+      <div id="sp-1" class="pa-step-pill">1. 開場實機</div>
+      <div id="sp-2" class="pa-step-pill">2. 硬核護欄</div>
+      <div id="sp-3" class="pa-step-pill">3. 現實代價</div>
+      <div id="sp-4" class="pa-step-pill">4. A/B 實測</div>
+      <div id="sp-5" class="pa-step-pill">5. 實戰總結</div>
+    </div>
+  </div>
+
+  <!-- SCENE 1A: HOOK GAMEPLAY -->
+  <div id="sc-1a" class="pa-scene">
+    <div class="hook-grid">
+      <div class="pa-card crt-box">
+        <div class="crt-top">
+          <span class="mono" style="font-size:24px;font-weight:900">COMMODORE 64 · LEST (1982 HARDWARE)</span>
+          <span class="mono" style="font-size:20px;font-weight:800;color:#fdba74;background:rgba(249,115,22,0.18);border:1.5px solid #f97316;padding:5px 14px;border-radius:10px">實機瀏覽器試玩畫面</span>
+        </div>
+        <div class="crt-viewport">
+          <img id="hook-gp" src="/gp/gp_0001.jpg" />
+        </div>
+      </div>
+
+      <div class="hook-right">
+        <div class="persona-card">
+          <div class="p-kicker">人物與極端反差｜Jonathan Field</div>
+          <div class="p-title">四個小孩睡了之後，<br>老爸打開 Claude Code 寫組語</div>
+        </div>
+        <div id="hw-1" class="hw-chip">
+          <div class="hw-head mono">1MHz 6502 CPU（比微波爐還弱）</div>
+          <div class="hw-sub">天生無 3D 加速，晶片連基本「乘除法」都不會算</div>
+        </div>
+        <div id="hw-2" class="hw-chip">
+          <div class="hw-head mono">僅 64 KB 記憶體</div>
+          <div class="hw-sub">連現代網頁一張縮圖都裝不下，錯 1 byte 直接當機</div>
+        </div>
+        <div id="hw-3" class="hw-chip">
+          <div class="hw-head mono">10 關第一人稱 3D · 突破 10fps 魔咒</div>
+          <div class="hw-sub">純 6502 組合語言打造，點開瀏覽器直接開玩</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 1B: GITHUB REPO -->
+  <div id="sc-1b" class="pa-scene">
+    <div class="repo-grid">
+      <div class="pa-card browser-card">
+        <div class="url-bar mono">
+          <span style="color:#34d399">🔒</span> https://github.com/needlestack/lest-c64
+        </div>
+        <div class="repo-img-wrap">
+          <img src="/github_repo.png" />
+          <div id="hl-claude" class="hl-box" style="top:39%;left:7.5%;width:38%;height:7%">
+            <span class="hl-tag">Claude Code 協作提交紀錄</span>
+          </div>
+          <div id="hl-tools" class="hl-box" style="top:54%;left:7.5%;width:22%;height:34%;display:none">
+            <span class="hl-tag">build/ + tools/ 自製驗證護欄</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pa-card roadmap-card">
+        <div>
+          <div style="font-size:21px;font-weight:800;color:#38bdf8;margin-bottom:8px">PUREANVIL 實測室視角</div>
+          <div style="font-size:34px;font-weight:900;line-height:1.3">這不是「工程師要失業」<br>而是硬派系統工程勝利</div>
+        </div>
+        <div class="rm-item">
+          <div class="rm-num">PART 01 · STRONG ACCEPT</div>
+          <div class="rm-txt">拆解「零容錯編譯期護欄」與算力砍半巧思</div>
+        </div>
+        <div class="rm-item">
+          <div class="rm-num">PART 02 · REALITY CHECK</div>
+          <div class="rm-txt">老實聊 3 個現實代價 ＋ 真實試玩手感吐槽</div>
+        </div>
+        <div class="rm-item">
+          <div class="rm-num">PART 03 · LIVE A/B TEST</div>
+          <div class="rm-txt">現場實測把《LEST》自動裁判搬進日常專案</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 2A: 4 COMPILER GUARDRAILS -->
+  <div id="sc-2a" class="pa-scene">
+    <div class="arch-wrap">
+      <div class="pipe-top">
+        <div class="pipe-node">🤖 Claude Code 產出 6502 組語</div>
+        <div class="pipe-arrow">➔</div>
+        <div class="pipe-node" style="color:#34d399">🛡️ 組譯器 4 道無情安檢護欄</div>
+        <div class="pipe-arrow">➔</div>
+        <div class="pipe-node" style="color:#fde047">💾 通過才准寫入磁片（錯 1 byte 當場退件！）</div>
+      </div>
+
+      <div class="gates-grid">
+        <div id="gt-1" class="pa-gate-card">
+          <div>
+            <div class="gate-num mono">GUARDRAIL 01 · MEMORY OVERLAP</div>
+            <div class="gate-title">記憶體區段重疊檢查</div>
+            <div class="gate-desc">嚴格掃描所有組語常數、緩衝區與程式碼位址，只要重疊 1 個 byte 立即阻斷建置並報錯。</div>
+          </div>
+          <div class="pa-analogy-pill">💡 白話：像幫文件劃好格子，兩個資料搶同一格就當場退件</div>
+        </div>
+        <div id="gt-2" class="pa-gate-card">
+          <div>
+            <div class="gate-num mono">GUARDRAIL 02 · PAGE ALIGNMENT</div>
+            <div class="gate-title">記憶體頁對齊（Page Alignment）驗證</div>
+            <div class="gate-desc">確保關鍵查表與迴圈不跨 256-byte 頁邊界，防止 6502 額外吃掉 CPU 週期導致掉幀。</div>
+          </div>
+          <div class="pa-analogy-pill">💡 白話：像停車必須停在白線內，壓線就會拖慢整台機器速度</div>
+        </div>
+        <div id="gt-3" class="pa-gate-card">
+          <div>
+            <div class="gate-num mono">GUARDRAIL 03 · ZERO-PAGE OWNERSHIP</div>
+            <div class="gate-title">Zero-Page 黃金暫存歸屬檢查</div>
+            <div class="gate-desc">C64 最快的 Zero-Page 位址極度稀缺，強制驗證各常駐常式沒有互相踩踏彼此的變數空間。</div>
+          </div>
+          <div class="pa-analogy-pill">💡 白話：像書桌最順手的黃金筆筒位，嚴禁工具互相覆蓋</div>
+        </div>
+        <div id="gt-4" class="pa-gate-card">
+          <div>
+            <div class="gate-num mono">GUARDRAIL 04 · UNDOCUMENTED OPCODES</div>
+            <div class="gate-title">6502 未公開指令前提條件檢查</div>
+            <div class="gate-desc">使用極限加速的非法／未公開 Opcode 前，自動核對暫存器與旗標前提，杜絕隱性隨機當機。</div>
+          </div>
+          <div class="pa-analogy-pill">💡 白話：像用隱藏快捷鍵前先檢查條件，防按錯整機死當</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 2B: MIRROR RENDERING + STRONG ACCEPT -->
+  <div id="sc-2b" class="pa-scene">
+    <div class="mirror-grid">
+      <div class="pa-card trick-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <span style="font-size:28px;font-weight:900">40×25 字元模式 ＋ 上下鏡像對稱渲染</span>
+          <span class="mono" style="font-size:22px;font-weight:900;color:#38bdf8">算力消耗 -50%</span>
+        </div>
+        <div class="sym-demo">
+          <img src="/gp/gp_0095.jpg" />
+          <div class="sym-line"></div>
+          <div class="sym-tag" style="top:20px">上半部：即時計算視角投影</div>
+          <div class="sym-tag" style="bottom:20px">下半部：直接上下鏡像映射（省一半算力！）</div>
+        </div>
+        <div style="font-size:22px;font-weight:700;color:#94a3b8;margin-top:12px">
+          不靠浮點乘除，硬是用字元磚塊與對稱幾何在 1MHz 晶片榨出流暢第一人稱迷宮
+        </div>
+      </div>
+
+      <div class="accept-stamp-card">
+        <div class="stamp-badge mono">✔ STRONG ACCEPT</div>
+        <div style="font-size:38px;font-weight:900;line-height:1.35;color:#fff">
+          不是放任 AI 瞎抽盲盒，<br>而是把 AI 關進「零容錯籠子」裡當苦力。
+        </div>
+        <div style="font-size:24px;font-weight:700;line-height:1.5;color:#d1fae5">
+          架構師定義硬體物理極限與自動裁判，<br>AI 負責高強度組語體力活——這才是工程師駕馭 AI 的標準範本。
+        </div>
+        <div class="pa-analogy-pill" style="font-size:21px;padding:12px 18px">
+          💡 一般人也能學：別只靠口頭拜託 AI，先寫好「驗收紅線」再讓它開工
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 3: 3 CRITIQUES + REAL GAMEPLAY VERDICT -->
+  <div id="sc-3" class="pa-scene">
+    <div class="crit-layout">
+      <div class="crit-cols">
+        <div id="cr-1" class="pa-critique-card">
+          <div class="c-tag mono">REALITY 01 · EXPERT EXOSKELETON</div>
+          <div class="c-head">這是老手的外骨骼，<br>不是零門檻奇蹟</div>
+          <div class="c-body">
+            要寫出檢查 6502 頁對齊與 Zero-Page 衝突的驗證腳本，前提是你自己極懂硬體底層。<br><br>
+            拿這案例吹「不用學基礎技術」完全是誤讀——AI 只是幫老手省去查表跟手敲組語的苦工。
+          </div>
+        </div>
+
+        <div id="cr-2" class="pa-critique-card">
+          <div class="c-tag mono">REALITY 02 · 4 MONTHS &amp; GAMEPLAY FIT</div>
+          <div class="c-head">耗時 4 個月・90% 砸在調校<br>「能動」跟「對頻好玩」兩回事</div>
+          <div class="c-body">
+            AI 讓程式「能動」很快，但作者 90% 精力仍花在關卡與手感。
+          </div>
+          <div id="play-note" class="mini-play-review" style="display:none">
+            🕹️ 實玩老實說：重現早期「無標籤磁片」神祕解謎氛圍很成功（濃濃《Doctor Who》味），但就娛樂性而言沒有對到我的頻率。
+          </div>
+        </div>
+
+        <div id="cr-3" class="pa-critique-card">
+          <div class="c-tag mono">REALITY 03 · BLACK-BOX MAINTENANCE</div>
+          <div class="c-head">高度客製工具鏈的<br>長期維護黑盒風險</div>
+          <div class="c-body">
+            自製組譯器加上大量 AI 極限最佳化組語碼，在作者自己手上靠護欄還能壓得住；<br><br>
+            但三個月後若換另一位工程師接手大改，理解上下文與除錯的成本依然極高。
+          </div>
+        </div>
+      </div>
+
+      <div id="quote-bar" class="pa-quote-banner" style="opacity:0.18">
+        💬 實測室態度：「好不好玩最重要——只要夠好玩，是什麼方式做的，I do not care.」
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBTITLES -->
+  <div class="pa-subtitle-wrap">
+    <div id="sub-pill" class="pa-subtitle-pill"></div>
+  </div>
+
+<script>
+const SUBS = [
+  // p1a_hook: 0.20 .. 22.985
+  [0.20, 4.60, '四個小孩睡了之後，一位老爸打開 <span class="pa-hl">Claude Code</span>'],
+  [4.60, 11.60, '他要寫的不是 SaaS 網站，而是 1982 年只有 <span class="pa-hl">64KB 記憶體</span>的 Commodore 64 老古董'],
+  [11.60, 18.20, '他用純 <span class="pa-hl">6502 組合語言</span>寫出這款十關第一人稱 3D 遊戲《LEST》'],
+  [18.20, 23.10, '打破老主機 10fps 魔咒，而且<span class="pa-hl">點開瀏覽器就能直接玩</span>！'],
+
+  // p1b_thesis: 23.335 .. 41.476
+  [23.33, 28.40, '但打開他的 GitHub 專案就會知道，這跟<span class="pa-hl">「工程師要失業」</span>完全是兩回事'],
+  [28.40, 35.10, '今天直接拆開這包程式，看他做對哪幾件硬派系統工程、老實聊背後的<span class="pa-hl">現實代價</span>'],
+  [35.10, 41.70, '接著現場跑一個 <span class="pa-hl">A/B 實測</span>，把作者最核心的護欄技巧搬進你的日常專案'],
+
+  // p2a_guardrails: 42.026 .. 67.593
+  [42.02, 48.30, '很多人以為 AI 寫組語是靠運氣抽盲盒，但看過 Jonathan Field 的 Repo 就會發現<span class="pa-hl">剛好相反</span>'],
+  [48.30, 54.40, '他最硬核的不是寫 3D 引擎，而是先幫 AI 打造一套<span class="pa-hl">「零容錯的編譯期護欄」</span>'],
+  [54.40, 60.80, '每次打包磁片前無情檢查四件事：<span class="pa-hl">記憶體重疊、頁對齊（Page Alignment）</span>'],
+  [60.80, 67.75, '<span class="pa-hl">Zero-Page 歸屬衝突</span>，還有 6502 未公開指令的前提條件！'],
+
+  // p2b_tricks: 67.943 .. 84.660
+  [67.94, 73.60, '再搭配用 40×25 字元模式湊出畫面、靠<span class="pa-hl">上下鏡像把運算量直接砍半</span>'],
+  [73.60, 80.80, '說穿了，他不是放任 AI 亂寫，而是把 AI 關進<span class="pa-hl">「錯一個 byte 就當場抓包」</span>的籠子裡幹活'],
+  [80.80, 84.90, '這一點，絕對是 <span class="pa-hl">Strong Accept ✅</span>'],
+
+  // p3a_cost1: 85.210 .. 106.984
+  [85.21, 91.50, '但這份浪漫背後有三個現實代價：第一，這不是零門檻奇蹟，而是<span class="pa-hl">老手的外骨骼</span>'],
+  [91.50, 98.20, '想寫出檢查 6502 頁對齊的驗證腳本，前提是你自己得<span class="pa-hl">非常懂硬體底層</span>'],
+  [98.20, 107.10, '拿這案例去吹「以後不用學基礎技術」完全是誤讀，AI 只是省去<span class="pa-hl">查表跟手敲組語</span>的體力活'],
+
+  // p3b_cost2_play: 107.334 .. 137.199
+  [107.33, 112.90, '第二，時間成本一分沒少，而且<span class="pa-hl">「能動」跟「好玩」</span>是兩回事'],
+  [112.90, 118.40, '整套遊戲耗了四個月零碎時間，<span class="pa-hl">90% 精力</span>全砸在關卡跟手感調校'],
+  [118.40, 125.80, '我實際玩了一輪，它重現早期拿到<span class="pa-hl">無標籤磁片、自己摸索規則</span>的神祕解謎氛圍'],
+  [125.80, 130.70, '老實講氛圍蠻成功的，但就娛樂性而言<span class="pa-hl">沒有對到我的頻率</span>'],
+  [130.70, 137.35, '我對遊戲的態度很簡單：只要夠好玩，是什麼方式做的，<span class="pa-hl">I do not care.</span>'],
+
+  // p3c_cost3: 137.549 .. 153.572
+  [137.55, 143.60, '第三，是長期維護的<span class="pa-hl">黑盒風險</span>：自製組譯器加上極限最佳化的組語碼'],
+  [143.60, 153.80, '作者自己靠護欄壓得住，但三個月後若換人接手大改，<span class="pa-hl">理解與除錯成本依然極高</span>'],
+];
+
+window.setTime = async function(t) {
+  ['sc-1a','sc-1b','sc-2a','sc-2b','sc-3'].forEach(id => document.getElementById(id).classList.remove('active'));
+  ['sp-1','sp-2','sp-3','sp-4','sp-5'].forEach(id => document.getElementById(id).className = 'pa-step-pill');
+
+  const subPill = document.getElementById('sub-pill');
+  const sub = SUBS.find(([a, b]) => t >= a && t < b);
+  if (sub) { subPill.style.display = 'inline-block'; subPill.innerHTML = sub[2]; }
+  else { subPill.style.display = 'none'; }
+
+  const heading = document.getElementById('stage-heading');
+
+  if (t < 23.335) {
+    document.getElementById('sc-1a').classList.add('active');
+    document.getElementById('sp-1').className = 'pa-step-pill active';
+    heading.textContent = '1982 年 64KB 老主機跑純 AI 3D 遊戲《LEST》';
+
+    const idx = Math.min(1020, Math.max(1, Math.floor((t / 23.335) * 980) + 1));
+    const want = `/gp/gp_${String(idx).padStart(4, '0')}.jpg`;
+    const img = document.getElementById('hook-gp');
+    if (!img.src.endsWith(want)) {
+      await new Promise(r => { img.onload = r; img.onerror = r; img.src = want; });
+    }
+    document.getElementById('hw-1').className = t >= 5.2 ? 'hw-chip lit' : 'hw-chip';
+    document.getElementById('hw-2').className = t >= 8.6 ? 'hw-chip lit' : 'hw-chip';
+    document.getElementById('hw-3').className = t >= 13.5 ? 'hw-chip lit' : 'hw-chip';
+  } else if (t < 42.026) {
+    document.getElementById('sc-1b').classList.add('active');
+    document.getElementById('sp-1').className = 'pa-step-pill active';
+    heading.textContent = '打開 GitHub Repo 驗貨：這不是盲目許願';
+    document.getElementById('hl-tools').style.display = t >= 29.0 ? 'block' : 'none';
+  } else if (t < 67.943) {
+    document.getElementById('sc-2a').classList.add('active');
+    document.getElementById('sp-2').className = 'pa-step-pill active-green';
+    heading.textContent = 'Peer Review｜Strong Accept：零容錯的編譯期護欄';
+    const th = [54.2, 57.5, 60.6, 63.5];
+    th.forEach((x, i) => {
+      document.getElementById(`gt-${i + 1}`).className = t >= x ? 'pa-gate-card lit' : 'pa-gate-card';
+    });
+  } else if (t < 85.210) {
+    document.getElementById('sc-2b').classList.add('active');
+    document.getElementById('sp-2').className = 'pa-step-pill active-green';
+    heading.textContent = '底層幾何巧思：字元渲染 ＋ 上下鏡像算力砍半';
+  } else {
+    document.getElementById('sc-3').classList.add('active');
+    document.getElementById('sp-3').className = 'pa-step-pill active-amber';
+    heading.textContent = '實務上的認真批評：三個現實代價與實玩老實說';
+
+    document.getElementById('cr-1').className = t >= 87.0 ? 'pa-critique-card lit' : 'pa-critique-card';
+    document.getElementById('cr-2').className = t >= 107.4 ? 'pa-critique-card lit' : 'pa-critique-card';
+    document.getElementById('cr-3').className = t >= 137.6 ? 'pa-critique-card lit' : 'pa-critique-card';
+    document.getElementById('play-note').style.display = t >= 118.4 ? 'block' : 'none';
+    document.getElementById('quote-bar').style.opacity = t >= 130.5 ? '1' : '0.18';
+  }
+};
+</script>
+</body>
+</html>

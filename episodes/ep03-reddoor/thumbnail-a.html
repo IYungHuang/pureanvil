@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: #080c14;
+    font-family: "PingFang TC", "Hiragino Sans CNS", "Noto Sans CJK TC", -apple-system, sans-serif;
+    color: #fff; position: relative;
+  }
+  .bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 24% 48%, rgba(239,68,68,0.22), transparent 52%),
+                radial-gradient(circle at 78% 52%, rgba(251,191,36,0.18), transparent 55%),
+                #080c14;
+  }
+  .split {
+    position: absolute; inset: 52px 56px 260px 56px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 36px;
+  }
+  .panel {
+    border-radius: 28px; overflow: hidden; position: relative;
+    border: 4px solid #f87171; box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+  }
+  .panel.b { border-color: #34d399; }
+  .panel img { width: 100%; height: 100%; object-fit: cover; }
+  .badge {
+    position: absolute; top: 24px; left: 24px;
+    padding: 12px 26px; border-radius: 16px;
+    font-size: 38px; font-weight: 900;
+    background: rgba(127,29,29,0.92); border: 3px solid #f87171; color: #fecaca;
+  }
+  .panel.b .badge {
+    background: rgba(6,78,59,0.92); border-color: #34d399; color: #a7f3d0;
+  }
+  .vs {
+    position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%);
+    width: 120px; height: 120px; border-radius: 50%;
+    background: #f97316; border: 6px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px; font-weight: 900; box-shadow: 0 16px 40px rgba(0,0,0,0.85);
+    z-index: 20;
+  }
+  .headline-bar {
+    position: absolute; left: 56px; right: 260px; bottom: 42px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .main-txt {
+    font-size: 112px; font-weight: 900; line-height: 1.05;
+    color: #fde047; text-shadow: 0 10px 28px rgba(0,0,0,0.95);
+    -webkit-text-stroke: 3px #090d16;
+  }
+  .sub-txt {
+    font-size: 46px; font-weight: 900; color: #fff;
+    text-shadow: 0 6px 18px rgba(0,0,0,0.95);
+  }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="split">
+    <div class="panel a">
+      <img src="/media_drop/ab_a_frames/f_0150.jpg" />
+      <div class="badge">純文字直出：塑膠味 ❌</div>
+    </div>
+    <div class="panel b">
+      <img src="/media_drop/ab_b_firstframe.png" />
+      <div class="badge">首幀＋3層音：電影感 ✅</div>
+    </div>
+  </div>
+  <div class="vs">VS</div>
+  <div class="headline-bar">
+    <div class="main-txt">告別 AI 塑膠味！</div>
+    <div class="sub-txt">REDDOOR 9 工具管線拆解 ＋ 4 步 A/B 實測</div>
+  </div>
+</body>
+</html>

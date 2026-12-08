@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: #080c14;
+    font-family: "PingFang TC", "Hiragino Sans CNS", "Noto Sans CJK TC", -apple-system, sans-serif;
+    color: #fff; position: relative;
+  }
+  .bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(8,12,20,0.65) 0%, rgba(8,12,20,0.12) 45%, rgba(8,12,20,0.88) 100%);
+  }
+  .top-badges {
+    position: absolute; top: 44px; left: 56px; right: 56px;
+    display: flex; justify-content: space-between;
+  }
+  .tag-a {
+    padding: 14px 30px; border-radius: 18px; font-size: 40px; font-weight: 900;
+    background: rgba(127,29,29,0.9); border: 3px solid #f87171; color: #fecaca;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.75);
+  }
+  .tag-b {
+    padding: 14px 30px; border-radius: 18px; font-size: 40px; font-weight: 900;
+    background: rgba(6,78,59,0.9); border: 3px solid #34d399; color: #a7f3d0;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.75);
+  }
+  .headline-bar {
+    position: absolute; left: 56px; right: 260px; bottom: 44px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .main-txt {
+    font-size: 110px; font-weight: 900; line-height: 1.06;
+    color: #fde047; text-shadow: 0 10px 30px rgba(0,0,0,0.95);
+    -webkit-text-stroke: 3px #090d16;
+  }
+  .sub-txt {
+    font-size: 44px; font-weight: 900; color: #fff;
+    text-shadow: 0 6px 18px rgba(0,0,0,0.95);
+  }
+</style>
+</head>
+<body>
+  <img class="bg-img" src="/media_drop/thumb_b_bg.png" />
+  <div class="scrim"></div>
+  <div class="top-badges">
+    <div class="tag-a">直出盲盒 ❌</div>
+    <div class="tag-b">首幀＋3層音 ✅</div>
+  </div>
+  <div class="headline-bar">
+    <div class="main-txt">別再抽 AI 盲盒了！</div>
+    <div class="sub-txt">9 工具《REDDOOR》只要 4 步就能抄｜A/B 實測</div>
+  </div>
+</body>
+</html>

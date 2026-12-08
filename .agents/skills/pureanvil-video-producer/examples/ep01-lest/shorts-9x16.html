@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #090d16;
+    font-family: "PingFang TC", "Hiragino Sans CNS", "Noto Sans CJK TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #f0f6fc;
+    position: relative;
+  }
+  .mono {
+    font-family: "SF Mono", "JetBrains Mono", "Menlo", "Monaco", monospace;
+  }
+  /* Subtle radial tech grid background */
+  .bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 50% 22%, rgba(249, 115, 22, 0.14), transparent 55%),
+      radial-gradient(circle at 50% 75%, rgba(56, 189, 248, 0.10), transparent 60%),
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  }
+
+  /* Top Brand Bar */
+  .brand-bar {
+    position: absolute;
+    top: 86px;
+    left: 60px;
+    right: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+  }
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1.5px solid rgba(249, 115, 22, 0.55);
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #fed7aa;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .brand-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #f97316;
+    box-shadow: 0 0 12px #f97316;
+  }
+  .ep-tag {
+    font-size: 22px;
+    font-weight: 700;
+    color: #94a3b8;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    padding: 8px 18px;
+    border-radius: 12px;
+  }
+
+  /* Top Main Headline */
+  .headline-box {
+    position: absolute;
+    top: 172px;
+    left: 54px;
+    right: 54px;
+    text-align: center;
+    z-index: 20;
+  }
+  .headline-main {
+    display: inline-block;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 2px solid rgba(251, 191, 36, 0.7);
+    border-radius: 22px;
+    padding: 18px 34px;
+    font-size: 46px;
+    font-weight: 900;
+    color: #fef08a;
+    text-shadow: 0 4px 18px rgba(0,0,0,0.65);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+    letter-spacing: 0.5px;
+  }
+
+  /* Scene containers */
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+  .scene.active {
+    display: block;
+  }
+
+  /* SCENE 1: Gameplay CRT Card */
+  .crt-card {
+    position: absolute;
+    top: 320px;
+    left: 54px;
+    width: 972px;
+    height: 1020px;
+    background: #0b111e;
+    border: 2.5px solid rgba(148, 163, 184, 0.32);
+    border-radius: 32px;
+    padding: 28px;
+    box-shadow: 0 28px 70px rgba(0,0,0,0.75);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .crt-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(148,163,184,0.18);
+  }
+  .crt-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+  .crt-badge {
+    background: rgba(249, 115, 22, 0.18);
+    border: 1.5px solid #f97316;
+    color: #fdba74;
+    padding: 6px 16px;
+    border-radius: 10px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .crt-screen-wrap {
+    position: relative;
+    width: 912px;
+    height: 690px;
+    background: #000;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px solid #334155;
+  }
+  .crt-img {
+    position: absolute;
+    top: -42px;
+    left: -34px;
+    width: 1515px;
+    height: 927px;
+    max-width: none;
+  }
+  .spec-row {
+    display: flex;
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .spec-chip {
+    flex: 1;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 16px;
+    padding: 16px 18px;
+    text-align: center;
+  }
+  .spec-label {
+    font-size: 20px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+  }
+  .spec-val {
+    font-size: 27px;
+    font-weight: 800;
+    color: #38bdf8;
+  }
+
+  /* SCENE 2: VS Code Vertical Split (Editor Top 44%, Terminal Bottom 56%) */
+  .mode-banner {
+    position: absolute;
+    top: 294px;
+    left: 54px;
+    width: 972px;
+    display: flex;
+    gap: 16px;
+    z-index: 15;
+  }
+  .mode-tab {
+    flex: 1;
+    padding: 16px 20px;
+    border-radius: 18px;
+    font-size: 26px;
+    font-weight: 800;
+    text-align: center;
+    background: rgba(15, 23, 42, 0.6);
+    border: 2px solid rgba(148, 163, 184, 0.2);
+    color: #64748b;
+  }
+  .mode-tab.active-a {
+    background: rgba(127, 29, 29, 0.45);
+    border-color: #f87171;
+    color: #fecaca;
+    box-shadow: 0 0 28px rgba(248, 113, 113, 0.28);
+  }
+  .mode-tab.active-b {
+    background: rgba(6, 78, 59, 0.50);
+    border-color: #34d399;
+    color: #a7f3d0;
+    box-shadow: 0 0 28px rgba(52, 211, 153, 0.28);
+  }
+
+  .vscode-window {
+    position: absolute;
+    top: 382px;
+    left: 54px;
+    width: 972px;
+    height: 1010px;
+    background: #0d1117;
+    border: 2.5px solid #30363d;
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+    display: flex;
+    flex-direction: column;
+    transform-origin: center 68%;
+  }
+  .vs-titlebar {
+    height: 54px;
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+    display: flex;
+    align-items: center;
+    padding: 0 22px;
+    justify-content: space-between;
+  }
+  .vs-dots {
+    display: flex;
+    gap: 10px;
+  }
+  .vs-dot { width: 15px; height: 15px; border-radius: 50%; }
+  .vs-filename {
+    font-size: 22px;
+    font-weight: 700;
+    color: #e6edf3;
+  }
+  .vs-upper {
+    height: 465px;
+    padding: 18px 26px;
+    border-bottom: 2px solid #30363d;
+    background: #0d1117;
+    position: relative;
+    overflow: hidden;
+  }
+  .prompt-box {
+    background: rgba(31, 41, 55, 0.92);
+    border-left: 6px solid #38bdf8;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 23px;
+    line-height: 1.42;
+    color: #f1f5f9;
+  }
+  .prompt-box.guardrail {
+    border-left-color: #34d399;
+    background: rgba(6, 78, 59, 0.35);
+  }
+  .prompt-tag {
+    font-size: 19px;
+    font-weight: 800;
+    color: #38bdf8;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .prompt-box.guardrail .prompt-tag {
+    color: #34d399;
+  }
+  .code-block {
+    font-size: 19.5px;
+    line-height: 1.40;
+    color: #e6edf3;
+    white-space: pre;
+  }
+  .kw { color: #ff7b72; }
+  .fn { color: #d2a8ff; }
+  .num { color: #79c0ff; }
+  .str { color: #a5d6ff; }
+  .hl-fix {
+    background: rgba(46, 160, 67, 0.26);
+    border-left: 4px solid #3fb950;
+    display: inline-block;
+    width: 100%;
+    padding-left: 8px;
+  }
+
+  .prompt-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .ai-badge {
+    position: absolute;
+    left: 26px;
+    right: 26px;
+    bottom: 14px;
+    background: rgba(17, 24, 39, 0.96);
+    border: 2px solid #60a5fa;
+    color: #dbeafe;
+    padding: 9px 18px;
+    border-radius: 12px;
+    font-size: 22px;
+    font-weight: 800;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.65);
+    text-align: center;
+  }
+  .ff-badge {
+    display: inline-block;
+    background: rgba(245, 158, 11, 0.22);
+    border: 1.5px solid #fbbf24;
+    color: #fde68a;
+    padding: 3px 12px;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  .vs-lower {
+    flex: 1;
+    background: #070a0f;
+    padding: 20px 26px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .term-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .term-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #8b949e;
+    letter-spacing: 1px;
+  }
+  .term-cmd {
+    font-size: 22px;
+    color: #58a6ff;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .test-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .test-item {
+    font-size: 23px;
+    font-weight: 700;
+    padding: 9px 14px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .test-item.fail {
+    background: rgba(248, 81, 73, 0.16);
+    color: #ffa198;
+    border: 1px solid rgba(248, 81, 73, 0.4);
+  }
+  .test-item.pass {
+    background: rgba(46, 160, 67, 0.18);
+    color: #7ee787;
+    border: 1px solid rgba(46, 160, 67, 0.42);
+  }
+  .summary-banner {
+    margin-top: 16px;
+    padding: 14px 22px;
+    border-radius: 14px;
+    font-size: 30px;
+    font-weight: 900;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .summary-banner.fail {
+    background: linear-gradient(90deg, #991b1b, #7f1d1d);
+    border: 2px solid #f87171;
+    color: #fef2f2;
+  }
+  .summary-banner.pass {
+    background: linear-gradient(90deg, #065f46, #064e3b);
+    border: 2px solid #34d399;
+    color: #ecfdf5;
+  }
+
+  /* Vernacular Disaster Callout Overlay (sits cleanly inside empty lower half of editor pane, zero overlap with terminal) */
+  .callout-stack {
+    position: absolute;
+    left: 80px;
+    right: 80px;
+    top: 678px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 25;
+  }
+  .callout-card {
+    background: rgba(36, 10, 16, 0.96);
+    border: 2px solid #fb7185;
+    border-radius: 14px;
+    padding: 11px 20px;
+    font-size: 24px;
+    font-weight: 900;
+    color: #ffe4e6;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.75);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Split Comparison Card (34.8s - 36.9s) */
+  .compare-board {
+    position: absolute;
+    top: 320px;
+    left: 54px;
+    width: 972px;
+    height: 1050px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    z-index: 30;
+  }
+  .cmp-half {
+    flex: 1;
+    border-radius: 28px;
+    padding: 32px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+  }
+  .cmp-half.a {
+    background: linear-gradient(145deg, #2a0f14, #14080b);
+    border: 3px solid #f87171;
+  }
+  .cmp-half.b {
+    background: linear-gradient(145deg, #092920, #061712);
+    border: 3px solid #34d399;
+  }
+  .cmp-tag { font-size: 28px; font-weight: 800; opacity: 0.9; }
+  .cmp-big { font-size: 56px; font-weight: 900; }
+  .cmp-desc { font-size: 29px; font-weight: 700; line-height: 1.45; }
+
+  /* SCENE 3: CTA */
+  .cta-card {
+    position: absolute;
+    top: 350px;
+    left: 64px;
+    width: 952px;
+    height: 980px;
+    border-radius: 36px;
+    overflow: hidden;
+    border: 3px solid rgba(251, 191, 36, 0.75);
+    box-shadow: 0 30px 90px rgba(0,0,0,0.85);
+    background: #0b111e;
+  }
+  .cta-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 24% center;
+    opacity: 0.28;
+    filter: contrast(1.15);
+  }
+  .cta-content {
+    position: relative;
+    z-index: 5;
+    height: 100%;
+    padding: 40px 42px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 22px;
+    background: radial-gradient(circle at center, rgba(15,23,42,0.55), rgba(9,13,22,0.92));
+  }
+  .cta-kicker {
+    font-size: 28px;
+    font-weight: 800;
+    color: #fdba74;
+    background: rgba(249, 115, 22, 0.18);
+    border: 1.5px solid #f97316;
+    padding: 8px 26px;
+    border-radius: 999px;
+  }
+  .cta-title {
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1.3;
+    color: #ffffff;
+  }
+  .shorts-recipe {
+    width: 100%;
+    padding: 20px 26px;
+    border-radius: 20px;
+    background: rgba(9, 13, 22, 0.92);
+    border: 2px solid #34d399;
+    border-left: 6px solid #fbbf24;
+    text-align: left;
+  }
+  .cta-btn {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: #fff;
+    font-size: 34px;
+    font-weight: 900;
+    padding: 20px 40px;
+    border-radius: 22px;
+    box-shadow: 0 16px 40px rgba(249, 115, 22, 0.45);
+  }
+  .cta-arrow {
+    font-size: 62px;
+  }
+
+  /* Synchronized Subtitle Bar (Inside Shorts Safe Zone: above bottom 340px) */
+  .subtitle-wrap {
+    position: absolute;
+    bottom: 350px;
+    left: 54px;
+    right: 54px;
+    text-align: center;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .subtitle-pill {
+    display: inline-block;
+    background: rgba(9, 13, 22, 0.92);
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    padding: 18px 32px;
+    border-radius: 22px;
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1.38;
+    color: #ffffff;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8);
+    max-width: 960px;
+  }
+  .sub-hl { color: #fde047; }
+</style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <div class="brand-bar">
+    <div class="brand-pill"><span class="brand-dot"></span>PUREANVIL｜純AI實測室</div>
+    <div class="ep-tag mono">EP.01 · LEST</div>
+  </div>
+
+  <div class="headline-box">
+    <div id="top-headline" class="headline-main">1982 年 C64｜64KB 跑 3D？！</div>
+  </div>
+
+  <!-- SCENE 1: HOOK -->
+  <div id="scene-1" class="scene">
+    <div class="crt-card">
+      <div class="crt-header">
+        <div class="crt-title mono">COMMODORE 64 · LEST (3D)</div>
+        <div class="crt-badge mono">100% 6502 ASM by Claude Code</div>
+      </div>
+      <div class="crt-screen-wrap">
+        <img id="gp-img" class="crt-img" src="/gp/gp_0001.jpg" />
+      </div>
+      <div class="spec-row">
+        <div class="spec-chip">
+          <div class="spec-label">硬體年代</div>
+          <div class="spec-val mono">1982 年 (1MHz)</div>
+        </div>
+        <div class="spec-chip">
+          <div class="spec-label">總記憶體</div>
+          <div class="spec-val mono">僅 64 KB</div>
+        </div>
+        <div class="spec-chip">
+          <div class="spec-label">破關秘密</div>
+          <div class="spec-val">編譯期自動護欄</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 2: A/B TEST -->
+  <div id="scene-2" class="scene">
+    <div id="mode-banner" class="mode-banner">
+      <div id="tab-a" class="mode-tab">對照組 A｜普通裸跑</div>
+      <div id="tab-b" class="mode-tab">實驗組 B｜LEST 自動裁判</div>
+    </div>
+
+    <div id="vscode-win" class="vscode-window">
+      <div class="vs-titlebar">
+        <div class="vs-dots">
+          <div class="vs-dot" style="background:#ff5f56"></div>
+          <div class="vs-dot" style="background:#ffbd2e"></div>
+          <div class="vs-dot" style="background:#27c93f"></div>
+        </div>
+        <div id="vs-file" class="vs-filename mono">demo-a / calc.mjs</div>
+        <div class="mono" style="font-size:19px;color:#8b949e">Node v22.23</div>
+      </div>
+
+      <div class="vs-upper">
+        <div id="prompt-box" class="prompt-box"></div>
+        <div id="code-box" class="code-block mono"></div>
+        <div id="ai-badge" class="ai-badge" style="display:none"></div>
+      </div>
+
+      <div class="vs-lower mono">
+        <div class="term-header">
+          <div class="term-title">TERMINAL · node:test</div>
+          <div id="term-status" style="font-size:20px;font-weight:800;color:#8b949e">READY</div>
+        </div>
+        <div id="term-cmd" class="term-cmd"></div>
+        <div id="test-list" class="test-list"></div>
+        <div id="summary-banner" class="summary-banner" style="display:none"></div>
+      </div>
+    </div>
+
+    <div id="callout-stack" class="callout-stack" style="display:none">
+      <div class="callout-card">
+        <span>😱 負數數量未擋</span>
+        <span class="mono" style="color:#fda4af">算出 -$200 倒貼客人 ❌</span>
+      </div>
+      <div class="callout-card">
+        <span>💥 浮點數精度炸裂</span>
+        <span class="mono" style="color:#fda4af">0.30000000000000004 ❌</span>
+      </div>
+    </div>
+
+    <div id="compare-board" class="compare-board" style="display:none">
+      <div class="cmp-half a">
+        <div class="cmp-tag" style="color:#fca5a5">對照組 A｜普通問法裸跑</div>
+        <div class="cmp-big mono" style="color:#f87171">✖ 4 FAILED / 5</div>
+        <div class="cmp-desc">AI 兩秒自信交卷，一跑測試當場炸裂：<br>負數倒貼錢 ＋ 浮點數小數尾巴 ❌</div>
+      </div>
+      <div class="cmp-half b">
+        <div class="cmp-tag" style="color:#6ee7b7">實驗組 B｜LEST 自動裁判法</div>
+        <div class="cmp-big mono" style="color:#34d399">✔ 5 PASSED / 5</div>
+        <div class="cmp-desc">先鎖死 5 個邊界測試當無情裁判：<br>AI 撞牆 1 次自動改好，十秒五關全綠 ✅</div>
+        <div style="margin-top:12px;padding:10px 16px;border-radius:14px;background:rgba(251,191,36,0.14);border:1.5px solid rgba(251,191,36,0.5);color:#fde68a;font-size:23px;font-weight:800">
+          💡 不寫程式也通用：叫 AI 算報表／排行程前先給 3 條驗收紅線！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 3: CTA -->
+  <div id="scene-3" class="scene">
+    <div class="cta-card">
+      <img class="cta-bg-img" src="/gp/gp_0315.jpg" />
+      <div class="cta-content">
+        <div class="cta-kicker">PureAnvil｜純 AI 實測室</div>
+        <div class="cta-title">完整 5 分鐘硬核拆解<br>＋ 5 大魔鬼測試腳本</div>
+        <div class="shorts-recipe">
+          <div style="font-size:21px;color:#6ee7b7;font-weight:900;margin-bottom:8px">
+            📸 暫停截圖｜非工程師也能貼給 ChatGPT / Claude / Gemini
+          </div>
+          <div style="font-size:23px;color:#f8fafc;font-weight:700;line-height:1.48">
+            「整理這份 [報表/行程] 交卷前必過 3 道自檢：1. 數字加總吻合原檔、沒寫就標『未知』不准瞎掰；2. 嚴守 [表格/字數上限]；3. 逐條打勾才給最終版！」
+          </div>
+        </div>
+        <div class="cta-btn">點下方「關聯影片」直接看</div>
+        <div id="cta-arrow" class="cta-arrow">👇</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBTITLES -->
+  <div class="subtitle-wrap">
+    <div id="subtitle-pill" class="subtitle-pill"></div>
+  </div>
+
+<script>
+const CODE_NAIVE = `<span class="kw">export function</span> <span class="fn">calcTotal</span>(items, discount = <span class="num">0</span>) {
+  <span class="kw">if</span> (!items) <span class="kw">return</span> <span class="num">0</span>;
+  <span class="kw">const</span> sub = items.<span class="fn">reduce</span>((s, i) => s + i.price * i.qty, <span class="num">0</span>);
+  <span class="kw">return</span> sub * (<span class="num">1</span> - discount);
+}`;
+
+const CODE_B_ITER1 = `<span class="kw">export function</span> <span class="fn">calcTotal</span>(items, discount = <span class="num">0</span>) {
+  <span class="kw">if</span> (!items?.length) <span class="kw">return</span> <span class="num">0</span>;
+  <span class="kw">if</span> (discount &lt; <span class="num">0</span> || discount &gt; <span class="num">1</span>) <span class="kw">throw</span> <span class="fn">Error</span>(<span class="str">'Bad discount'</span>);
+  <span class="kw">let</span> sub = <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="kw">const</span> { price, qty } <span class="kw">of</span> items) {
+    <span class="kw">if</span> (price &lt; <span class="num">0</span> || qty &lt; <span class="num">0</span>) <span class="kw">throw</span> <span class="fn">Error</span>(<span class="str">'Negative'</span>);
+    sub += price * qty;
+  }
+  <span class="kw">return</span> <span class="fn">Number</span>((sub * (<span class="num">1</span> - discount)).<span class="fn">toFixed</span>(<span class="num">2</span>));
+}`;
+
+const CODE_B_FINAL = `<span class="kw">export function</span> <span class="fn">calcTotal</span>(items, discount = <span class="num">0</span>) {
+  <span class="kw">if</span> (!items?.length) <span class="kw">return</span> <span class="num">0</span>;
+  <span class="kw">if</span> (discount &lt; <span class="num">0</span> || discount &gt; <span class="num">1</span>) <span class="kw">throw</span> <span class="fn">Error</span>(<span class="str">'Bad discount'</span>);
+  <span class="kw">let</span> milliCents = <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="kw">const</span> { price, qty } <span class="kw">of</span> items) {
+    <span class="kw">if</span> (price &lt; <span class="num">0</span> || qty &lt; <span class="num">0</span>) <span class="kw">throw</span> <span class="fn">Error</span>(<span class="str">'Negative'</span>);
+<span class="hl-fix">    milliCents += Math.<span class="fn">round</span>(price * <span class="num">10000</span>) * qty;</span>
+  }
+<span class="hl-fix">  <span class="kw">return</span> Math.<span class="fn">round</span>(milliCents*(<span class="num">1</span>-discount)/<span class="num">100</span> + Number.EPSILON)/<span class="num">100</span>;</span>
+}`;
+
+const TESTS_A = [
+  { ok: false, text: '✖ 1. 浮點數精度 (0.1 + 0.2 === 0.3)' },
+  { ok: false, text: '✖ 2. 負數數量或單價必須拋錯' },
+  { ok: true,  text: '✔ 3. 空購物車 [] 或 null 回傳 0' },
+  { ok: false, text: '✖ 4. 非法折扣 (< 0 或 > 1) 必須拋錯' },
+  { ok: false, text: '✖ 5. 進位邊界 (1.005 -> 1.01)' },
+];
+
+const TESTS_B1 = [
+  { ok: true,  text: '✔ 1. 浮點數精度 (0.1 + 0.2 === 0.3)' },
+  { ok: true,  text: '✔ 2. 負數數量或單價必須拋錯' },
+  { ok: true,  text: '✔ 3. 空購物車 [] 或 null 回傳 0' },
+  { ok: true,  text: '✔ 4. 非法折扣 (< 0 或 > 1) 必須拋錯' },
+  { ok: false, text: '✖ 5. 進位邊界 (1.005 -> 1 !== 1.01)' },
+];
+
+const TESTS_B2 = [
+  { ok: true, text: '✔ 1. 浮點數精度 (0.1 + 0.2 === 0.3)' },
+  { ok: true, text: '✔ 2. 負數數量或單價必須拋錯' },
+  { ok: true, text: '✔ 3. 空購物車 [] 或 null 回傳 0' },
+  { ok: true, text: '✔ 4. 非法折扣 (< 0 或 > 1) 必須拋錯' },
+  { ok: true, text: '✔ 5. 進位邊界 (1.005 -> 1.01)' },
+];
+
+const SUBS = [
+  [0.10, 3.35, '四個小孩睡了之後，一位老爸開了 <span class="sub-hl">Claude Code</span>'],
+  [3.35, 8.15, '竟然在 1982 年只有 <span class="sub-hl">64KB 記憶體</span>的老古董上寫出純 3D 遊戲！'],
+  [8.15, 12.40, '但他不是靠許願抽盲盒，而是加了<span class="sub-hl">「這個」</span>……'],
+  [12.60, 15.55, '直接實測給你看！同樣叫 AI 寫<span class="sub-hl">結帳計算器</span>'],
+  [15.55, 18.25, '用普通問法，AI 兩秒<span class="sub-hl">自信交卷</span>'],
+  [18.25, 21.45, '結果測資一跑，當場<span class="sub-hl">炸掉四個紅燈 ❌</span>'],
+  [21.45, 24.70, '負數數量甚至直接<span class="sub-hl">幫客人倒貼錢！</span>'],
+  [25.05, 29.15, '換學《LEST》先寫死 <span class="sub-hl">5 個邊界測試</span>當裁判，不准偷改'],
+  [29.15, 32.85, 'AI 第一次跑撞牆，馬上<span class="sub-hl">自己讀錯修正</span>'],
+  [32.85, 36.75, '十秒後，<span class="sub-hl">五關全綠通過 ✅</span>'],
+  [37.00, 42.80, '不寫程式也通用！叫 AI 算報表前，<span class="sub-hl">先給三條驗收紅線</span>才交卷'],
+  [42.80, 49.40, '完整 5 分鐘拆解跟<span class="sub-hl">可直接複製的萬用咒語</span>，點下方關聯影片直接看！'],
+];
+
+function renderTests(items, count = 5) {
+  const el = document.getElementById('test-list');
+  el.innerHTML = items.slice(0, count).map(it =>
+    `<div class="test-item ${it.ok ? 'pass' : 'fail'}">${it.text}</div>`
+  ).join('');
+}
+
+window.setTime = async function(t) {
+  const s1 = document.getElementById('scene-1');
+  const s2 = document.getElementById('scene-2');
+  const s3 = document.getElementById('scene-3');
+  const topH = document.getElementById('top-headline');
+  s1.classList.remove('active');
+  s2.classList.remove('active');
+  s3.classList.remove('active');
+
+  // Subtitles
+  const subPill = document.getElementById('subtitle-pill');
+  const sub = SUBS.find(([a, b]) => t >= a && t < b);
+  if (sub) {
+    subPill.style.display = 'inline-block';
+    subPill.innerHTML = sub[2];
+  } else {
+    subPill.style.display = 'none';
+  }
+
+  if (t < 12.50) {
+    s1.classList.add('active');
+    topH.textContent = '1982 年 C64｜64KB 跑 3D？！';
+    // Map t (0..12.5) across the 329 gameplay frames (1..329)
+    const idx = Math.min(329, Math.max(1, Math.floor((t / 12.5) * 328) + 1));
+    const pad = String(idx).padStart(4, '0');
+    const img = document.getElementById('gp-img');
+    const want = `/gp/gp_${pad}.jpg`;
+    if (!img.src.endsWith(want)) {
+      await new Promise((resolve) => {
+        img.onload = resolve;
+        img.onerror = resolve;
+        img.src = want;
+      });
+    }
+  } else if (t < 36.90) {
+    s2.classList.add('active');
+    topH.textContent = '普通 Prompt vs. LEST 自動裁判法';
+
+    const modeBanner = document.getElementById('mode-banner');
+    const tabA = document.getElementById('tab-a');
+    const tabB = document.getElementById('tab-b');
+    const vsWin = document.getElementById('vscode-win');
+    const vsFile = document.getElementById('vs-file');
+    const pBox = document.getElementById('prompt-box');
+    const cBox = document.getElementById('code-box');
+    const aiBadge = document.getElementById('ai-badge');
+    const termCmd = document.getElementById('term-cmd');
+    const termStatus = document.getElementById('term-status');
+    const sumBanner = document.getElementById('summary-banner');
+    const callouts = document.getElementById('callout-stack');
+    const cmpBoard = document.getElementById('compare-board');
+
+    modeBanner.style.display = 'flex';
+    aiBadge.style.display = 'none';
+    aiBadge.style.borderColor = '#60a5fa';
+    sumBanner.style.display = 'none';
+    callouts.style.display = 'none';
+    cmpBoard.style.display = 'none';
+    vsWin.style.display = 'flex';
+    vsWin.style.transform = 'scale(1)';
+
+    if (t < 24.85) {
+      // Group A
+      tabA.className = 'mode-tab active-a';
+      tabB.className = 'mode-tab';
+      vsFile.textContent = 'demo-a / calc.mjs';
+      pBox.className = 'prompt-box';
+      pBox.innerHTML = `<span class="prompt-tag">💬 普通裸跑 Prompt</span>「幫我寫一個購物車結帳金額計算函數 calcTotal()」`;
+
+      // Type in code between 13.0 and 15.0
+      if (t < 13.2) {
+        cBox.innerHTML = `<span style="color:#8b949e">// AI 正在撰寫 calc.mjs ...</span>`;
+      } else {
+        cBox.innerHTML = CODE_NAIVE;
+      }
+
+      if (t >= 15.2 && t < 17.6) {
+        aiBadge.style.display = 'block';
+        aiBadge.textContent = '🤖 AI：已完成！程式碼乾淨俐落 ✨';
+      }
+
+      if (t < 17.4) {
+        termCmd.textContent = '$ _';
+        termStatus.textContent = 'IDLE';
+        termStatus.style.color = '#8b949e';
+        renderTests([], 0);
+      } else {
+        termCmd.textContent = '$ node --test verify-a.test.mjs';
+        const shown = Math.min(5, Math.floor((t - 17.4) * 10) + 1);
+        renderTests(TESTS_A, shown);
+        if (shown >= 5) {
+          termStatus.textContent = 'EXIT 1 · FAILED';
+          termStatus.style.color = '#f87171';
+          sumBanner.style.display = 'flex';
+          sumBanner.className = 'summary-banner fail';
+          sumBanner.innerHTML = `<span>✖ 4 FAILED ❌</span><span style="font-size:22px">pass 1 / fail 4</span>`;
+          // Smooth zoom into terminal failure
+          const z = Math.min(1, (t - 18.0) / 0.35);
+          if (z > 0) vsWin.style.transform = `scale(${1 + 0.035 * z})`;
+        }
+      }
+
+      if (t >= 20.2) {
+        callouts.style.display = 'flex';
+      }
+    } else if (t < 34.85) {
+      // Group B
+      tabA.className = 'mode-tab';
+      tabB.className = 'mode-tab active-b';
+      vsFile.textContent = 'demo-b / calc.mjs + calc.test.mjs 🔒';
+      pBox.className = 'prompt-box guardrail';
+      const ffHtml = t < 28.7 ? ''
+        : t < 31.6 ? '<span class="ff-badge">⚡ 4x 快轉｜撞牆自修中</span>'
+        : '<span class="ff-badge" style="border-color:#34d399;color:#a7f3d0;background:rgba(16,185,129,0.22)">⚡ Round 2 重測通過</span>';
+      pBox.innerHTML = `<div class="prompt-header-row"><span class="prompt-tag" style="margin-bottom:0">🛡️ LEST 自動裁判硬約束 Prompt</span>${ffHtml}</div>「先鎖死 5 條邊界測試！不准偷改測試檔、自己跑到 5/5 全綠」`;
+
+      if (t < 28.7) {
+        cBox.innerHTML = CODE_B_ITER1;
+        termCmd.textContent = '$ node --test  # Round 1 自動驗證準備中...';
+        termStatus.textContent = 'GUARDRAILS ARMED';
+        termStatus.style.color = '#38bdf8';
+        renderTests([], 0);
+      } else if (t < 31.6) {
+        // Round 1 hits 1.005 rounding trap -> auto-fixing
+        cBox.innerHTML = CODE_B_ITER1;
+        termCmd.textContent = '$ node --test  # Round 1 -> 抓到進位誤差！';
+        termStatus.textContent = 'AUTO-FIXING...';
+        termStatus.style.color = '#fbbf24';
+        renderTests(TESTS_B1, 5);
+        aiBadge.style.display = 'block';
+        aiBadge.style.borderColor = '#fbbf24';
+        aiBadge.textContent = '🔧 AI 讀到報錯：1.005 進位誤差 → 改用整數分重算';
+      } else {
+        // Round 2 ALL GREEN!
+        cBox.innerHTML = CODE_B_FINAL;
+        termCmd.textContent = '$ node --test  # Round 2 -> 全數通過！';
+        termStatus.textContent = 'EXIT 0 · ALL GREEN';
+        termStatus.style.color = '#34d399';
+        renderTests(TESTS_B2, 5);
+        sumBanner.style.display = 'flex';
+        sumBanner.className = 'summary-banner pass';
+        sumBanner.innerHTML = `<span>✔ 5 PASSED ✅</span><span style="font-size:22px">pass 5 / fail 0</span>`;
+        const z = Math.min(1, (t - 31.6) / 0.35);
+        if (z > 0) vsWin.style.transform = `scale(${1 + 0.035 * z})`;
+      }
+    } else {
+      // 34.85 - 36.90: Full Split-Screen Comparison Freeze
+      modeBanner.style.display = 'none';
+      vsWin.style.display = 'none';
+      cmpBoard.style.display = 'flex';
+    }
+  } else {
+    // SCENE 3: CTA
+    s3.classList.add('active');
+    topH.textContent = '1982 年 C64｜64KB 跑 3D？！';
+    const arrow = document.getElementById('cta-arrow');
+    const offset = Math.sin(t * 9) * 14;
+    arrow.style.transform = `translateY(${offset}px)`;
+  }
+};
+</script>
+</body>
+</html>

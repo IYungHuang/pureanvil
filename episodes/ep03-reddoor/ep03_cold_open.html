@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="/skill-res/pureanvil-stage.css" />
+<style>
+  .open-grid {
+    width: 100%; height: 100%;
+    display: grid; grid-template-columns: 1120px 1fr; gap: 30px;
+  }
+  .film-card {
+    padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .film-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 12px; border-bottom: 1px solid rgba(148,163,184,0.2);
+  }
+  .film-view {
+    width: 1076px; height: 690px; border-radius: 18px; overflow: hidden;
+    background: #000; border: 2px solid #991b1b; position: relative;
+  }
+  .film-view img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .film-tag {
+    position: absolute; top: 18px; left: 18px;
+    background: rgba(15,23,42,0.88); border: 1.5px solid #f87171; color: #fecaca;
+    padding: 6px 16px; border-radius: 10px; font-size: 20px; font-weight: 800;
+  }
+  .bill-col {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  }
+  .bill-head {
+    padding: 20px 24px;
+    background: linear-gradient(145deg, rgba(220,38,38,0.2), rgba(15,23,42,0.96));
+    border: 2px solid rgba(248,113,113,0.6); border-radius: 22px;
+  }
+  .tool-grid {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .tool-chip {
+    background: #111827; border: 1.5px solid rgba(148,163,184,0.24);
+    border-radius: 14px; padding: 12px 14px;
+    display: flex; flex-direction: column; justify-content: center;
+    opacity: 0.3;
+  }
+  .tool-chip.lit {
+    opacity: 1; border-color: #fbbf24;
+    background: linear-gradient(135deg, rgba(251,191,36,0.16), rgba(15,23,42,0.95));
+  }
+  .t-cat { font-size: 15px; font-weight: 800; color: #fbbf24; }
+  .t-name { font-size: 21px; font-weight: 900; color: #fff; }
+</style>
+</head>
+<body class="stage-16x9">
+  <div class="pa-bg-grid"></div>
+
+  <div class="pa-topbar">
+    <div class="pa-brand-pill"><span class="pa-brand-dot"></span>PUREANVIL｜純AI實測室 · EP.03</div>
+    <div class="pa-stage-heading">《REDDOOR》9 工具 AI 電影管線：帳單攤開來算</div>
+    <div class="pa-step-pills">
+      <div class="pa-step-pill active">1. 帳單震撼</div>
+      <div class="pa-step-pill">2. 避谷＋3層音</div>
+      <div class="pa-step-pill">3. 現實代價</div>
+      <div class="pa-step-pill">4. A/B 實測</div>
+      <div class="pa-step-pill">5. 4步配方</div>
+    </div>
+  </div>
+
+  <div class="pa-scene active">
+    <div class="open-grid">
+      <div class="pa-card film-card">
+        <div class="film-head">
+          <span class="mono" style="font-size:23px;font-weight:900;color:#fca5a5">REDDOOR · TENGIZ TADUMADZE</span>
+          <span style="font-size:19px;font-weight:800;color:#fde68a;background:rgba(251,191,36,0.16);border:1.5px solid #fbbf24;padding:4px 14px;border-radius:10px">100% AI 繪本超現實短片</span>
+        </div>
+        <div class="film-view">
+          <img id="co-img" src="/media_drop/ab_b_firstframe.png" />
+          <div class="film-tag">無真人實拍｜手繪繪本張力</div>
+        </div>
+      </div>
+
+      <div class="bill-col">
+        <div class="bill-head">
+          <div style="font-size:19px;font-weight:800;color:#fca5a5;margin-bottom:4px">CURATED PIPELINE · 9 PAID TOOLS</div>
+          <div style="font-size:30px;font-weight:900;color:#fff;line-height:1.25">不到幾分鐘的 AI 短片<br>背後竟串了 <span style="color:#fde047">9 個付費工具</span></div>
+        </div>
+        <div class="tool-grid">
+          <div id="tc-1" class="tool-chip"><div class="t-cat">生圖定調</div><div class="t-name">Midjourney</div></div>
+          <div id="tc-2" class="tool-chip"><div class="t-cat">繪本精修</div><div class="t-name">GPT Image 2</div></div>
+          <div id="tc-3" class="tool-chip"><div class="t-cat">動態生成</div><div class="t-name">Seedance 2.5</div></div>
+          <div id="tc-4" class="tool-chip"><div class="t-cat">畫質放大</div><div class="t-name">Higgsfield</div></div>
+          <div id="tc-5" class="tool-chip"><div class="t-cat">人聲氣息</div><div class="t-name">ElevenLabs</div></div>
+          <div id="tc-6" class="tool-chip"><div class="t-cat">電影配樂</div><div class="t-name">Suno</div></div>
+          <div id="tc-7" class="tool-chip"><div class="t-cat">環境音效</div><div class="t-name">Mirelo</div></div>
+          <div id="tc-8" class="tool-chip"><div class="t-cat">後製完剪</div><div class="t-name">PS + PR</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pa-subtitle-wrap">
+    <div id="sub-pill" class="pa-subtitle-pill"></div>
+  </div>
+
+<script>
+const SUBS = [
+  [0.20, 5.10, '這支不到幾分鐘的 AI 短片《REDDOOR》，背後竟然串了整整 <span class="pa-hl">9 個付費工具</span>！'],
+  [5.10, 12.60, 'Midjourney、GPT Image 2、Seedance 2.5、Higgsfield、ElevenLabs、Suno、Mirelo，最後還進了 <span class="pa-hl">PS 跟 PR</span>'],
+  [12.60, 19.80, '一般人看到這張訂閱帳單早就投降了，但把片子看完你會懂，導演<span class="pa-hl">為什麼非這樣折騰不可</span>'],
+];
+
+window.setTime = async function(t) {
+  const subPill = document.getElementById('sub-pill');
+  const sub = SUBS.find(([a, b]) => t >= a && t < b);
+  if (sub) { subPill.style.display = 'inline-block'; subPill.innerHTML = sub[2]; }
+  else { subPill.style.display = 'none'; }
+
+  // Subtle Ken Burns zoom on storybook artwork
+  const scale = 1 + 0.06 * Math.min(1, t / 20.0);
+  document.getElementById('co-img').style.transform = `scale(${scale.toFixed(4)})`;
+
+  const times = [4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5, 11.5];
+  times.forEach((sec, i) => {
+    document.getElementById(`tc-${i + 1}`).className = t >= sec ? 'tool-chip lit' : 'tool-chip';
+  });
+};
+</script>
+</body>
+</html>

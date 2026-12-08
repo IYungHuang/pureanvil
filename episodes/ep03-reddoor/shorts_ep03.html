@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="/skill-res/pureanvil-stage.css" />
+<style>
+  .sh-top {
+    position: absolute; top: 82px; left: 54px; right: 54px;
+    display: flex; justify-content: space-between; align-items: center; z-index: 20;
+  }
+  .sh-head {
+    position: absolute; top: 162px; left: 48px; right: 48px; text-align: center; z-index: 20;
+  }
+  .sh-head-pill {
+    display: inline-block; background: #131b2c; border: 2px solid rgba(251,191,36,0.7);
+    border-radius: 20px; padding: 14px 28px; font-size: 40px; font-weight: 900; color: #fef08a;
+  }
+  .sh-stage {
+    position: absolute; top: 270px; left: 54px; right: 54px; bottom: 520px;
+  }
+  .sh-card {
+    width: 100%; height: 100%; border-radius: 28px; background: #0b111e;
+    border: 2.5px solid rgba(148,163,184,0.32); padding: 26px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  }
+  .sh-img-wrap { flex: 1; border-radius: 20px; overflow: hidden; border: 2px solid #991b1b; background: #000; }
+  .sh-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .sh-chips { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .sh-chip {
+    background: rgba(30,41,59,0.88); border: 1px solid rgba(148,163,184,0.28);
+    border-radius: 14px; padding: 14px; text-align: center;
+  }
+
+  /* Stacked A/B */
+  .sh-ab { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .sh-ab-half {
+    flex: 1; min-height: 0; border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .sh-ab-half.a { background: linear-gradient(145deg, #2a0f14, #14080b); border: 3px solid #f87171; }
+  .sh-ab-half.b { background: linear-gradient(145deg, #092920, #061712); border: 3px solid #34d399; }
+  .sh-ab-vid { flex: 1; min-height: 0; border-radius: 16px; overflow: hidden; background: #000; }
+  .sh-ab-vid img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* CTA */
+  .sh-cta {
+    width: 100%; height: 100%; border-radius: 32px;
+    background: radial-gradient(circle at center, rgba(15,23,42,0.7), rgba(9,13,22,0.96));
+    border: 3px solid rgba(251,191,36,0.75); padding: 36px 34px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 22px;
+  }
+  .shorts-recipe {
+    width: 100%; padding: 20px 24px; border-radius: 20px;
+    background: rgba(9,13,22,0.92); border: 2px solid #34d399; border-left: 6px solid #fbbf24;
+    text-align: left;
+  }
+  .sh-sub-wrap {
+    position: absolute; bottom: 350px; left: 48px; right: 48px; text-align: center; z-index: 50;
+  }
+  .sh-sub-pill {
+    display: inline-block; background: rgba(9,13,22,0.92);
+    border: 2px solid rgba(255,255,255,0.24); padding: 16px 28px; border-radius: 22px;
+    font-size: 35px; font-weight: 900; line-height: 1.38; color: #fff;
+  }
+</style>
+</head>
+<body class="stage-9x16">
+  <div class="pa-bg-grid"></div>
+
+  <div class="sh-top">
+    <div class="pa-brand-pill"><span class="pa-brand-dot"></span>PUREANVIL｜純AI實測室</div>
+    <div style="font-size:22px;font-weight:800;color:#94a3b8;background:#0f172a;padding:8px 16px;border-radius:12px" class="mono">EP.03 · REDDOOR</div>
+  </div>
+
+  <div class="sh-head"><div id="sh-title" class="sh-head-pill">告別 AI 影片塑膠味！</div></div>
+
+  <div class="sh-stage">
+    <!-- HOOK -->
+    <div id="sc-hook" class="sh-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="mono" style="font-size:24px;font-weight:900;color:#fca5a5">REDDOOR · 9 PAID TOOLS</span>
+        <span style="font-size:20px;font-weight:800;color:#fde68a">100% AI 短片</span>
+      </div>
+      <div class="sh-img-wrap"><img id="hk-img" src="/media_drop/ab_b_firstframe.png" /></div>
+      <div class="sh-chips">
+        <div class="sh-chip"><div style="font-size:18px;color:#94a3b8">串接工具</div><div style="font-size:26px;font-weight:900;color:#f87171">9 個付費</div></div>
+        <div class="sh-chip"><div style="font-size:18px;color:#94a3b8">第一招</div><div style="font-size:26px;font-weight:900;color:#34d399">首幀鎖畫風</div></div>
+        <div class="sh-chip"><div style="font-size:18px;color:#94a3b8">第二招</div><div style="font-size:26px;font-weight:900;color:#fde047">3 層音效</div></div>
+      </div>
+    </div>
+
+    <!-- STACKED A/B -->
+    <div id="sc-ab" class="sh-ab" style="display:none">
+      <div class="sh-ab-half a">
+        <div style="font-size:26px;font-weight:900;color:#fecaca">A：純文字直出 ＋ 單一 BGM ❌</div>
+        <div class="sh-ab-vid"><img id="sh-a-img" src="/media_drop/ab_a_frames/f_0001.jpg" /></div>
+      </div>
+      <div class="sh-ab-half b">
+        <div style="font-size:26px;font-weight:900;color:#a7f3d0">B：首幀鎖畫風 ＋ 3 層音效 ✅</div>
+        <div class="sh-ab-vid"><img id="sh-b-img" src="/media_drop/ab_b_frames/f_0001.jpg" /></div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div id="sc-cta" class="sh-cta" style="display:none">
+      <div style="font-size:26px;font-weight:800;color:#fdba74;border:1.5px solid #f97316;padding:8px 24px;border-radius:999px">PureAnvil｜純 AI 實測室</div>
+      <div style="font-size:44px;font-weight:900;line-height:1.3">9 工具帳單拆解<br>＋ 4 步最小配方</div>
+      <div class="shorts-recipe">
+        <div style="font-size:21px;color:#6ee7b7;font-weight:900;margin-bottom:8px">📸 暫停截圖｜免費社群短片也通用</div>
+        <div style="font-size:23px;color:#f8fafc;font-weight:700;line-height:1.45">
+          1. 先用靜態圖鎖畫風當起點<br>
+          2. 再圖生影動起來 ＋ 多加 1 層環境音效<br>
+          ➔ 塑膠味立刻少一半！
+        </div>
+      </div>
+      <div style="background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;font-size:34px;font-weight:900;padding:18px 38px;border-radius:20px">點下方「關聯影片」直接看</div>
+      <div id="cta-arrow" style="font-size:60px">👇</div>
+    </div>
+  </div>
+
+  <div class="sh-sub-wrap"><div id="sub-pill" class="sh-sub-pill"></div></div>
+
+<script>
+const SUBS = [
+  // 09_shorts_hook: 0.12 .. 8.625
+  [0.12, 4.80, '這支《REDDOOR》背後竟然串了 <span class="pa-hl">9 個付費工具</span>！'],
+  [4.80, 8.75, '先別被帳單嚇到，直接實測<span class="pa-hl">最值錢的兩招</span>怎麼抄'],
+
+  // 10_shorts_ab: 8.98 .. 25.294
+  [8.98, 14.50, '同一個 5 秒推開紅門：上面純文字直出配單一音樂，<span class="pa-hl">塑膠感超重</span>'],
+  [14.50, 20.60, '下面先用靜態圖鎖畫風當首幀，再疊<span class="pa-hl">門軸＋氣息＋低頻配樂</span>'],
+  [20.60, 25.45, '質感瞬間從測試片變成<span class="pa-hl">電影預告</span>！'],
+
+  // 11_shorts_cta: 25.694 .. 36.607
+  [25.69, 31.50, '免費社群短片也通用！先鎖風格圖再多加一層<span class="pa-hl">環境音</span>，塑膠味減半'],
+  [31.50, 36.85, '完整 5 分鐘帳單拆解跟 4 步配方，點下方<span class="pa-hl">關聯影片</span>直接看！'],
+];
+
+async function setFrame(imgEl, url) {
+  if (!imgEl.src.endsWith(url)) {
+    await new Promise(r => { imgEl.onload = r; imgEl.onerror = r; imgEl.src = url; });
+  }
+}
+
+window.setTime = async function(t) {
+  const subPill = document.getElementById('sub-pill');
+  const sub = SUBS.find(([a, b]) => t >= a && t < b);
+  if (sub) { subPill.style.display = 'inline-block'; subPill.innerHTML = sub[2]; }
+  else { subPill.style.display = 'none'; }
+
+  document.getElementById('sc-hook').style.display = 'none';
+  document.getElementById('sc-ab').style.display = 'none';
+  document.getElementById('sc-cta').style.display = 'none';
+
+  if (t < 8.95) {
+    document.getElementById('sc-hook').style.display = 'flex';
+    document.getElementById('sh-title').textContent = '告別 AI 影片塑膠味！';
+    document.getElementById('hk-img').style.transform = `scale(${(1 + 0.06 * (t / 9)).toFixed(4)})`;
+  } else if (t < 25.65) {
+    document.getElementById('sc-ab').style.display = 'flex';
+    document.getElementById('sh-title').textContent = '純文字直出 vs 首幀鎖風＋3層音';
+    const localT = (t - 8.95) % 5.0;
+    const idxA = Math.min(299, Math.max(1, Math.floor((localT / 5.0) * 150) + 1));
+    const idxB = Math.min(240, Math.max(1, Math.floor((localT / 5.0) * 150) + 1));
+    await Promise.all([
+      setFrame(document.getElementById('sh-a-img'), `/media_drop/ab_a_frames/f_${String(idxA).padStart(4, '0')}.jpg`),
+      setFrame(document.getElementById('sh-b-img'), `/media_drop/ab_b_frames/f_${String(idxB).padStart(4, '0')}.jpg`),
+    ]);
+  } else {
+    document.getElementById('sc-cta').style.display = 'flex';
+    document.getElementById('sh-title').textContent = '免費也能抄的 4 步配方';
+    document.getElementById('cta-arrow').style.transform = `translateY(${Math.sin(t * 9) * 14}px)`;
+  }
+};
+</script>
+</body>
+</html>

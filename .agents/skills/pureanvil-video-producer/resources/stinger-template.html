@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #0b0d12;
+    font-family: "PingFang TC", "Heiti TC", "SF Pro Display", -apple-system, sans-serif;
+    position: relative;
+  }
+  #stage-wrap {
+    width: 1920px;
+    height: 1080px;
+    position: relative;
+    transform-origin: center center;
+  }
+  #flash-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 35% 47%, rgba(254, 240, 138, 0.88), rgba(56, 189, 248, 0.25) 38%, transparent 72%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 30;
+  }
+  #fade-overlay {
+    position: absolute;
+    inset: 0;
+    background: #080c14;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 40;
+  }
+</style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <svg id="stinger-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1440" width="1920" height="1080">
+      <defs>
+        <radialGradient id="bannerBg" cx="50%" cy="50%" r="62%">
+          <stop offset="0%" stop-color="#151E30" />
+          <stop offset="55%" stop-color="#0D1119" />
+          <stop offset="100%" stop-color="#090C12" />
+        </radialGradient>
+
+        <radialGradient id="emblemGlow" cx="35%" cy="48%" r="25%">
+          <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.34" />
+          <stop offset="48%" stop-color="#38BDF8" stop-opacity="0.12" />
+          <stop offset="100%" stop-color="#0B0D12" stop-opacity="0" />
+        </radialGradient>
+
+        <pattern id="techGrid" width="64" height="64" patternUnits="userSpaceOnUse">
+          <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#1E293B" stroke-width="1.2" opacity="0.38" />
+        </pattern>
+
+        <linearGradient id="anvilTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#F8FAFC" />
+          <stop offset="50%" stop-color="#CBD5E1" />
+          <stop offset="100%" stop-color="#94A3B8" />
+        </linearGradient>
+
+        <linearGradient id="anvilBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#64748B" />
+          <stop offset="100%" stop-color="#334155" />
+        </linearGradient>
+
+        <linearGradient id="anvilBaseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#475569" />
+          <stop offset="50%" stop-color="#94A3B8" />
+          <stop offset="100%" stop-color="#334155" />
+        </linearGradient>
+
+        <linearGradient id="beamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#38BDF8" stop-opacity="0" />
+          <stop offset="38%" stop-color="#38BDF8" stop-opacity="0.95" />
+          <stop offset="82%" stop-color="#FBBF24" stop-opacity="1" />
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
+        </linearGradient>
+
+        <linearGradient id="goldSpark" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="40%" stop-color="#FEF08A" />
+          <stop offset="75%" stop-color="#F59E0B" />
+          <stop offset="100%" stop-color="#EA580C" />
+        </linearGradient>
+
+        <linearGradient id="accentBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#38BDF8" />
+          <stop offset="58%" stop-color="#F59E0B" />
+          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.18" />
+        </linearGradient>
+      </defs>
+
+      <!-- Background & Grid -->
+      <rect width="2560" height="1440" fill="url(#bannerBg)" />
+      <rect width="2560" height="1440" fill="url(#techGrid)" />
+      <rect id="aura-rect" width="2560" height="1440" fill="url(#emblemGlow)" opacity="0" />
+
+      <!-- HUD Horizontal Framing Rules & Corner Reticles -->
+      <g id="hud-frame" opacity="0">
+        <line x1="0" y1="440" x2="2560" y2="440" stroke="#1E293B" stroke-width="2.5" opacity="0.7" />
+        <line x1="0" y1="1000" x2="2560" y2="1000" stroke="#1E293B" stroke-width="2.5" opacity="0.7" />
+        <path d="M 450 470 L 420 470 L 420 500" fill="none" stroke="#475569" stroke-width="3.5" />
+        <path d="M 2110 470 L 2140 470 L 2140 500" fill="none" stroke="#475569" stroke-width="3.5" />
+        <path d="M 450 970 L 420 970 L 420 940" fill="none" stroke="#475569" stroke-width="3.5" />
+        <path d="M 2110 970 L 2140 970 L 2140 940" fill="none" stroke="#475569" stroke-width="3.5" />
+      </g>
+
+      <!-- Anvil Emblem Group (starts centered, slides smoothly to x=560 after strike) -->
+      <g id="anvil-group" transform="translate(880, 410) scale(0.68)">
+        <!-- Anvil Base & Body -->
+        <polygon points="348,644 676,644 692,684 332,684" fill="url(#anvilBaseGrad)" />
+        <line x1="348" y1="644" x2="676" y2="644" stroke="#CBD5E1" stroke-width="2" opacity="0.5" />
+        <polygon points="388,608 636,608 652,644 372,644" fill="#475569" />
+        <line x1="388" y1="608" x2="636" y2="608" stroke="#94A3B8" stroke-width="2" opacity="0.55" />
+        <polygon points="414,518 614,512 592,608 432,608" fill="url(#anvilBodyGrad)" />
+        <polygon points="414,518 476,516 468,608 432,608" fill="#94A3B8" opacity="0.34" />
+        <path d="M 256 466 L 368 438 L 744 438 L 730 486 L 614 514 L 414 520 C 368 520, 326 492, 256 466 Z" fill="url(#anvilTopGrad)" />
+        <path d="M 382 486 L 730 486 L 614 514 L 414 520 Z" fill="#475569" opacity="0.58" />
+
+        <!-- Molten Top Deck Edge (ignites on strike!) -->
+        <line id="deck-edge" x1="368" y1="438" x2="744" y2="438" stroke="#38BDF8" stroke-width="5" opacity="0.2" />
+
+        <!-- Descending Strike Laser Beam -->
+        <rect id="strike-beam" x="523" y="-320" width="10" height="340" rx="5" fill="url(#beamGrad)" opacity="0" />
+
+        <!-- Expanding Shockwave Ring -->
+        <ellipse id="shock-ring" cx="528" cy="436" rx="10" ry="4" fill="none" stroke="#FEF08A" stroke-width="5" opacity="0" />
+
+        <!-- Diagonal Rebound Sparks & Particles -->
+        <g id="sparks-group" opacity="0">
+          <path d="M 528 426 L 442 336 L 453 328 L 528 418 Z" fill="#FBBF24" />
+          <path d="M 528 426 L 618 344 L 609 335 L 528 418 Z" fill="#38BDF8" />
+          <circle id="p-left-1" cx="424" cy="316" r="6" fill="#FEF08A" />
+          <circle id="p-right-1" cx="636" cy="326" r="5.5" fill="#38BDF8" />
+          <circle id="p-left-2" cx="395" cy="365" r="4.5" fill="#F97316" />
+          <circle id="p-right-2" cx="662" cy="378" r="4.5" fill="#7DD3FC" />
+        </g>
+
+        <!-- Impact Starburst -->
+        <g id="star-group" transform="translate(528, 434) scale(0)">
+          <polygon points="0,-54 11,-12 54,0 11,12 0,54 -11,12 -54,0 -11,-12" fill="url(#goldSpark)" />
+          <circle cx="0" cy="0" r="9" fill="#FFFFFF" />
+        </g>
+      </g>
+
+      <!-- Right Typography Lockup -->
+      <g id="text-group" opacity="0" font-family="'PingFang TC', 'Heiti TC', 'SF Pro Display', sans-serif">
+        <text x="1080" y="666" font-size="104" font-weight="900" letter-spacing="12" fill="#F8FAFC">PUREANVIL</text>
+        <rect id="accent-bar" x="1080" y="698" width="0" height="6" rx="3" fill="url(#accentBarGrad)" />
+        <text x="1080" y="758" font-size="36" font-weight="800" letter-spacing="3.5" fill="#E2E8F0">純 AI 實測室  ·  PEER REVIEW &amp; RECIPE LAB</text>
+
+        <!-- Dynamic Episode Stamp Pill -->
+        <g id="ep-badge" opacity="0">
+          <rect x="1080" y="796" width="820" height="58" rx="14" fill="#131C2E" stroke="#F59E0B" stroke-width="2.5" />
+          <text id="ep-label" x="1108" y="834" font-family="'SF Mono', 'JetBrains Mono', 'Menlo', monospace" font-size="25" font-weight="800" letter-spacing="2" fill="#FDE047">EP.01 ｜ LEST · 6502 ASM &amp; GUARDRAIL BENCHMARK</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div id="flash-overlay"></div>
+  <div id="fade-overlay"></div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const ep = params.get('ep') || 'EP.01';
+const topic = params.get('topic') || 'LEST · 6502 ASM & GUARDRAIL BENCHMARK';
+document.getElementById('ep-label').textContent = `${ep} ｜ ${topic}`;
+
+function clamp(v, a = 0, b = 1) { return Math.max(a, Math.min(b, v)); }
+function easeOutCubic(x) { return 1 - Math.pow(1 - clamp(x), 3); }
+function easeInOutCubic(x) {
+  const t = clamp(x);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+// Total stinger duration: 2.05s (Strike impact at t = 0.38s)
+window.setTime = async function(t) {
+  const wrap = document.getElementById('stage-wrap');
+  const hud = document.getElementById('hud-frame');
+  const anvil = document.getElementById('anvil-group');
+  const beam = document.getElementById('strike-beam');
+  const deck = document.getElementById('deck-edge');
+  const aura = document.getElementById('aura-rect');
+  const ring = document.getElementById('shock-ring');
+  const sparks = document.getElementById('sparks-group');
+  const star = document.getElementById('star-group');
+  const textG = document.getElementById('text-group');
+  const bar = document.getElementById('accent-bar');
+  const epBadge = document.getElementById('ep-badge');
+  const flash = document.getElementById('flash-overlay');
+  const fade = document.getElementById('fade-overlay');
+
+  // HUD fade in
+  hud.setAttribute('opacity', easeOutCubic(t / 0.30).toFixed(3));
+
+  // Phase 1: 0.00 -> 0.38s (Beam streaks down from top onto centered anvil)
+  const STRIKE = 0.38;
+  if (t < STRIKE) {
+    const p = clamp((t - 0.08) / (STRIKE - 0.08));
+    const beamY = -360 + p * 460; // lands at y=100..440
+    beam.setAttribute('y', beamY.toFixed(1));
+    beam.setAttribute('height', '330');
+    beam.setAttribute('opacity', (p > 0 ? 1 : 0).toFixed(2));
+    anvil.setAttribute('transform', 'translate(880, 410) scale(0.68)');
+    deck.setAttribute('opacity', '0.25');
+    aura.setAttribute('opacity', '0');
+    sparks.setAttribute('opacity', '0');
+    star.setAttribute('transform', 'translate(528, 434) scale(0)');
+    ring.setAttribute('opacity', '0');
+    textG.setAttribute('opacity', '0');
+    flash.style.opacity = '0';
+    wrap.style.transform = 'translate(0px, 0px) scale(1)';
+  } else {
+    // Post-strike!
+    const dt = t - STRIKE;
+
+    // 4-frame crisp camera impact shake (0.38 -> 0.54s)
+    if (dt < 0.16) {
+      const decay = 1 - dt / 0.16;
+      const sx = Math.sin(dt * 190) * 11 * decay;
+      const sy = Math.cos(dt * 230) * 8 * decay;
+      wrap.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) scale(${(1 + 0.018 * decay).toFixed(4)})`;
+    } else {
+      wrap.style.transform = 'translate(0px, 0px) scale(1)';
+    }
+
+    // Impact flash burst
+    flash.style.opacity = Math.max(0, 1 - dt / 0.22).toFixed(3);
+    aura.setAttribute('opacity', Math.min(1, 0.4 + 0.6 * Math.exp(-dt * 1.5)).toFixed(3));
+    deck.setAttribute('opacity', '0.95');
+    deck.setAttribute('stroke', dt < 0.18 ? '#FEF08A' : '#38BDF8');
+
+    // Beam settles to crisp static height (y=256, h=174)
+    const bp = easeOutCubic(dt / 0.20);
+    beam.setAttribute('y', (110 + 146 * bp).toFixed(1));
+    beam.setAttribute('height', (320 - 146 * bp).toFixed(1));
+    beam.setAttribute('opacity', '0.95');
+
+    // Shockwave ring expansion
+    if (dt < 0.45) {
+      const rp = easeOutCubic(dt / 0.45);
+      ring.setAttribute('rx', (16 + 240 * rp).toFixed(1));
+      ring.setAttribute('ry', (5 + 62 * rp).toFixed(1));
+      ring.setAttribute('opacity', (1 - rp).toFixed(3));
+    } else {
+      ring.setAttribute('opacity', '0');
+    }
+
+    // Starburst pop & settle
+    const starScale = dt < 0.09 ? (1.45 * (dt / 0.09)) : (1.0 + 0.45 * Math.exp(-(dt - 0.09) * 10));
+    star.setAttribute('transform', `translate(528, 434) scale(${starScale.toFixed(3)})`);
+
+    // Sparks fly outward slightly
+    sparks.setAttribute('opacity', '0.95');
+    const fly = easeOutCubic(dt / 0.55) * 26;
+    document.getElementById('p-left-1').setAttribute('cx', (424 - fly).toFixed(1));
+    document.getElementById('p-left-1').setAttribute('cy', (316 - fly * 0.8).toFixed(1));
+    document.getElementById('p-right-1').setAttribute('cx', (636 + fly).toFixed(1));
+    document.getElementById('p-right-1').setAttribute('cy', (326 - fly * 0.7).toFixed(1));
+    document.getElementById('p-left-2').setAttribute('cx', (395 - fly * 1.3).toFixed(1));
+    document.getElementById('p-right-2').setAttribute('cx', (662 + fly * 1.3).toFixed(1));
+
+    // Slide Anvil from center (x=880, scale=0.68) to banner lockup left (x=545, y=428, scale=0.60)
+    const slideP = easeInOutCubic((dt - 0.08) / 0.38);
+    const ax = 880 + (545 - 880) * slideP;
+    const ay = 410 + (428 - 410) * slideP;
+    const asc = 0.68 + (0.60 - 0.68) * slideP;
+    anvil.setAttribute('transform', `translate(${ax.toFixed(1)}, ${ay.toFixed(1)}) scale(${asc.toFixed(4)})`);
+
+    // Typography reveal
+    const tp = easeOutCubic((dt - 0.20) / 0.32);
+    textG.setAttribute('opacity', tp.toFixed(3));
+    textG.setAttribute('transform', `translate(${((1 - tp) * 36).toFixed(1)}, 0)`);
+    bar.setAttribute('width', (820 * easeOutCubic((dt - 0.24) / 0.36)).toFixed(1));
+
+    // Episode badge snaps in
+    const epP = easeOutCubic((dt - 0.36) / 0.25);
+    epBadge.setAttribute('opacity', epP.toFixed(3));
+  }
+
+  // Clean 0.16s fade out at very end (1.89 -> 2.05s)
+  fade.style.opacity = clamp((t - 1.89) / 0.16).toFixed(3);
+};
+</script>
+</body>
+</html>

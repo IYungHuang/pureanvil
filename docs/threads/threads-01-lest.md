@@ -75,6 +75,7 @@ Jonathan Field 根本不是在瞎抽 Prompt 盲盒。他對 6502 硬體極度熟
 
 🔗 **線上試玩**：https://needlestack.github.io/lest-c64/
 🔗 **GitHub Repo**：https://github.com/needlestack/lest-c64
+📺 **PureAnvil 5 分鐘實測影片**：https://youtu.be/3sar1hL5l6A
 
 好奇問一下：管太死怕限制 AI 發揮、放太鬆又怕它整組改壞，你現在都怎麼拿捏給 AI 的自由度？
 

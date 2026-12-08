@@ -52,7 +52,8 @@
 ### 【串文 4｜收尾互動】
 把 9 個分散的 AI 工具馴服成一部風格一致的寓言短片，而且大方把整套配方攤出來，光這份耐心跟審美就很值得去原片按讚。
 
-🔗 原片連結：（貼上驗證後的 YouTube / Curious Refuge 網址）
+🔗 **原片《REDDOOR》**：https://youtu.be/yv1v7N-Peao
+📺 **PureAnvil 5 分鐘帳單拆解＋實測**：https://youtu.be/dyXdqAAaXKw
 
 好奇問問有在玩 AI 影片的朋友：你目前一條工作流最多串過幾個工具？最後是不是還是得乖乖打開剪輯軟體收尾？😂
 

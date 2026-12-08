@@ -1,5 +1,6 @@
 .DS_Store
 node_modules/
+.secrets/
 
 # Large rendered or raw media files (kept locally, excluded from Git)
 *.mp4

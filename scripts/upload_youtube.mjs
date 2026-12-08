@@ -30,7 +30,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a.startsWith('--')) {
       const k = a.slice(2);
-      if (k === 'dry-run' || k === 'auth-only') opts[k] = true;
+      if (k === 'dry-run' || k === 'auth-only' || k === 'thumb-only') opts[k] = true;
       else if (i + 1 < argv.length) opts[k] = argv[++i];
     }
   }
@@ -202,20 +202,31 @@ async function uploadVideo({ accessToken, videoPath, meta }) {
   const uploadUrl = initRes.headers.get('location');
   if (!uploadUrl) throw new Error('Missing resumable upload Location header');
 
-  console.log(`Uploading ${(fileSize / (1024 * 1024)).toFixed(2)} MB to YouTube...`);
+  const CHUNK_SIZE = 8 * 1024 * 1024; // 8 MB chunks prevent fetch timeout on larger videos
+  console.log(`Uploading ${(fileSize / (1024 * 1024)).toFixed(2)} MB to YouTube in 8 MB chunks...`);
   const videoBuf = fs.readFileSync(videoPath);
-  const upRes = await fetch(uploadUrl, {
-    method: 'PUT',
-    headers: {
-      'Content-Length': String(fileSize),
-      'Content-Type': 'video/mp4',
-    },
-    body: videoBuf,
-  });
-  if (!upRes.ok) {
-    throw new Error(`Video upload failed: ${upRes.status} ${await upRes.text()}`);
+  for (let offset = 0; offset < fileSize; offset += CHUNK_SIZE) {
+    const end = Math.min(fileSize, offset + CHUNK_SIZE);
+    const chunk = videoBuf.subarray(offset, end);
+    const upRes = await fetch(uploadUrl, {
+      method: 'PUT',
+      headers: {
+        'Content-Length': String(chunk.length),
+        'Content-Range': `bytes ${offset}-${end - 1}/${fileSize}`,
+        'Content-Type': 'video/mp4',
+      },
+      body: chunk,
+    });
+    const pct = ((end / fileSize) * 100).toFixed(0);
+    console.log(`  chunk ${(end / (1024 * 1024)).toFixed(1)} / ${(fileSize / (1024 * 1024)).toFixed(1)} MB (${pct}%) -> status ${upRes.status}`);
+    if (upRes.status === 200 || upRes.status === 201) {
+      return upRes.json();
+    }
+    if (upRes.status !== 308) {
+      throw new Error(`Video chunk upload failed: ${upRes.status} ${await upRes.text()}`);
+    }
   }
-  return upRes.json();
+  throw new Error('Upload loop ended without 200/201 response');
 }
 
 async function uploadThumbnail({ accessToken, videoId, thumbPath }) {
@@ -245,6 +256,17 @@ async function main() {
   if (opts['auth-only']) {
     await getAccessToken();
     console.log(`YouTube OAuth token saved -> ${TOKEN_PATH}`);
+    return;
+  }
+  if (opts['thumb-only']) {
+    if (!opts['video-id'] || !opts.thumbnail) {
+      throw new Error('Usage with --thumb-only: --thumb-only --video-id <ID> --thumbnail <file.jpg>');
+    }
+    const thumbPath = path.resolve(opts.thumbnail);
+    if (!fs.existsSync(thumbPath)) throw new Error(`Thumbnail not found: ${thumbPath}`);
+    const accessToken = await getAccessToken();
+    await uploadThumbnail({ accessToken, videoId: opts['video-id'], thumbPath });
+    console.log(`Uploaded thumbnail for ${opts['video-id']} -> ${path.basename(thumbPath)}`);
     return;
   }
   if (!opts.meta || !opts.video) {

@@ -80,7 +80,14 @@
     const mediaEls = media.map((m) => {
       const img = el('img', 'media-layer', viewport);
       img.style.position = 'absolute';
-      img.style.inset = '0';
+      // optional placement: box {x,y,w,h} (px), fit (object-fit), pos (object-position)
+      if (m.box) {
+        Object.assign(img.style, { left: m.box.x + 'px', top: m.box.y + 'px', width: m.box.w + 'px', height: m.box.h + 'px' });
+      } else {
+        img.style.inset = '0';
+      }
+      if (m.fit) img.style.objectFit = m.fit;
+      if (m.pos) img.style.objectPosition = m.pos;
       img.style.visibility = 'hidden';
       if (m.src) img.src = m.src;
       return img;

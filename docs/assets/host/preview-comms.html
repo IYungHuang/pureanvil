@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>PureAnvil 2.0｜COMMS // ANVIL_01 表情驗收</title>
+<link rel="stylesheet" href="../../../.agents/skills/pureanvil-video-producer/resources/crt-lab.css">
+<style>
+  body {
+    background: #05070A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    font-family: var(--font-mono);
+  }
+  .board {
+    position: relative;
+    width: 1840px;
+    height: 1000px;
+    padding: 34px 40px;
+    background: #0B0D12;
+    border: 3px solid #273142;
+  }
+  .board h1 {
+    font-size: 22px;
+    letter-spacing: 0.14em;
+    color: #94A3B8;
+    margin-bottom: 8px;
+  }
+  .board h1 b { color: #F59E0B; }
+  .board p.hint {
+    font-size: 14px;
+    color: #64748B;
+    margin-bottom: 26px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 22px;
+  }
+  .cell {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cell .crt-comms {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+  }
+  .cell .crt-comms-screen { aspect-ratio: 1 / 1; }
+  .cell .label {
+    font-size: 13px;
+    color: #94A3B8;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .cell .label b { color: #F8FAFC; }
+  .strip {
+    margin-top: 30px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-end;
+    padding-top: 22px;
+    border-top: 2px dashed #273142;
+  }
+  .strip .crt-comms { position: relative; right: auto; bottom: auto; }
+  .strip .crt-comms.big { width: 240px; }
+  .strip .note { font-size: 14px; line-height: 1.8; color: #64748B; }
+  .strip .note b { color: #F59E0B; }
+</style>
+</head>
+<body>
+<div class="board">
+  <h1>COMMS // <b>ANVIL_01</b> — 6 表情驗收（實際通訊窗比例）</h1>
+  <p class="hint">來源：docs/assets/host/generated/expressions-3x2-black.jpg → slice_host_sprites.mjs → docs/assets/host/*.png</p>
+
+  <div class="grid">
+    <div class="cell">
+      <div class="crt-comms">
+        <div class="crt-comms-bar"><span>COMMS // ANVIL_01</span><span>01</span></div>
+        <div class="crt-comms-screen"><img class="crt-comms-sprite" src="idle.png" alt="idle"></div>
+        <div class="crt-comms-vu"><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i></div>
+      </div>
+      <div class="label"><b>idle</b> · 閉嘴待機</div>
+    </div>
+
+    <div class="cell">
+      <div class="crt-comms">
+        <div class="crt-comms-bar"><span>COMMS // ANVIL_01</span><span>02</span></div>
+        <div class="crt-comms-screen"><img class="crt-comms-sprite" src="talk.png" alt="talk"></div>
+        <div class="crt-comms-vu"><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i></div>
+      </div>
+      <div class="label"><b>talk</b> · 張嘴口播</div>
+    </div>
+
+    <div class="cell">
+      <div class="crt-comms mood-hype">
+        <div class="crt-comms-bar"><span>COMMS // ANVIL_01</span><span>03</span></div>
+        <div class="crt-comms-screen"><img class="crt-comms-sprite" src="hype.png" alt="hype"></div>
+        <div class="crt-comms-vu"><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i></div>
+      </div>
+      <div class="label"><b>hype</b> · 鏡片發光</div>
+    </div>
+
+    <div class="cell">
+      <div class="crt-comms mood-sus">
+        <div class="crt-comms-bar"><span>COMMS // ANVIL_01</span><span>04</span></div>
+        <div class="crt-comms-screen"><img class="crt-comms-sprite" src="sus.png" alt="sus"></div>
+        <div class="crt-comms-vu"><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i></div>
+      </div>
+      <div class="label"><b>sus</b> · 推起護目鏡</div>
+    </div>
+
+    <div class="cell">
+      <div class="crt-comms mood-shock">
+        <div class="crt-comms-bar"><span>COMMS // ANVIL_01</span><span>05</span></div>
+        <div class="crt-comms-screen"><img class="crt-comms-sprite" src="shock.png" alt="shock"></div>
+        <div class="crt-comms-vu"><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i></div>
+      </div>
+      <div class="label"><b>shock</b> · 驚嘆號</div>
+    </div>
+
+    <div class="cell">
+      <div class="crt-comms mood-stamp">
+        <div class="crt-comms-bar"><span>COMMS // ANVIL_01</span><span>06</span></div>
+        <div class="crt-comms-screen"><img class="crt-comms-sprite" src="stamp.png" alt="stamp"></div>
+        <div class="crt-comms-vu"><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i></div>
+      </div>
+      <div class="label"><b>stamp</b> · 舉槌定案</div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <div class="crt-comms big mood-shock">
+      <div class="crt-comms-bar"><span>COMMS // ANVIL_01</span><span>REC</span></div>
+      <div class="crt-comms-screen"><img class="crt-comms-sprite" src="shock.png" alt="shock"></div>
+      <div class="crt-comms-vu"><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i><i class="crt-vu-bar"></i></div>
+    </div>
+    <div class="note">
+      實際影片中的 240px 通訊窗（右下角、字幕列上方）。<br>
+      背景已經接近 <b>#0B0D12</b>，與機台底色幾乎零接縫。<br>
+      角色朝左 3/4 面向畫面中央，放在右下角剛好「看向主體」。
+    </div>
+  </div>
+</div>
+</body>
+</html>

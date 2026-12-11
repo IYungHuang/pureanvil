@@ -22,6 +22,7 @@ description: >-
   - [scripts/render_engine.mjs](./scripts/render_engine.mjs)：Headless Chrome CDP 逐幀截圖直灌 `ffmpeg` ＋ 多軌混音（支援 `--bgm` Flow Music 自動壓低混音）核心引擎。
   - [scripts/generate_sfx.mjs](./scripts/generate_sfx.mjs)：本地數學合成免版權音效（`ding.wav`、`buzz.wav`、`success.wav`、`pop.wav`）。
   - [scripts/mix_bgm.mjs](./scripts/mix_bgm.mjs)：將 Flow Music 背景音樂以 **48kHz 立體聲、無縫跨段淡入淡出循環、2.1kHz 人聲頻段避讓 EQ 與 `sidechaincompress` 動態壓低（Ducking）** 極速混入成片（`-c:v copy` 不重壓畫質）。
+  - [scripts/asr_check.py](./scripts/asr_check.py)：本機 whisper.cpp 語音辨識，比對口播是否照稿念（漏念／多念 5 字以上標 ⚠️），並產出逐字時間 `chartimes.json` 供字幕對齊（Stage 2.5）。
   - [scripts/prep_voice_pack.mjs](./scripts/prep_voice_pack.mjs)：切分口播稿、產出網頁手動操作提示單（或 `--api` 自動呼叫 TTS）、裁切首尾靜音並輸出 `timeline.json` 秒數表。
   - [scripts/capture_webpage.mjs](./scripts/capture_webpage.mjs)：用本機 Chrome 自動拍下 GitHub Repo 或作品網頁的高解析度截圖供影片嵌入。
   - [scripts/render_stinger.mjs](./scripts/render_stinger.mjs) ＋ [resources/stinger-template.html](./resources/stinger-template.html)：參數化 **2 秒「鐵砧鍛造撞擊（The Anvil Strike）」頻道標誌性片頭與打鐵聲音商標生成器**（支援 `--ep "EP.XX" --topic "..." --style classic|crt|auto` 自動換字；`classic`＝1.0 SVG 鐵砧撞擊，`crt`＝2.0 CRT 開機→8-bit 小人跑跳敲鐵砧→CRT 關機（[resources/stinger-crt-template.html](./resources/stinger-crt-template.html)，8-bit 音效與畫面共用 `CRT_STINGER_T` 時間常數，撞擊固定 1.00s），`auto`＝單號集 crt、雙號集 classic 交替，標準擺放於長片 Cold Open 冷開場結束後約 `0:18–0:25` 轉折點）。
@@ -86,6 +87,17 @@ description: >-
   執行 `node .agents/skills/pureanvil-video-producer/scripts/prep_voice_pack.mjs <workdir> --api`，自動呼叫 `gemini-api tts`（模型 `gemini-3.8-flash-tts`、音色 `Puck`、`zh-TW`）並直接產出 `<workdir>/timeline.json`。
 - 同時執行 `node .agents/skills/pureanvil-video-producer/scripts/generate_sfx.mjs <workdir>/sfx` 備妥免版權音效。
 
+### Stage 2.5｜口播語音辨識比對（必做，渲染前）
+TTS 不一定照稿念（EP.09 實例：一段結尾自己多念約 7 秒即興、另一段漏掉開頭半句又多加一句），字幕照稿排就會整段脫節。**量完 `timeline.json` 後、渲染前**一律跑：
+```bash
+python3 .agents/skills/pureanvil-video-producer/scripts/asr_check.py <workdir>
+```
+- 首次安裝（本機、免 API）：`brew install whisper-cpp`，並把 `ggml-small.bin`（約 466MB，來源 `huggingface.co/ggerganov/whisper.cpp`）放到 `~/.cache/whisper/`。
+- 產出 `<workdir>/verify/asr_vs_script.md`（每段「稿」vs「聽」對照）：被標 ⚠️ 的段落代表**連續 5 字以上漏念或多念**，一定要聽過再決定。whisper 會把人名、數字、簡繁聽錯（Claude→Cloud、六十→60），這些不用理會。
+- 處理方式二選一，**交給使用者決定**：重錄該段（稿不變），或把實際念的內容寫進 `<workdir>/subs_spoken.json`（`{ "<segId>": "實際念的字" }`，稿 `segments.json` 不動）後重跑一次。聽不清楚的即興不上字幕。
+- 同時產出 `<workdir>/chartimes.json`（每字實際起始秒數）。字幕時間**不可再用字數比例平分**：參考 `episodes/ep09-arcay/subs_align.js`（逐字時間 → 吸附到最近真實停頓 → 最後一句在最後一個字後 0.6 秒收掉），停頓資料由 `episodes/ep09-arcay/gen_pauses.mjs` 產生。
+- 之後任何一段重錄，都要重跑 `asr_check.py` 再渲染。
+
 ### Stage 3｜組裝 HTML 視覺說明組件舞台
 1. 讀取 [references/ui-components-guide.md](./references/ui-components-guide.md) 與 `<workdir>/timeline.json` 的真實秒數，建立舞台 HTML（引用 [resources/pureanvil-stage.css](./resources/pureanvil-stage.css)），並於技術護欄／片尾總結嵌入 `.pa-analogy-pill`（白話類比膠囊）與 `.pa-prompt-recipe`（白話萬用咒語卡），照顧非工程師觀眾。
 2. 舞台必須實作 `window.setTime = async function(t)`：所有動畫、字卡點亮、程式碼 Diff、終端機紅綠燈與底部字幕皆須為 **`t` 的純函數（Deterministic）**，嚴禁依賴 `setInterval` 或即時 CSS transition，確保逐幀截圖 100% 精準。
@@ -106,3 +118,4 @@ description: >-
 1. 字卡、快轉標籤、白話災情卡是否有壓到程式碼或終端機測試結果？
 2. 實機截圖／影片裁切邊緣是否乾淨（沒有切一半的按鈕或文字）？
 3. `ffprobe` 驗證解析度、音軌 `24000Hz/48000Hz` AAC 與 `+faststart` 皆正常。若有重疊，立即調整 CSS 座標重算該段。
+4. **字幕對嘴抽查**：挑 2–3 段（尤其 Stage 2.5 標 ⚠️ 或語速特別慢／快的段落）剪 20–30 秒試播片給使用者聽，確認字幕在對的字出現；不能只看靜態圖就宣稱同步。

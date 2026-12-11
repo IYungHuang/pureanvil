@@ -1,4 +1,13 @@
-"""Per-character timing for every voice clip, via local whisper.cpp.
+"""ASR check + per-character timing for every voice clip (local whisper.cpp).
+
+Why: TTS takes do not always follow the script (EP.09: one take added ~7s of
+ad-lib, another dropped its opening clause). This catches that before
+render, and gives subtitles real per-character times.
+
+Outputs (in <workdir>):
+  verify/asr_vs_script.md  side-by-side script vs heard text per segment,
+                           flagged when the take differs a lot (review it!)
+  chartimes.json           per-character start times for subtitle timing
 
 For each segment in timeline.json: run whisper-cli (zh, token timestamps,
 script text as the initial prompt) on the trimmed clip, then align the
@@ -8,12 +17,18 @@ substitutions and still line up 1:1). Writes chartimes.json:
   { "<segId>": [startSec of script char 0, char 1, ...] }   (clip-relative,
   only for characters subs_align.js counts: punctuation and spaces removed).
 
-Usage: python3 gen_chartimes.py [model=~/.cache/whisper/ggml-small.bin]
+Subtitle text may differ from the script: put what was actually said in
+<workdir>/subs_spoken.json ({ "<segId>": "spoken text" }) and re-run.
+
+Setup (once): brew install whisper-cpp; download ggml-small.bin from
+https://huggingface.co/ggerganov/whisper.cpp to ~/.cache/whisper/
+
+Usage: python3 asr_check.py <workdir> [model=~/.cache/whisper/ggml-small.bin]
 """
 import json, os, re, subprocess, sys, tempfile
 
-WORK = os.path.dirname(os.path.abspath(__file__))
-MODEL = os.path.expanduser(sys.argv[1] if len(sys.argv) > 1 else '~/.cache/whisper/ggml-small.bin')
+WORK = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else sys.exit(__doc__)
+MODEL = os.path.expanduser(sys.argv[2] if len(sys.argv) > 2 else '~/.cache/whisper/ggml-small.bin')
 PUNCT = re.compile(r'[，。；：！？、『』《》「」（）()\s—…,.!?;:"\'-]')
 
 
@@ -63,28 +78,31 @@ def align(script, rec):
             if j < m and v + 1 < dp[i][j + 1]:
                 dp[i][j + 1], bt[i][j + 1] = v + 1, 3  # extra recognised char
     out = [None] * n
+    ops = []
     i, j = n, m
     while i > 0 or j > 0:
         b = bt[i][j]
         if b == 1:
-            out[i - 1] = j - 1; i -= 1; j -= 1
+            out[i - 1] = j - 1; i -= 1; j -= 1; ops.append('=')
         elif b == 2:
-            i -= 1
+            i -= 1; ops.append('-')
         else:
-            j -= 1
-    return out
+            j -= 1; ops.append('+')
+    s = ''.join(reversed(ops))
+    longest = lambda ch: max((len(r) for r in re.findall(re.escape(ch) + '+', s)), default=0)
+    return out, longest('-'), longest('+')  # longest dropped / added run
 
 
 def main():
     tl = json.load(open(os.path.join(WORK, 'timeline.json'), encoding='utf-8'))
     sp = os.path.join(WORK, 'subs_spoken.json')
     spoken = json.load(open(sp, encoding='utf-8')) if os.path.exists(sp) else {}
-    res = {}
+    res, report = {}, []
     for s in tl['segments']:
         text = spoken.get(s['id'], s['text'])
         sc = [c for c in text if not PUNCT.match(c)]
         rec = recognise(s['wavPath'])
-        idx = align(sc, rec)
+        idx, dropped, added = align(sc, rec)
         dur = s['durationSec']
         times = [None] * len(sc)
         for i, j in enumerate(idx):
@@ -102,9 +120,24 @@ def main():
             times[i] = max(times[i], times[i - 1])
         matched = sum(1 for i, j in enumerate(idx) if j is not None and sc[i] == rec[j][0])
         res[s['id']] = [round(t, 3) for t in times]
+        heard = ''.join(c for c, _, _ in rec)
+        # simplified chars / digits / misheard names show up as substitutions or
+        # short gaps; a dropped clause or an ad-lib shows up as a long run
+        flag = []
+        if dropped >= 5: flag.append(f'⚠️ {dropped} script chars not heard')
+        if added >= 5: flag.append(f'⚠️ {added} extra chars heard')
+        report.append({'id': s['id'], 'dur': dur, 'text': text, 'heard': heard, 'flag': '; '.join(flag)})
         print(f"{s['id']:24s} script {len(sc):3d}  heard {len(rec):3d}  exact {matched:3d}  "
               f"rec: {''.join(c for c, _, _ in rec)[:40]}", flush=True)
     json.dump(res, open(os.path.join(WORK, 'chartimes.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    os.makedirs(os.path.join(WORK, 'verify'), exist_ok=True)
+    with open(os.path.join(WORK, 'verify', 'asr_vs_script.md'), 'w', encoding='utf-8') as f:
+        f.write('# ASR vs script (whisper misspells names/numbers: judge meaning, not typos)\n\n')
+        f.write('⚠️ = a run of 5+ characters was dropped or added (ad-lib / skipped clause): listen to it.\n\n')
+        for r in report:
+            f.write(f"## {r['id']} ({r['dur']:.1f}s) {r['flag']}\n- script: {r['text']}\n- heard:  {r['heard']}\n\n")
+    bad = [r['id'] for r in report if r['flag']]
+    print(f"\nreport: verify/asr_vs_script.md  flagged: {', '.join(bad) or 'none'}")
 
 
 if __name__ == '__main__':

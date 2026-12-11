@@ -28,6 +28,11 @@
 📋 不寫程式也能直接抄的萬用防抖咒語（Claude Artifacts / Gemini Canvas 皆適用）：
 「請幫我製作這個互動網頁，並為所有拖曳或手勢操作加上防抖平滑濾波與遲滯門檻，且在偵測到放開手勢前的 100 毫秒鎖定最後穩定位置，避免座標飄移飛出。」
 
+📌 資料與畫面來源
+• 原作《Orikata》：Deeksha Rungta（Reddit：u/Unhappy_Performance8）｜https://orikata.deeksharungta.com
+• 摺紙實機畫面：錄自上述公開網頁
+• A/B 實測（手勢防抖）：PureAnvil 自行撰寫的模擬與 Demo，非原作程式碼
+
 🔗 相關連結
 • 訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI
 • 追蹤 Threads（更多 AI 實測筆記）：https://www.threads.com/@pureanvilai
@@ -64,6 +69,8 @@ PureAnvil,純AI實測室,Orikata,MediaPipe,Three.js,Claude Code,手勢追蹤,AI�
 但多數人直接叫 AI 寫手勢互動，游標狂抖就算了、一放手還直接飛歪 MISS ❌
 實測加上「1€ 平滑濾波＋遲滯門檻＋放手前 100ms 座標鎖定」，馬上絲滑定格 LOCKED ✅！
 完整 5 分鐘 Peer Review 與實測程式碼請點下方「關聯影片」👇
+📌 原作《Orikata》：Deeksha Rungta｜https://orikata.deeksharungta.com
+摺紙畫面錄自原作網頁；A/B 實測為 PureAnvil 自行製作
 訂閱 YouTube：https://www.youtube.com/@PureAnvilAI ｜ Threads：https://www.threads.com/@pureanvilai
 
 #Shorts #PureAnvil #Orikata #MediaPipe #AI實測

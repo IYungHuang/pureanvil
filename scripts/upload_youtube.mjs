@@ -22,6 +22,8 @@ const REDIRECT_URI = `http://127.0.0.1:${REDIRECT_PORT}/oauth2callback`;
 const SCOPES = [
   'https://www.googleapis.com/auth/youtube.upload',
   'https://www.googleapis.com/auth/youtube.readonly',
+  // edit titles/descriptions of already-uploaded videos (videos.update)
+  'https://www.googleapis.com/auth/youtube.force-ssl',
 ];
 
 function parseArgs(argv) {
@@ -30,7 +32,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a.startsWith('--')) {
       const k = a.slice(2);
-      if (k === 'dry-run' || k === 'auth-only' || k === 'thumb-only') opts[k] = true;
+      if (k === 'dry-run' || k === 'auth-only' || k === 'thumb-only' || k === 'reauth') opts[k] = true;
       else if (i + 1 < argv.length) opts[k] = argv[++i];
     }
   }
@@ -202,28 +204,59 @@ async function uploadVideo({ accessToken, videoPath, meta }) {
   const uploadUrl = initRes.headers.get('location');
   if (!uploadUrl) throw new Error('Missing resumable upload Location header');
 
-  const CHUNK_SIZE = 8 * 1024 * 1024; // 8 MB chunks prevent fetch timeout on larger videos
-  console.log(`Uploading ${(fileSize / (1024 * 1024)).toFixed(2)} MB to YouTube in 8 MB chunks...`);
+  // Small chunks + resume: flaky links drop long requests (seen as "fetch failed"
+  // or HTTP 408), so each chunk is retried after asking the server how many
+  // bytes it already has. Chunk size must be a multiple of 256 KiB.
+  const CHUNK_SIZE = Number(process.env.YT_CHUNK_MB || 2) * 1024 * 1024;
+  console.log(`Uploading ${(fileSize / (1024 * 1024)).toFixed(2)} MB to YouTube in ${CHUNK_SIZE / 1048576} MB chunks...`);
   const videoBuf = fs.readFileSync(videoPath);
-  for (let offset = 0; offset < fileSize; offset += CHUNK_SIZE) {
+  const serverOffset = async () => {
+    const r = await fetch(uploadUrl, { method: 'PUT', headers: { 'Content-Length': '0', 'Content-Range': `bytes */${fileSize}` } });
+    if (r.status === 200 || r.status === 201) return { done: await r.json() };
+    if (r.status !== 308) throw new Error(`Upload status query failed: ${r.status} ${await r.text()}`);
+    const range = r.headers.get('range');
+    return { offset: range ? Number(range.split('-')[1]) + 1 : 0 };
+  };
+  let offset = 0;
+  let failures = 0;
+  while (offset < fileSize) {
     const end = Math.min(fileSize, offset + CHUNK_SIZE);
     const chunk = videoBuf.subarray(offset, end);
-    const upRes = await fetch(uploadUrl, {
-      method: 'PUT',
-      headers: {
-        'Content-Length': String(chunk.length),
-        'Content-Range': `bytes ${offset}-${end - 1}/${fileSize}`,
-        'Content-Type': 'video/mp4',
-      },
-      body: chunk,
-    });
-    const pct = ((end / fileSize) * 100).toFixed(0);
-    console.log(`  chunk ${(end / (1024 * 1024)).toFixed(1)} / ${(fileSize / (1024 * 1024)).toFixed(1)} MB (${pct}%) -> status ${upRes.status}`);
-    if (upRes.status === 200 || upRes.status === 201) {
-      return upRes.json();
+    let upRes;
+    try {
+      upRes = await fetch(uploadUrl, {
+        method: 'PUT',
+        headers: {
+          'Content-Length': String(chunk.length),
+          'Content-Range': `bytes ${offset}-${end - 1}/${fileSize}`,
+          'Content-Type': 'video/mp4',
+        },
+        body: chunk,
+        signal: AbortSignal.timeout(120000),
+      });
+    } catch (err) {
+      upRes = null;
+      console.log(`  chunk at ${(offset / 1048576).toFixed(1)} MB failed (${err.cause?.code || err.message}), resuming...`);
     }
-    if (upRes.status !== 308) {
+    if (upRes && (upRes.status === 200 || upRes.status === 201)) return upRes.json();
+    if (upRes && upRes.status === 308) {
+      const range = upRes.headers.get('range');
+      offset = range ? Number(range.split('-')[1]) + 1 : 0;
+      failures = 0;
+      console.log(`  ${(offset / 1048576).toFixed(1)} / ${(fileSize / 1048576).toFixed(1)} MB (${((offset / fileSize) * 100).toFixed(0)}%)`);
+      continue;
+    }
+    if (upRes && upRes.status < 500 && upRes.status !== 408) {
       throw new Error(`Video chunk upload failed: ${upRes.status} ${await upRes.text()}`);
+    }
+    if (++failures > 8) throw new Error('Too many consecutive chunk failures');
+    await new Promise((r) => setTimeout(r, Math.min(30000, 1000 * 2 ** failures)));
+    try {
+      const st = await serverOffset();
+      if (st.done) return st.done;
+      offset = st.offset;
+    } catch (err) {
+      console.log(`  status query failed (${err.cause?.code || err.message}), retrying chunk`);
     }
   }
   throw new Error('Upload loop ended without 200/201 response');
@@ -254,7 +287,9 @@ async function uploadThumbnail({ accessToken, videoId, thumbPath }) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts['auth-only']) {
-    await getAccessToken();
+    // --reauth: ask for consent again, e.g. after SCOPES gained a new scope
+    if (opts.reauth) await authorizeInteractive(loadClientConfig());
+    else await getAccessToken();
     console.log(`YouTube OAuth token saved -> ${TOKEN_PATH}`);
     return;
   }

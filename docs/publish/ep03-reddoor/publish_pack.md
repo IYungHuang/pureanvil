@@ -28,6 +28,10 @@
 📋 平常只用免費 AI 做社群短片或簡報封面？記住這句萬用口訣：
 「先畫一張風格圖當起點，再幫畫面多加一層環境音效，塑膠味立刻少一半！」
 
+📌 資料與畫面來源
+• 原作《REDDOOR》：Tengiz Tadumadze（YouTube：10GO）｜https://youtu.be/yv1v7N-Peao
+• 片中紅門畫面：PureAnvil 自行用 AI 生成的 A/B 實測與示意，非原片畫面
+
 🔗 相關連結
 • 訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI
 • 追蹤 Threads（更多 AI 實測筆記）：https://www.threads.com/@pureanvilai
@@ -63,6 +67,8 @@ PureAnvil,純AI實測室,REDDOOR,AI電影,AI短片,AI影片製作,Midjourney,See
 上：純文字直出配單一音樂 ➔ 塑膠蠟像感
 下：先用靜態圖鎖死繪本畫風當首幀 ＋ 疊上三層聲音 ➔ 直接變電影預告！
 完整 5 分鐘帳單拆解與四步最小配方請點下方「關聯影片」👇
+📌 原作《REDDOOR》：Tengiz Tadumadze｜https://youtu.be/yv1v7N-Peao
+片中紅門畫面為 PureAnvil 自行 AI 生成的實測，非原片畫面
 訂閱 YouTube：https://www.youtube.com/@PureAnvilAI ｜ Threads：https://www.threads.com/@pureanvilai
 
 #Shorts #PureAnvil #REDDOOR #AI電影 #AI實測

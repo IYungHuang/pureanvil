@@ -27,6 +27,13 @@
 📋 不寫程式也能直接抄的萬用咒語（Claude / ChatGPT / Gemini 皆適用）：
 「請幫我寫這個小工具，但在最後一步加上自動檢查規則，確保按鈕、文字或資料不會超過範圍或互相打架，檢查通過再給我最終版本。」
 
+📌 資料與畫面來源
+• 原作《LEST》：Jonathan Field（GitHub：needlestack）
+• 原始碼：https://github.com/needlestack/lest-c64
+• 線上試玩：https://needlestack.github.io/lest-c64/
+• 遊戲實機畫面與 GitHub 頁面：錄自上述公開頁面
+• A/B 實測（計算器程式＋自動測試）：PureAnvil 自行撰寫與錄製，非原作內容
+
 🔗 相關連結
 • 訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI
 • 追蹤 Threads（更多 AI 實測筆記）：https://www.threads.com/@pureanvilai
@@ -61,6 +68,8 @@ AI 挑戰 1982 年 6502 組語！沒加護欄直接閃退 vs. 編譯鎖死實測
 用 AI 挑戰 1982 年 Commodore 64 的 6502 組合語言，不設護欄一寫就爆頁！
 實測加上編譯期硬性護欄，AI 立刻自動修正零閃退。
 不寫程式也能抄這句萬用檢查咒語！完整 5 分鐘 Peer Review 請點下方「關聯影片」👇
+📌 原作《LEST》：Jonathan Field｜https://github.com/needlestack/lest-c64
+遊戲畫面錄自原作公開試玩頁；A/B 實測為 PureAnvil 自行製作
 訂閱 YouTube：https://www.youtube.com/@PureAnvilAI ｜ Threads：https://www.threads.com/@pureanvilai
 
 #Shorts #PureAnvil #ClaudeCode #AI寫程式 #AI實測

@@ -32,6 +32,7 @@ description: >-
 1. **`publish_pack.md`**：給人類閱讀與後台複製用的完整清單，包含：
    - 長片標題（`<= 100` 字）
    - 完整說明文（含從 `00:00` 開始的時間軸章節、`@PureAnvilAI` 與 `@pureanvilai` 雙向導流連結、原作者出處、GitHub Demo 連結、片尾不寫程式萬用咒語、`#Hashtags`）
+   - **📌 資料與畫面來源（長片與 Shorts 都必備）**：放在「🔗 相關連結」之前（Shorts 放在導流行之前），逐條寫清：原作名稱＋作者（含平台帳號）＋原作連結；實機畫面是從哪裡錄的；數據來源與「截至錄影」；A/B 實測是 PureAnvil 自行製作、非原作內容。若有滿版引用原片片段，也要寫出引用段落。範例見 `docs/publish/ep09-arcay/metadata.json`。
    - YouTube 後台 Tags（逗號分隔，總字元數 **`<= 500`**）
    - 置頂留言（Pinned Comment）
    - Shorts 標題與說明文 ＋ Threads 發文建議

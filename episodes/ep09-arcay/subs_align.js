@@ -6,6 +6,8 @@
    pauses it falls back to pure character share. */
 (function () {
   window.alignedSubs = function (seg, opts = {}) {
+    const spoken = (window.SPOKEN || {})[seg.id];
+    if (spoken) seg = { ...seg, text: spoken };
     const maxLen = opts.maxLen ?? 22, stepLen = opts.stepLen ?? 20;
     const parts = seg.text.split(/(?<=[，。；：！？、])|——/).map((s) => ({ p: s.replace(/[，。；：、]$/, '').trim(), weak: /、$/.test(s) })).filter((x) => x.p);
     const chunks = []; // { text, phraseEnd, weak }
@@ -32,6 +34,36 @@
     const ends = [];
     let acc = 0;
     chunks.forEach((c) => { acc += c.text.length; ends.push(acc); });
+
+    // 0) best case: per-character times from whisper (chartimes.json)
+    const ct = (window.CHARTIMES || {})[seg.id];
+    const PUNCT = /[，。；：！？、『』《》「」（）()\s—…,.!?;:"'-]/;
+    if (ct && ct.length) {
+      const starts = [];
+      let k = 0;
+      chunks.forEach((c) => {
+        const n = [...c.text].filter((ch) => !PUNCT.test(ch)).length;
+        starts.push(ct[Math.min(k, ct.length - 1)]);
+        k += n;
+      });
+      // whisper times run a little loose: snap phrase starts to a real pause
+      // (pause end) when one sits within 1.2s, in order, never reusing a pause
+      const pz = (((window.PAUSES || {})[seg.id] || {}).pauses || []).filter(([a, b]) => b - a >= 0.12);
+      let used = -1;
+      chunks.forEach((c, i) => {
+        if (!i || !chunks[i - 1].phraseEnd) return;
+        let best = -1, bestD = 1.2;
+        pz.forEach(([, e], j) => { if (j > used && Math.abs(e - starts[i]) < bestD) { bestD = Math.abs(e - starts[i]); best = j; } });
+        if (best >= 0) { starts[i] = pz[best][1] + 0.08; used = best; }
+      });
+      for (let i = 1; i < starts.length; i++) starts[i] = Math.max(starts[i], starts[i - 1] + 0.3);
+      return chunks.map((c, i) => {
+        const a = Math.max(0, starts[i] - 0.08);
+        // last chunk: hold ~0.6s past its last character, not through any trailing ad-lib
+        const b = i + 1 < chunks.length ? Math.max(a + 0.3, starts[i + 1] - 0.08) : Math.min(span, Math.max(a + 0.8, ct[ct.length - 1] + 0.6));
+        return { t: seg.startSec + a, d: Math.min(b, span) - a - 0.04, html: c.text };
+      });
+    }
 
     // 1) speech-rate map: character index -> clip time via loudness peaks
     //    (~one per syllable), so slow/fast stretches and silences are respected.

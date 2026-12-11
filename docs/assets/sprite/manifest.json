@@ -1,0 +1,54 @@
+{
+  "source": "docs/assets/role/Gemini_Generated_Image_594y5o594y5o594y.jpeg",
+  "frameSize": 256,
+  "actions": {
+    "walk": [
+      "walk/walk_01.png",
+      "walk/walk_02.png",
+      "walk/walk_03.png",
+      "walk/walk_04.png",
+      "walk/walk_05.png",
+      "walk/walk_06.png"
+    ],
+    "run": [
+      "run/run_01.png",
+      "run/run_02.png",
+      "run/run_03.png",
+      "run/run_04.png",
+      "run/run_05.png",
+      "run/run_06.png"
+    ],
+    "jump": [
+      "jump/jump_01.png",
+      "jump/jump_02.png",
+      "jump/jump_03.png",
+      "jump/jump_04.png",
+      "jump/jump_05.png",
+      "jump/jump_06.png"
+    ],
+    "dodge": [
+      "dodge/dodge_01.png",
+      "dodge/dodge_02.png",
+      "dodge/dodge_03.png",
+      "dodge/dodge_04.png",
+      "dodge/dodge_05.png",
+      "dodge/dodge_06.png"
+    ],
+    "slide": [
+      "slide/slide_01.png",
+      "slide/slide_02.png",
+      "slide/slide_03.png",
+      "slide/slide_04.png",
+      "slide/slide_05.png",
+      "slide/slide_06.png"
+    ],
+    "smash": [
+      "smash/smash_01.png",
+      "smash/smash_02.png",
+      "smash/smash_03.png",
+      "smash/smash_04.png",
+      "smash/smash_05.png",
+      "smash/smash_06.png"
+    ]
+  }
+}

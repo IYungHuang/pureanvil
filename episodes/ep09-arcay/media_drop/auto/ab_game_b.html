@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生存射擊 · 最小可玩版</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b0f14}
+  canvas{display:block;width:100vw;height:100vh}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+"use strict";
+
+/* ================= 基本設定 ================= */
+const cv = document.getElementById("c");
+const ctx = cv.getContext("2d");
+let W = 0, H = 0;
+function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+addEventListener("resize", resize);
+resize();
+
+const EDGE = 16;      // 地圖外牆厚度（敵人不能穿過）
+const PR = 14;        // 玩家半徑
+const PSPEED = 250;   // 玩家速度
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = t => {
+  const s = Math.floor(t);
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+};
+
+// 障礙物（比例座標，視窗縮放時自動適配）
+const OBS = [
+  { x: .18, y: .22, w: .14, h: .04 },
+  { x: .70, y: .28, w: .04, h: .16 },
+  { x: .36, y: .66, w: .22, h: .04 },
+  { x: .12, y: .58, w: .04, h: .14 },
+  { x: .78, y: .62, w: .12, h: .04 },
+];
+const rects = () => OBS.map(o => ({ x: o.x * W, y: o.y * H, w: o.w * W, h: o.h * H }));
+
+/* ================= 狀態 ================= */
+let G = null;                         // 遊戲狀態（reset 時重建）
+let fx = { parts: [], texts: [], rings: [], flash: 0 };
+const P = { x: 0, y: 0, r: PR, hp: 100, maxHp: 100, facing: 0, hit: 0 };
+
+/* ================= 輸入 ================= */
+const keys = {};
+const mouse = { x: 0, y: 0, moved: false };
+addEventListener("keydown", e => {
+  keys[e.code] = true;
+  if (e.code === "KeyR" && G && G.over) reset();
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+});
+addEventListener("keyup", e => { keys[e.code] = false; });
+cv.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.moved = true; });
+cv.addEventListener("mousedown", () => { if (G && G.over) reset(); });
+
+/* ================= 重置 ================= */
+function reset() {
+  G = {
+    t: 0, over: false, kills: 0, rescues: 0,
+    xp: 0, nextXp: 5, upgrades: 0,
+    fireInt: .42, fireCd: 0,      // 射擊間隔（秒）
+    split: 1, dmg: 1,             // 分裂數、傷害
+    enemies: [], bullets: [],
+    spawnCd: 1.2, dmgCd: 0, checkT: 0,
+  };
+  fx = { parts: [], texts: [], rings: [], flash: 0 };
+  P.x = W / 2; P.y = H / 2; P.hp = P.maxHp; P.hit = 0;
+}
+
+/* ================= 幾何 / 碰撞 ================= */
+function circleRect(x, y, r, o) {
+  const cx = clamp(x, o.x, o.x + o.w), cy = clamp(y, o.y, o.y + o.h);
+  return (x - cx) ** 2 + (y - cy) ** 2 < r * r;
+}
+function blocked(x, y, r) {
+  if (x - r < EDGE || x + r > W - EDGE || y - r < EDGE || y + r > H - EDGE) return true;
+  for (const o of rects()) if (circleRect(x, y, r, o)) return true;
+  return false;
+}
+function tryMove(b, dx, dy) {           // 分軸移動，可沿牆滑動
+  if (!blocked(b.x + dx, b.y, b.r)) b.x += dx;
+  if (!blocked(b.x, b.y + dy, b.r)) b.y += dy;
+}
+function pushOut(e, o) {                // 把圓形推出矩形障礙
+  const cx = clamp(e.x, o.x, o.x + o.w), cy = clamp(e.y, o.y, o.y + o.h);
+  const dx = e.x - cx, dy = e.y - cy, d = Math.hypot(dx, dy);
+  if (d >= e.r) return;
+  if (d < 1e-6) {                       // 圓心落在障礙內：推到最近的一側
+    const l = e.x - o.x, rr = o.x + o.w - e.x, t = e.y - o.y, b = o.y + o.h - e.y;
+    const m = Math.min(l, rr, t, b);
+    if (m === l) e.x = o.x - e.r;
+    else if (m === rr) e.x = o.x + o.w + e.r;
+    else if (m === t) e.y = o.y - e.r;
+    else e.y = o.y + o.h + e.r;
+  } else {
+    const k = (e.r - d) / d;
+    e.x += dx * k; e.y += dy * k;
+  }
+}
+function nearWall(e) {                  // 是否貼近地圖邊或障礙物（14px 內）
+  const m = 14;
+  if (e.x - e.r < EDGE + m || e.x + e.r > W - EDGE - m ||
+      e.y - e.r < EDGE + m || e.y + e.r > H - EDGE - m) return true;
+  for (const o of rects()) if (circleRect(e.x, e.y, e.r + m, o)) return true;
+  return false;
+}
+
+/* ================= 防卡死檢查（每秒一次） ================= */
+// 判定：地圖外持續 >1 秒，或貼牆且 >1 秒幾乎沒移動 → 推回可被打到的區域
+function sanityCheck() {
+  for (const e of G.enemies) {
+    if (e.outT > 1 || (e.still > 1 && nearWall(e))) {
+      rescue(e);
+      G.rescues++;
+    }
+  }
+}
+function rescue(e) {
+  for (let i = 0; i < 3; i++) {
+    for (const o of rects()) pushOut(e, o);
+    e.x = clamp(e.x, EDGE + e.r + 1, W - EDGE - e.r - 1);
+    e.y = clamp(e.y, EDGE + e.r + 1, H - EDGE - e.r - 1);
+  }
+  e.ax = e.x; e.ay = e.y; e.still = 0; e.outT = 0;
+  fx.rings.push({ x: e.x, y: e.y, r: 4, life: .35, max: .35, color: "#5dd6ff" });
+}
+
+/* ================= 敵人 / 射擊 ================= */
+function spawnEnemy() {
+  if (G.enemies.length > 60) return;
+  const m = EDGE + 26, side = Math.random() * 4 | 0;
+  let x, y;
+  if (side === 0) { x = Math.random() * W; y = m; }
+  else if (side === 1) { x = Math.random() * W; y = H - m; }
+  else if (side === 2) { x = m; y = Math.random() * H; }
+  else { x = W - m; y = Math.random() * H; }
+  G.enemies.push({
+    x, y, r: 12,
+    hp: 1 + Math.floor(G.t / 45),
+    spd: 55 + Math.random() * 25 + G.t * .4,
+    ax: x, ay: y, still: 0, outT: 0, flash: 0,
+  });
+}
+
+function aimAngle() {
+  return mouse.moved ? Math.atan2(mouse.y - P.y, mouse.x - P.x) : P.facing;
+}
+function shoot() {                      // 自動射擊（朝瞄準方向）
+  const a = aimAngle(), n = G.split, spread = .16;
+  for (let i = 0; i < n; i++) {
+    const ang = a + (i - (n - 1) / 2) * spread;
+    G.bullets.push({
+      x: P.x, y: P.y,
+      vx: Math.cos(ang) * 720, vy: Math.sin(ang) * 720,
+      life: 1.1, dmg: G.dmg,
+    });
+  }
+}
+function hitEnemy(e, b) {
+  e.hp -= b.dmg;
+  e.flash = 1;
+  const a = Math.atan2(b.vy, b.vx);
+  e.x += Math.cos(a) * 14;              // 擊退：不做邊界檢查，可能被推進牆裡或地圖外
+  e.y += Math.sin(a) * 14;
+  burst(b.x, b.y, 3, "#ffe9a8", .4);
+  if (e.hp <= 0) {
+    burst(e.x, e.y, 14, "#ff5a5a", .9);
+    G.kills++;
+    G.xp += 1;
+  }
+}
+
+/* ================= 升級（第一次必定是「子彈分裂 ×2」） ================= */
+function levelUp() {
+  G.upgrades++;
+  let label, color = "#ffd54a";
+  if (G.upgrades === 1) {
+    G.split = 2;
+    label = "子彈分裂 ×2！";
+    color = "#7dffb2";
+  } else {
+    const pick = Math.random() * 3 | 0;
+    if (pick === 0) {
+      G.fireInt = Math.max(.07, G.fireInt * .7);
+      label = "射速 UP！";
+    } else if (pick === 1 && G.split < 4) {
+      G.split++;
+      label = "子彈分裂 ×" + G.split + "！";
+      color = "#7dffb2";
+    } else {
+      G.dmg++;
+      label = "傷害 UP！";
+      color = "#ff9f5a";
+    }
+  }
+  G.nextXp = Math.floor(G.nextXp * 1.5) + 2;
+  fx.flash = 1;
+  fx.rings.push({ x: P.x, y: P.y, r: 10, life: .6, max: .6, color });
+  burst(P.x, P.y, 36, color, 1.6);
+  fx.texts.push({ x: P.x, y: P.y - 40, text: label, color, life: 1.4, size: 30 });
+}
+
+/* ================= 特效 ================= */
+function burst(x, y, n, color, speed = 1) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = (80 + Math.random() * 220) * speed;
+    fx.parts.push({
+      x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+      life: .5 + Math.random() * .4, max: .9, color,
+      size: 2 + Math.random() * 2,
+    });
+  }
+}
+function updateFx(dt) {
+  for (const p of fx.parts) {
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.vx *= .92; p.vy *= .92; p.life -= dt;
+  }
+  fx.parts = fx.parts.filter(p => p.life > 0);
+  for (const t of fx.texts) { t.y -= 40 * dt; t.life -= dt; }
+  fx.texts = fx.texts.filter(t => t.life > 0);
+  for (const r of fx.rings) { r.r += 320 * dt; r.life -= dt; }
+  fx.rings = fx.rings.filter(r => r.life > 0);
+  fx.flash = Math.max(0, fx.flash - dt * 2.2);
+}
+
+/* ================= 更新 ================= */
+function update(dt) {
+  updateFx(dt);
+  if (G.over) return;
+
+  G.t += dt;
+  G.dmgCd = Math.max(0, G.dmgCd - dt);
+  P.hit = Math.max(0, P.hit - dt);
+
+  // 玩家移動（WASD / 方向鍵）
+  let mx = ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0);
+  let my = ((keys.KeyS || keys.ArrowDown) ? 1 : 0) - ((keys.KeyW || keys.ArrowUp) ? 1 : 0);
+  if (mx || my) {
+    const l = Math.hypot(mx, my);
+    mx /= l; my /= l;
+    P.facing = Math.atan2(my, mx);
+    tryMove(P, mx * PSPEED * dt, my * PSPEED * dt);
+  }
+  for (const o of rects()) pushOut(P, o);   // 視窗縮放造成重疊時自動脫離
+
+  // 自動射擊
+  G.fireCd -= dt;
+  if (G.fireCd <= 0) { shoot(); G.fireCd = G.fireInt; }
+
+  // 生成敵人（難度隨時間提升）
+  G.spawnCd -= dt;
+  if (G.spawnCd <= 0) {
+    spawnEnemy();
+    G.spawnCd = Math.max(.35, 1.4 - G.t * .012);
+  }
+
+  // 敵人 AI + 卡住/地圖外計時 + 接觸傷害
+  for (const e of G.enemies) {
+    e.flash = Math.max(0, e.flash - dt * 4);
+    const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1;
+    tryMove(e, dx / d * e.spd * dt, dy / d * e.spd * dt);
+
+    // 移動量計時：8px 內沒移動就累加 still
+    if (Math.hypot(e.x - e.ax, e.y - e.ay) > 8) { e.ax = e.x; e.ay = e.y; e.still = 0; }
+    else e.still += dt;
+    // 地圖外計時
+    const out = e.x < 0 || e.x > W || e.y < 0 || e.y > H;
+    e.outT = out ? e.outT + dt : 0;
+
+    if (G.dmgCd <= 0 && Math.hypot(P.x - e.x, P.y - e.y) < PR + e.r) {
+      P.hp -= 10;
+      G.dmgCd = .8;
+      P.hit = .25;
+      burst(P.x, P.y, 10, "#ff4d4d", .7);
+      if (P.hp <= 0) { P.hp = 0; G.over = true; }
+    }
+  }
+  if (G.over) return;
+
+  // 每秒一次的防卡死檢查
+  G.checkT += dt;
+  if (G.checkT >= 1) { G.checkT -= 1; sanityCheck(); }
+
+  // 子彈：移動、命中、被障礙擋下
+  const alive = [];
+  const R = rects();
+  for (const b of G.bullets) {
+    b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    let keep = b.life > 0 && b.x > 0 && b.x < W && b.y > 0 && b.y < H;
+    if (keep) {
+      for (const o of R) {
+        if (b.x > o.x && b.x < o.x + o.w && b.y > o.y && b.y < o.y + o.h) { keep = false; break; }
+      }
+    }
+    if (keep) {
+      for (const e of G.enemies) {
+        if (e.hp > 0 && Math.hypot(b.x - e.x, b.y - e.y) < e.r + 3) {
+          hitEnemy(e, b);
+          keep = false;
+          break;
+        }
+      }
+    }
+    if (keep) alive.push(b);
+  }
+  G.bullets = alive;
+  G.enemies = G.enemies.filter(e => e.hp > 0);
+
+  // 升級判定（保底：20 秒內一定會升級一次）
+  if (G.upgrades === 0 && G.t >= 20 && G.xp < G.nextXp) G.xp = G.nextXp;
+  while (G.xp >= G.nextXp) { G.xp -= G.nextXp; levelUp(); }
+}
+
+/* ================= 繪製 ================= */
+function draw() {
+  ctx.fillStyle = "#0b0f14";
+  ctx.fillRect(0, 0, W, H);
+
+  // 背景格線
+  ctx.strokeStyle = "rgba(255,255,255,.035)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 0; x < W; x += 40) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+  for (let y = 0; y < H; y += 40) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  ctx.stroke();
+
+  // 地圖外牆
+  ctx.strokeStyle = "#2f4358";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(EDGE, EDGE, W - EDGE * 2, H - EDGE * 2);
+
+  // 障礙物
+  ctx.fillStyle = "#1f2a36";
+  for (const o of rects()) ctx.fillRect(o.x, o.y, o.w, o.h);
+
+  // 子彈
+  ctx.fillStyle = "#ffe066";
+  for (const b of G.bullets) { ctx.beginPath(); ctx.arc(b.x, b.y, 3, 0, Math.PI * 2); ctx.fill(); }
+
+  // 敵人
+  for (const e of G.enemies) {
+    ctx.fillStyle = e.flash > 0 ? "#ffffff" : (e.hp > 1 ? "#c0392b" : "#ff6b6b");
+    ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 準星線 + 玩家
+  const a = aimAngle();
+  ctx.strokeStyle = "rgba(79,209,255,.5)";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  ctx.moveTo(P.x, P.y);
+  ctx.lineTo(P.x + Math.cos(a) * 60, P.y + Math.sin(a) * 60);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = P.hit > 0 ? "#ff8080" : "#4fd1ff";
+  ctx.beginPath(); ctx.arc(P.x, P.y, PR, 0, Math.PI * 2); ctx.fill();
+
+  // 粒子
+  for (const p of fx.parts) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.max));
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+  }
+  // 圓環
+  for (const r of fx.rings) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, r.life / r.max));
+    ctx.strokeStyle = r.color;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.stroke();
+  }
+  // 浮動文字
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const t of fx.texts) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, t.life));
+    ctx.font = `bold ${t.size}px system-ui, sans-serif`;
+    ctx.fillStyle = t.color;
+    ctx.fillText(t.text, t.x, t.y);
+  }
+  ctx.globalAlpha = 1;
+
+  // 升級全螢幕閃光
+  if (fx.flash > 0) {
+    ctx.fillStyle = `rgba(255,255,255,${fx.flash * .55})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  drawHUD();
+  if (G.over) drawOver();
+}
+
+function drawHUD() {
+  // 右上：存活計時 mm:ss
+  ctx.textAlign = "right";
+  ctx.textBaseline = "top";
+  ctx.font = "bold 30px monospace";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(fmt(G.t), W - 20, 16);
+
+  // 左上：血量與狀態
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#2a2a2a";
+  ctx.fillRect(20, 20, 200, 12);
+  ctx.fillStyle = "#ff5a5a";
+  ctx.fillRect(20, 20, 200 * P.hp / P.maxHp, 12);
+  ctx.font = "14px system-ui, sans-serif";
+  ctx.fillStyle = "#cfd8e3";
+  ctx.fillText(`升級 ${G.upgrades} ｜ 經驗 ${G.xp}/${G.nextXp} ｜ 擊殺 ${G.kills}`, 20, 40);
+  ctx.fillText(`射速 ${(1 / G.fireInt).toFixed(1)} 發/秒 ｜ 分裂 ×${G.split} ｜ 傷害 ${G.dmg}`, 20, 60);
+
+  // 左下：防卡死統計 ／ 右下：操作說明
+  ctx.textBaseline = "bottom";
+  ctx.font = "12px monospace";
+  ctx.fillStyle = "#6c7d91";
+  ctx.textAlign = "left";
+  ctx.fillText(`防卡死救援次數：${G.rescues}`, 20, H - 16);
+  ctx.textAlign = "right";
+  ctx.fillText("WASD / 方向鍵移動 ｜ 滑鼠瞄準（自動射擊）", W - 20, H - 16);
+}
+
+function drawOver() {
+  ctx.fillStyle = "rgba(0,0,0,.6)";
+  ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 48px system-ui, sans-serif";
+  ctx.fillText("你撐了 " + fmt(G.t), W / 2, H / 2 - 30);
+  ctx.font = "18px system-ui, sans-serif";
+  ctx.fillStyle = "#cfd8e3";
+  ctx.fillText("點擊畫面或按 R 重新開始", W / 2, H / 2 + 26);
+}
+
+/* ================= 主迴圈 ================= */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000);
+  last = now;
+  update(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+reset();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

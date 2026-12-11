@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/skill-res/crt-lab.css"><link rel="stylesheet" href="common.css">
+<style>
+  .l { left: 0; width: 955px; top: 0; height: 700px; }
+  .l img { object-position: 50% 30%; }
+  .r { right: 0; width: 955px; top: 0; height: 700px; }
+  .r img { object-position: 55% 70%; }
+  .div { position: absolute; z-index: 10; left: 955px; top: 0; width: 10px; height: 700px; background: var(--crt-forge); box-shadow: 0 0 30px rgba(234,88,12,0.9); }
+  .band { position: absolute; z-index: 9; left: 0; right: 0; top: 700px; bottom: 0; background: #0B0D12;
+    border-top: 10px solid var(--crt-forge); }
+  .lab { position: absolute; z-index: 25; top: 110px; font-family: var(--font-mono); font-size: 44px; font-weight: 900; padding: 10px 22px;
+    background: rgba(11,13,18,0.94); border: 4px solid var(--crt-red); color: var(--crt-red); letter-spacing: 0.04em; box-shadow: 8px 8px 0 rgba(0,0,0,0.85); }
+  .lab.g { border-color: var(--crt-green); color: var(--crt-green); }
+  .head { left: 60px; right: 420px; top: 740px; font-size: 150px; }
+  .stamp { position: absolute; z-index: 26; font-family: var(--font-mono); font-weight: 900; font-size: 64px; padding: 12px 28px;
+    border: 7px solid currentColor; background: rgba(11,13,18,0.85); transform: rotate(-8deg); box-shadow: 8px 8px 0 rgba(0,0,0,0.8); }
+</style></head>
+<body>
+  <div class="shot l"><img src="test_a.jpg"></div>
+  <div class="shot r"><img src="test_b.jpg"></div>
+  <div class="div"></div>
+  <div class="lab" style="left:40px;">A // 一次梭哈</div>
+  <div class="lab g" style="left:1005px;">B // 先鎖 60 秒</div>
+  <div class="stamp" style="left:200px; top:420px; color: var(--crt-red);">$2.53 / 16 MIN ❌</div>
+  <div class="stamp" style="left:1160px; top:420px; color: var(--crt-green);">PLAYABLE ✅</div>
+  <div class="band"></div>
+  <div class="head"><span class="w">AI 做遊戲</span><br>別一次點<span class="o">全餐</span></div>
+  <div class="hud"><b>ANVIL_LAB</b> // EP.09 A/B TEST</div>
+  <div class="host g"><img src="/project-assets/host/hype.png"></div>
+  <div class="scan"></div><div class="vig"></div>
+</body></html>

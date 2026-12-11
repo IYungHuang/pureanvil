@@ -1,0 +1,74 @@
+{
+  "voice": "Puck",
+  "model": "gemini-3.8-flash-tts",
+  "totalDurationSec": 78.987,
+  "segments": [
+    {
+      "id": "01_hook_bill",
+      "scene": "hook",
+      "gapAfter": 0.3,
+      "text": "一千五百塊美金，六個當今最強的 AI 模型，同一份八百五十字的企劃書——不准人類改一行扣，直接從零寫出三十六款真的能玩的網頁遊戲。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep09-arcay/audio/01_hook_bill.wav",
+      "durationSec": 11.012,
+      "startSec": 0.2,
+      "endSec": 11.212,
+      "sceneEndSec": 11.512
+    },
+    {
+      "id": "02_hook_price_gap",
+      "scene": "hook",
+      "gapAfter": 0.35,
+      "text": "最離譜的是這張帳單：Claude Fable 5.2 平均一款燒掉四小時、一百六十九塊美金；隔壁 GPT-6.2 Sol 只花五十五分鐘、兩塊五毛七——便宜整整六十五倍，照樣拿下塔防遊戲冠軍。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep09-arcay/audio/02_hook_price_gap.wav",
+      "durationSec": 16.19,
+      "startSec": 11.512,
+      "endSec": 27.702,
+      "sceneEndSec": 28.052
+    },
+    {
+      "id": "16_ab_test_a",
+      "scene": "ab_test",
+      "gapAfter": 0.4,
+      "text": "左邊 A 組走『一次梭哈流』，叫 AI 一口氣把五種職業、商店、十個關卡全塞進去。看起來陣仗很大對吧？東西是做出來了，但光這一輪就燒掉兩塊半美金、跑了十六分鐘——右邊 B 組只要它的一百五十分之一。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep09-arcay/audio/16_ab_test_a.wav",
+      "durationSec": 15.423,
+      "startSec": 29.452,
+      "endSec": 44.875,
+      "sceneEndSec": 45.275
+    },
+    {
+      "id": "17_ab_test_b",
+      "scene": "ab_test",
+      "gapAfter": 0.4,
+      "text": "右邊 B 組改用『低價模型先鎖六十秒迴圈』：第一輪禁止它做商店跟華麗選單，只准它搞定『開局十秒開打、六十秒內玩到第一次升級爽感』，而且強迫它寫一段邊界防卡死檢查。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep09-arcay/audio/17_ab_test_b.wav",
+      "durationSec": 14.94,
+      "startSec": 45.275,
+      "endSec": 60.215,
+      "sceneEndSec": 60.615
+    },
+    {
+      "id": "18_ab_verdict",
+      "scene": "ab_test",
+      "gapAfter": 0.6,
+      "text": "你看這體感落差——不開聲音看三秒都懂，右邊一進場就能打得停不下來，這時候你再換高階模型幫它鍍金，每一分錢才真的花在刀口上。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep09-arcay/audio/18_ab_verdict.wav",
+      "durationSec": 9.772,
+      "startSec": 60.615,
+      "endSec": 70.387,
+      "sceneEndSec": 70.987
+    },
+    {
+      "id": "23_shorts_outro",
+      "scene": "shorts_only",
+      "gapAfter": 0.4,
+      "text": "不寫程式也一樣，讓 AI 先做十秒就能試用的最小版，別一次要豪華全餐！完整三十六款實測看長片。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep09-arcay/audio/23_shorts_outro.wav",
+      "durationSec": 6.8,
+      "startSec": 71.187,
+      "endSec": 77.987,
+      "sceneEndSec": 78.987
+    }
+  ],
+  "slamEndSec": 29.452
+}

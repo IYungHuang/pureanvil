@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><title>EP.09 co</title>
+<link rel="stylesheet" href="/skill-res/crt-lab.css"></head>
+<body>
+<div class="crt-stage" id="stage"></div>
+<script src="/skill-res/crt-components.js"></script>
+<script src="/skill-res/crt-runtime.js"></script>
+<script src="ep09_scene.js"></script>
+<script>
+window.PART = { from: 0, to: 44.067 };
+Promise.all([fetch('timeline.json').then(r => r.json()), fetch('amplitude.json').then(r => r.json())])
+  .then(([tl, amp]) => CRT.mount(document.getElementById('stage'), buildScene(tl, amp)));
+</script>
+</body>
+</html>

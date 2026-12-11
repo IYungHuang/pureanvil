@@ -1,0 +1,3 @@
+file '/Users/appgongyong/pureanvil/episodes/ep09-arcay/ep09_co_no_vo.mp4'
+file '/Users/appgongyong/pureanvil/docs/assets/videos/pureanvil-channel-stinger-ep09.mp4'
+file '/Users/appgongyong/pureanvil/episodes/ep09-arcay/ep09_main_no_vo.mp4'

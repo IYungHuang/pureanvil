@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>PureAnvil 2.0 CRT Runtime Demo</title>
+<link rel="stylesheet" href="/skill-res/crt-lab.css">
+</head>
+<body>
+<div class="crt-stage" id="stage"></div>
+<script src="/skill-res/crt-components.js"></script>
+<script src="/skill-res/crt-runtime.js"></script>
+<script>
+fetch('amplitude.json').then(r => r.json()).catch(() => ({ frames: [] })).then(({ frames }) => {
+  CRT.mount(document.getElementById('stage'), {
+    fps: 30, duration: 8, tag: 'ANVIL_LAB', ep: 'EP.DEMO',
+    amplitude: frames,
+    media: [{ t: 0, d: 8, src: 'footage.jpg', zoom: { from: 1, to: 1.35, at: 1.6, focus: [62, 45] } }],
+    glitches: [{ t: 0 }],
+    reticles: [{ t: 1.0, d: 2.2, x: 1050, y: 320, w: 520, h: 360, label: 'TARGET // FOLD ENGINE', variant: 'alert' }],
+    moods: [{ t: 1.6, d: 1.0, mood: 'shock' }, { t: 2.6, d: 0.8, mood: 'think' }, { t: 5.5, d: 1.5, mood: 'stamp' }],
+    subs: [{ t: 0.3, d: 3.0, html: '準星鎖定，<span class="hl">猛推特寫</span>' }],
+    slams: [{ t: 3.4, d: 1.4, kicker: 'DATA // SLAM', big: '<span class="hl-amber">65X</span> PRICE GAP', sub: '$169 vs $2.57' }],
+    screenings: [{ t: 4.9, d: 0.8 }],
+    stamps: [{ t: 6.6, d: 1.4, text: 'ACCEPTED', variant: 'accept', x: 860, y: 460, runner: true }],
+  });
+});
+</script>
+</body>
+</html>

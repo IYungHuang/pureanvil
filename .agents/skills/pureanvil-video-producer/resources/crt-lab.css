@@ -1,0 +1,516 @@
+/* ==========================================================================
+   PureAnvil 2.0 — Brutalist CRT Lab & 8-Bit Comms HUD (crt-lab.css)
+   Zero rounded-SaaS slides. Hard 0px industrial borders, subtle CRT scanlines,
+   full-bleed footage focus, targeting reticles, kinetic stamps, and
+   audio-reactive 8-bit blacksmith comms window.
+   ========================================================================== */
+
+:root {
+  --crt-bg: #0B0D12;
+  --crt-panel: #11151E;
+  --crt-ink: #F8FAFC;
+  --crt-muted: #94A3B8;
+  --crt-line: #273142;
+  --crt-amber: #F59E0B;
+  --crt-forge: #EA580C;
+  --crt-cyan: #38BDF8;
+  --crt-red: #EF4444;
+  --crt-green: #22C55E;
+  --crt-yellow: #FDE047;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Menlo', 'Fira Code', monospace;
+  --font-sans: 'Noto Sans TC', 'PingFang TC', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--crt-bg);
+  color: var(--crt-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Full Stage Container ---------- */
+.crt-stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  background: var(--crt-bg);
+  overflow: hidden;
+}
+
+.crt-stage.vertical {
+  width: 1080px;
+  height: 1920px;
+}
+
+/* Subtle CRT scanline + vignette overlay (pointer-events none, sits on top) */
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0) 2px,
+      rgba(0, 0, 0, 0.16) 3px,
+      rgba(0, 0, 0, 0.16) 4px
+    );
+  opacity: 0.55;
+}
+
+.crt-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 91;
+  box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.65);
+}
+
+/* ---------- Minimal Brutalist Corner Telemetry (Replaces Slide Progress Bar) ---------- */
+.crt-hud-tl {
+  position: absolute;
+  top: 26px;
+  left: 32px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: rgba(11, 13, 18, 0.86);
+  border: 2px solid var(--crt-line);
+  border-left: 5px solid var(--crt-amber);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--crt-ink);
+  text-transform: uppercase;
+}
+
+.crt-hud-tl .tag-accent {
+  color: var(--crt-amber);
+}
+
+.crt-hud-tr {
+  position: absolute;
+  top: 26px;
+  right: 32px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: rgba(11, 13, 18, 0.86);
+  border: 2px solid var(--crt-line);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--crt-muted);
+}
+
+.crt-rec-dot {
+  width: 10px;
+  height: 10px;
+  background: var(--crt-red);
+  display: inline-block;
+}
+
+/* ---------- Full-Bleed Footage Viewport ---------- */
+.crt-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #05070A;
+  z-index: 10;
+}
+
+.crt-viewport img,
+.crt-viewport .media-layer {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center center;
+  display: block;
+}
+
+/* Targeting Reticle (Highlight focus directly on footage) */
+.crt-reticle {
+  position: absolute;
+  z-index: 40;
+  border: 3px solid var(--crt-amber);
+  box-shadow: 0 0 0 9999px rgba(11, 13, 18, 0.58);
+  pointer-events: none;
+}
+
+.crt-reticle.alert {
+  border-color: var(--crt-red);
+}
+
+.crt-reticle.cyan {
+  border-color: var(--crt-cyan);
+}
+
+.crt-reticle-label {
+  position: absolute;
+  top: -34px;
+  left: -3px;
+  padding: 3px 10px;
+  background: var(--crt-amber);
+  color: #0B0D12;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.crt-reticle.alert .crt-reticle-label {
+  background: var(--crt-red);
+  color: #FFF;
+}
+
+.crt-reticle.cyan .crt-reticle-label {
+  background: var(--crt-cyan);
+  color: #0B0D12;
+}
+
+/* ---------- Kinetic Typography Interrupt / Data Slam ---------- */
+.crt-slam {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: var(--crt-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 120px;
+  text-align: center;
+}
+
+.crt-slam-kicker {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--crt-amber);
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.crt-slam-big {
+  font-size: 92px;
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--crt-ink);
+}
+
+.crt-slam-big .hl-amber { color: var(--crt-amber); }
+.crt-slam-big .hl-cyan { color: var(--crt-cyan); }
+.crt-slam-big .hl-red { color: var(--crt-red); }
+
+.crt-slam-sub {
+  margin-top: 24px;
+  font-family: var(--font-mono);
+  font-size: 26px;
+  color: var(--crt-muted);
+}
+
+/* ---------- Brutalist Peer Review Stamp ---------- */
+.crt-stamp {
+  position: absolute;
+  z-index: 55;
+  padding: 14px 32px;
+  border: 6px solid var(--crt-amber);
+  background: rgba(11, 13, 18, 0.92);
+  color: var(--crt-amber);
+  font-family: var(--font-mono);
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.85);
+}
+
+.crt-stamp.accept { border-color: var(--crt-green); color: var(--crt-green); }
+.crt-stamp.warn   { border-color: var(--crt-red); color: var(--crt-red); }
+.crt-stamp.cyan   { border-color: var(--crt-cyan); color: var(--crt-cyan); }
+
+/* ---------- 8-Bit Blacksmith Comms Box (Audio-Reactive) ---------- */
+.crt-comms {
+  position: absolute;
+  right: 32px;
+  bottom: 118px; /* Leaves room for bottom subtitle bar */
+  width: 240px;
+  z-index: 70;
+  background: var(--crt-bg);
+  border: 3px solid var(--crt-line);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  transform-origin: center center;
+}
+
+.crt-stage.vertical .crt-comms {
+  right: 28px;
+  top: 120px;
+  bottom: auto;
+  width: 210px;
+}
+
+.crt-comms.mood-hype  { border-color: var(--crt-amber); }
+.crt-comms.mood-sus   { border-color: var(--crt-cyan); }
+.crt-comms.mood-shock { border-color: var(--crt-red); }
+.crt-comms.mood-stamp { border-color: var(--crt-green); }
+.crt-comms.mood-think, .crt-comms.mood-think_up { border-color: var(--crt-yellow); }
+
+.crt-comms-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  background: #161C28;
+  border-bottom: 2px solid var(--crt-line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--crt-muted);
+}
+
+.crt-comms.mood-shock .crt-comms-bar {
+  background: #3B1014;
+  color: #FCA5A5;
+}
+
+.crt-comms-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--crt-bg);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.crt-comms-sprite {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  transform-origin: center bottom;
+}
+
+/* Mini Audio VU Meter inside Comms Footer */
+.crt-comms-vu {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+  padding: 4px 10px;
+  background: #0D1118;
+  border-top: 2px solid var(--crt-line);
+}
+
+.crt-vu-bar {
+  flex: 1;
+  height: 3px;
+  background: var(--crt-amber);
+}
+
+/* ---------- CRT Glitch / Channel Switch Flash ---------- */
+.crt-glitch-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 85;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(245, 158, 11, 0.35) 0px,
+    rgba(245, 158, 11, 0.35) 6px,
+    rgba(56, 189, 248, 0.25) 6px,
+    rgba(56, 189, 248, 0.25) 12px,
+    rgba(11, 13, 18, 0.9) 12px,
+    rgba(11, 13, 18, 0.9) 20px
+  );
+}
+
+/* ---------- Brutalist Subtitle Bar (Zero-Blur High-Contrast) ---------- */
+.crt-sub-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  padding: 0 60px;
+  pointer-events: none;
+}
+
+.crt-stage.vertical .crt-sub-wrap {
+  bottom: 350px;
+  padding: 0 40px;
+}
+
+.crt-sub-pill {
+  background: rgba(11, 13, 18, 0.94);
+  border: 2px solid var(--crt-line);
+  border-left: 6px solid var(--crt-amber);
+  padding: 10px 24px;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--crt-ink);
+  letter-spacing: 0.02em;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.8);
+}
+
+.crt-stage.vertical .crt-sub-pill {
+  font-size: 38px;
+  text-align: center;
+}
+
+.crt-sub-pill .hl {
+  color: var(--crt-yellow);
+}
+
+/* ---------- 2.0 Runtime Additions (crt-runtime.js) ---------- */
+.crt-noise {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 84;
+  image-rendering: pixelated;
+  pointer-events: none;
+  display: none;
+}
+
+.crt-comms-off {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: #F8FAFC;
+  box-shadow: 0 0 12px 3px rgba(248, 250, 252, 0.8);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.crt-comms .crt-comms-sprite { transform-origin: center center; }
+.crt-comms.powered-off .crt-comms-screen { background: #020305; }
+.crt-comms.powered-off .crt-comms-sprite { visibility: hidden; }
+.crt-comms.blink { border-color: #FCA5A5; }
+
+.crt-runner {
+  position: absolute;
+  z-index: 56;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+
+.crt-sparks {
+  position: absolute;
+  z-index: 57;
+  width: 60px;
+  height: 60px;
+  display: none;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--crt-yellow), var(--crt-yellow)) 28px 0 / 6px 18px no-repeat,
+    linear-gradient(var(--crt-yellow), var(--crt-yellow)) 28px 42px / 6px 18px no-repeat,
+    linear-gradient(var(--crt-amber), var(--crt-amber)) 0 28px / 18px 6px no-repeat,
+    linear-gradient(var(--crt-amber), var(--crt-amber)) 42px 28px / 18px 6px no-repeat,
+    linear-gradient(#fff, #fff) 24px 24px / 14px 14px no-repeat;
+}
+
+/* ---------- 2.0 Components (crt-components.js) ---------- */
+/* 1. Counter */
+.crt-counter { position: absolute; z-index: 52; transform: translate(-50%, -50%); text-align: center; }
+.crt-counter-label { font-family: var(--font-mono); font-size: 24px; font-weight: 700; letter-spacing: 0.2em; color: var(--crt-muted); margin-bottom: 10px; }
+.crt-counter-val { font-family: var(--font-mono); font-size: 220px; font-weight: 900; line-height: 1; color: var(--crt-ink); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.crt-counter.done .crt-counter-val { color: var(--crt-amber); text-shadow: 6px 6px 0 rgba(0,0,0,0.85); }
+
+/* 2. Game wall */
+.crt-wall { position: absolute; inset: 90px 60px 120px; z-index: 20; display: grid; gap: 8px; align-content: center; }
+.crt-wall-tile { position: relative; aspect-ratio: 16 / 10; background: var(--crt-panel); border: 2px solid var(--crt-line); overflow: hidden; display: flex; align-items: center; justify-content: center; opacity: 0.35; }
+.crt-wall-tile img { width: 100%; height: 100%; object-fit: cover; }
+.crt-wall-tile span { font-family: var(--font-mono); font-size: 13px; color: var(--crt-muted); letter-spacing: 0.08em; }
+.crt-wall-tile.lit { opacity: 1; }
+.crt-wall-tile.locked { border: 4px solid var(--crt-red); z-index: 2; transform: scale(1.12); box-shadow: 6px 6px 0 rgba(0,0,0,0.85); }
+.crt-wall-scan { position: absolute; left: -20px; right: -20px; height: 6px; background: var(--crt-amber); box-shadow: 0 0 24px 6px rgba(245,158,11,0.55); }
+.crt-wall-label { position: absolute; left: 0; bottom: -52px; font-family: var(--font-mono); font-size: 22px; font-weight: 800; letter-spacing: 0.12em; color: var(--crt-amber); }
+
+/* 3. Data tag */
+.crt-datatag { position: absolute; z-index: 45; padding: 10px 16px; min-width: 300px; background: rgba(11,13,18,0.94); border: 3px solid var(--crt-amber); box-shadow: 6px 6px 0 rgba(0,0,0,0.85); font-family: var(--font-mono); font-size: 24px; font-weight: 800; letter-spacing: 0.04em; color: var(--crt-ink); }
+.crt-datatag-row:first-child { color: var(--crt-amber); }
+.crt-datatag.alert { border-color: var(--crt-red); }
+.crt-datatag.alert .crt-datatag-row:first-child { color: var(--crt-red); }
+.crt-datatag.cyan { border-color: var(--crt-cyan); }
+.crt-datatag.cyan .crt-datatag-row:first-child { color: var(--crt-cyan); }
+
+/* 4. Timer */
+.crt-timer { position: absolute; z-index: 45; padding: 12px 20px; background: rgba(11,13,18,0.94); border: 3px solid var(--crt-forge); box-shadow: 6px 6px 0 rgba(0,0,0,0.85); font-family: var(--font-mono); }
+.crt-timer-label { font-size: 16px; font-weight: 700; letter-spacing: 0.16em; color: var(--crt-muted); }
+.crt-timer-clock { font-size: 64px; font-weight: 900; color: var(--crt-forge); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.crt-timer-state { font-size: 18px; font-weight: 800; letter-spacing: 0.1em; color: var(--crt-forge); }
+.crt-timer.idle { border-color: #475569; }
+.crt-timer.idle .crt-timer-clock, .crt-timer.idle .crt-timer-state { color: #64748B; }
+
+/* 5. Bars */
+.crt-bars { position: absolute; z-index: 30; left: 140px; right: 420px; top: 50%; transform: translateY(-50%); padding: 36px 44px; background: var(--crt-panel); border: 3px solid var(--crt-line); box-shadow: 8px 8px 0 rgba(0,0,0,0.85); font-family: var(--font-mono); }
+.crt-bars-title { font-size: 24px; font-weight: 800; letter-spacing: 0.14em; color: var(--crt-muted); margin-bottom: 24px; }
+.crt-bars-row { display: grid; grid-template-columns: 260px 1fr 130px; align-items: center; gap: 18px; margin: 14px 0; }
+.crt-bars-label { font-size: 24px; font-weight: 700; color: var(--crt-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crt-bars-track { height: 34px; background: #0B0D12; border: 2px solid var(--crt-line); }
+.crt-bars-fill { height: 100%; width: 0; background: #475569; }
+.crt-bars-row.hl .crt-bars-fill { background: var(--crt-forge); }
+.crt-bars-row.hl .crt-bars-label { color: var(--crt-amber); }
+.crt-bars-val { font-size: 24px; font-weight: 800; color: var(--crt-ink); text-align: right; font-variant-numeric: tabular-nums; }
+.crt-bars-warn { display: inline-block; margin-top: 18px; padding: 6px 16px; background: var(--crt-yellow); color: #0B0D12; font-size: 26px; font-weight: 900; letter-spacing: 0.12em; }
+
+/* 6. Split monitors */
+.crt-split { position: absolute; inset: 0; z-index: 15; display: grid; grid-template-columns: 1fr 10px 1fr; background: #05070A; }
+.crt-split-mon { position: relative; overflow: hidden; background: var(--crt-panel); }
+.crt-split-mon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.crt-split-tag { position: absolute; left: 24px; bottom: 120px; padding: 6px 14px; background: rgba(11,13,18,0.92); border: 2px solid var(--crt-line); border-left: 6px solid var(--crt-cyan); font-family: var(--font-mono); font-size: 22px; font-weight: 800; letter-spacing: 0.08em; color: var(--crt-ink); }
+.crt-split-mon.alert .crt-split-tag { border-left-color: var(--crt-red); }
+.crt-split-mon.accept .crt-split-tag { border-left-color: var(--crt-green); }
+.crt-split-div { background: var(--crt-forge); transform-origin: center top; box-shadow: 0 0 18px rgba(234,88,12,0.7); }
+.crt-stage.vertical .crt-split { grid-template-columns: 1fr; grid-template-rows: 1fr 10px 1fr; }
+.crt-stage.vertical .crt-split-div { transform-origin: left center; }
+
+/* 7. Spell card */
+.crt-spell { position: absolute; z-index: 48; left: 50%; top: 46%; width: min(1280px, 86%); padding: 40px 52px; background: var(--crt-bg); border: 4px solid var(--crt-amber); box-shadow: 10px 10px 0 rgba(0,0,0,0.9); }
+.crt-spell-kicker { font-family: var(--font-mono); font-size: 22px; font-weight: 800; letter-spacing: 0.18em; color: var(--crt-amber); margin-bottom: 18px; }
+.crt-spell-text { font-size: 56px; font-weight: 900; line-height: 1.3; color: var(--crt-ink); }
+.crt-spell-sub { margin-top: 18px; font-family: var(--font-mono); font-size: 22px; color: var(--crt-muted); }
+.crt-stage.vertical .crt-spell-text { font-size: 60px; }
+
+/* 8. Outro */
+.crt-outro { position: absolute; inset: 0; z-index: 49; background: var(--crt-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; }
+.crt-outro-logo { width: 420px; height: 420px; image-rendering: pixelated; }
+.crt-outro-title { font-family: var(--font-mono); font-size: 44px; font-weight: 900; letter-spacing: 0.16em; color: var(--crt-amber); }
+.crt-outro-sub { font-family: var(--font-mono); font-size: 22px; color: var(--crt-muted); letter-spacing: 0.1em; }
+.crt-stage.vertical .crt-bars { left: 50px; right: 50px; padding: 32px 30px; }
+.crt-stage.vertical .crt-bars-row { grid-template-columns: 200px 1fr 110px; }
+.crt-stage.vertical .crt-wall { inset: 380px 40px 420px; }

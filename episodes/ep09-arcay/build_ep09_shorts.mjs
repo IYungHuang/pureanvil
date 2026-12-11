@@ -6,12 +6,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { renderHtmlToVideo, mixAudioAndMux } from '/Users/appgongyong/pureanvil/.agents/skills/pureanvil-video-producer/scripts/render_engine.mjs';
 import { mixBgmWithDucking } from '/Users/appgongyong/pureanvil/.agents/skills/pureanvil-video-producer/scripts/mix_bgm.mjs';
+import { genPauses } from './gen_pauses.mjs';
 
 const workDir = '/Users/appgongyong/pureanvil/episodes/ep09-arcay';
 const sfxDir = path.join(workDir, 'sfx');
 const outVideosDir = '/Users/appgongyong/pureanvil/docs/assets/videos';
 const bgm = '/Users/appgongyong/pureanvil/docs/assets/audio/youtube-bgm.m4a';
 const tl = JSON.parse(fs.readFileSync(path.join(workDir, 'timeline.json'), 'utf8'));
+genPauses(workDir); // pauses.json: real pauses + syllable peaks for subtitle timing
 const byKey = Object.fromEntries(tl.segments.map((s) => [s.id.slice(0, 2), s]));
 
 const SLAM_DUR = 1.4; // wordless "LIVE // A/B TEST" card between hook and A/B

@@ -23,33 +23,7 @@
     return out;
   }
 
-  // split a voice line into readable subtitle chunks, timed by character share
-  function subsFor(seg) {
-    const parts = seg.text.split(/(?<=[，。；：！？、])|——/).map((s) => s.replace(/[，。；：、]$/, '').trim()).filter(Boolean);
-    const chunks = [];
-    parts.forEach((p) => {
-      if (p.length <= 22) { chunks.push(p); return; }
-      const n = Math.ceil(p.length / 20);
-      const step = Math.ceil(p.length / n);
-      let i = 0;
-      while (i < p.length) {
-        let j = Math.min(p.length, i + step);
-        // never cut inside a Latin word / number
-        while (j < p.length && j > i + 4 && /[A-Za-z0-9.\-]/.test(p[j - 1]) && /[A-Za-z0-9.\-]/.test(p[j])) j--;
-        if (j <= i + 4) j = Math.min(p.length, i + step);
-        chunks.push(p.slice(i, j).trim()); i = j;
-      }
-    });
-    const total = chunks.reduce((a, c) => a + c.length, 0);
-    const span = seg.endSec - seg.startSec;
-    let t = seg.startSec;
-    return chunks.map((c) => {
-      const d = span * (c.length / total);
-      const e = { t, d: d - 0.04, html: c };
-      t += d;
-      return e;
-    });
-  }
+  const subsFor = (seg) => window.alignedSubs(seg, {});
 
   window.buildScene = function (timeline, amp) {
     const S = {}, E = {};

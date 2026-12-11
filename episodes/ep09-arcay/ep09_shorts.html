@@ -6,10 +6,11 @@
 <div class="crt-stage vertical" id="stage"></div>
 <script src="/skill-res/crt-components.js"></script>
 <script src="/skill-res/crt-runtime.js"></script>
+<script src="subs_align.js"></script>
 <script src="ep09_shorts_scene.js"></script>
 <script>
-Promise.all([fetch('timeline_shorts.json').then(r => r.json()), fetch('amplitude.json').then(r => r.json())])
-  .then(([tl, amp]) => CRT.mount(document.getElementById('stage'), buildScene(tl, amp)));
+Promise.all([fetch('timeline_shorts.json').then(r => r.json()), fetch('amplitude.json').then(r => r.json()), fetch('pauses.json').then(r => r.json())])
+  .then(([tl, amp, pauses]) => (window.PAUSES = pauses) && CRT.mount(document.getElementById('stage'), buildScene(tl, amp)));
 </script>
 </body>
 </html>

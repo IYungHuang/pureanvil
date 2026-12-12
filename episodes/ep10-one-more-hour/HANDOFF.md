@@ -1,10 +1,10 @@
 # EP.10《ONE MORE HOUR》交接
 
-## 目前狀態（2026-12-13 01:05）
-- 長片、Shorts、封面 A/B、發布包、Threads 串文都已產出；影片已抽幀驗收，**使用者還沒看片確認**。還沒 commit、上傳或發文。
+## 目前狀態（2026-12-13）
+- **本集製作完成**，使用者看片後確認「過關」。長片 https://youtu.be/vfNe6u2E9KM 、Shorts https://youtu.be/TJ6Nq8irr50 ，皆以不公開上傳。
+- 編號維持 EP.10，接下來補拍 EP.04–08：見 [docs/HANDOFF.md](../../docs/HANDOFF.md) 第四節。
+- 剩下：Studio 收尾、切公開、發 Threads。
 - 重建：`node build_ep10_long.mjs`、`node build_ep10_shorts.mjs`、`node thumb/render.mjs`。
-- 渲染曾因外部連結開進隱形 Chrome 而卡死（分頁變 hidden，requestAnimationFrame 停住）；`render_engine.mjs` 已加看門狗自動恢復。
-- 下一步：使用者確認 → commit → 上傳（不公開）→ 把長片網址填進 `shorts_metadata.json` 的 `{LONG_URL}` → 發 Threads。
 
 ---
 

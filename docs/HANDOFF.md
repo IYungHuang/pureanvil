@@ -1,6 +1,6 @@
 # PureAnvil｜純AI實測室 — 專案交接文件（HANDOFF）
 
-- **最後更新**：2026-12-09
+- **最後更新**：2026-12-13
 - **YouTube 頻道**：`https://www.youtube.com/@PureAnvilAI`
 - **Threads 帳號**：`https://www.threads.com/@pureanvilai`
 - **GitHub Repo**：`https://github.com/IYungHuang/pureanvil`
@@ -19,7 +19,7 @@
 
 ## 二、YouTube 已上傳成片與 Threads 就緒狀態
 
-### 已上傳至 `@PureAnvilAI`（皆為 Unlisted 不公開，3 支長片皆已套用封面 A）
+### 已上傳至 `@PureAnvilAI`（下表為上傳當時狀態：Unlisted 不公開；之後是否已切公開，以 Studio 為準）
 
 | 集數 | 類型 | Video ID | 觀看連結（Unlisted） | Studio 編輯頁 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -29,16 +29,22 @@
 | **EP.02《Orikata》** | 9:16 Shorts | `tglAwdgOLCA` | https://youtu.be/tglAwdgOLCA | https://studio.youtube.com/video/tglAwdgOLCA/edit |
 | **EP.03《REDDOOR》** | 16:9 長片 | `dyXdqAAaXKw` | https://youtu.be/dyXdqAAaXKw | https://studio.youtube.com/video/dyXdqAAaXKw/edit |
 | **EP.03《REDDOOR》** | 9:16 Shorts | `mr-cA9ik-MQ` | https://youtu.be/mr-cA9ik-MQ | https://studio.youtube.com/video/mr-cA9ik-MQ/edit |
+| **EP.09《Arcay》** | 16:9 長片 | `bfzS3dIfI4g` | https://youtu.be/bfzS3dIfI4g | https://studio.youtube.com/video/bfzS3dIfI4g/edit |
+| **EP.09《Arcay》** | 9:16 Shorts | `xX6Qz2gRCjc` | https://youtu.be/xX6Qz2gRCjc | https://studio.youtube.com/video/xX6Qz2gRCjc/edit |
+| **EP.10《ONE MORE HOUR》** | 16:9 長片 | `vfNe6u2E9KM` | https://youtu.be/vfNe6u2E9KM | https://studio.youtube.com/video/vfNe6u2E9KM/edit |
+| **EP.10《ONE MORE HOUR》** | 9:16 Shorts | `TJ6Nq8irr50` | https://youtu.be/TJ6Nq8irr50 | https://studio.youtube.com/video/TJ6Nq8irr50/edit |
 
 ### 公開前 YouTube Studio 收尾清單
-1. 若要啟用封面 A/B 測試，至各長片後台補傳 `docs/assets/thumbnails/ep0X-*-thumbnail-b.jpg`。
-2. 至 3 支 Shorts 後台設定「**關聯影片（Related Video）**」指回對應長片。
-3. 貼上各集 `docs/publish/ep0X-*/publish_pack.md` 內的置頂留言後即可陸續切「公開」。
+1. 若要啟用封面 A/B 測試，至各長片後台補傳 `docs/assets/thumbnails/epXX-*-thumbnail-b.jpg`。
+2. 至各支 Shorts 後台設定「**關聯影片（Related Video）**」指回對應長片。
+3. 貼上各集 `docs/publish/epXX-*/publish_pack.md` 內的置頂留言後即可陸續切「公開」。
 
 ### Threads 串文（已補齊真實連結，可直接複製貼上）
 - **EP.01《LEST》**：`docs/threads/threads-01-lest.md`
 - **EP.02《Orikata》**：`docs/threads/threads-03-orikata.md`（首樓可附本機 `orikata_dragon_demo.mp4`）
 - **EP.03《REDDOOR》**：`docs/threads/threads-02-reddoor.md`
+- **EP.09《Arcay》**：`docs/threads/threads-09-arcay.md`
+- **EP.10《ONE MORE HOUR》**：`docs/threads/threads-10-one-more-hour.md`（還沒發；文中「不到一週」「18 萬」「兩千出頭」是 2026-12-13 的狀態，發文前再核一次）
 
 ---
 
@@ -48,11 +54,40 @@
 
 ---
 
-## 四、下一步：EP.05《SPIN CYCLE》Round 2 與後續 Backlog
-1. **EP.05《SPIN CYCLE》Round 1 已就緒**（`episodes/ep05-spin-cycle/`）：
-   - 將 11 段 `Puck` `.wav` 放入 `episodes/ep05-spin-cycle/audio_raw/`（清單見 `voice_prompts.md`）。
-   - 將 `ab_a_motion.mp4`（或授權呼叫 `gemini-api` 生成）與兩張 16:9 靜圖 `ab_b_still1.png`、`ab_b_still2.png` 放入 `episodes/ep05-spin-cycle/media_drop/`（清單見 `media_prompts.md`）。
-   - 備妥後在 `main` 分支開新對話說「放好了，繼續 EP.05 Round 2」，即可啟動 **Film Screening 靜音欣賞窗管線** 產片（含 3% Ken Burns ＋ 冷色 LUT ＋ 洗衣機滾筒聲景）。
-2. **後續已完稿待製片集數**（詳見 `docs/backlog.md`）：
-   - App 類：`EP.04《Sonular》`、`EP.08《Maity》`
-   - Video 類：`EP.06《Never Ask A Fish for More》`、`EP.07《The Unknown Sender》`
+## 四、下一步：補完缺的集數（EP.04–08）
+
+### 決定（2026-12-13，使用者）
+頻道編號到 EP.10，實際只有 5 支長片（01、02、03、09、10）。**編號不改，直接補拍缺的集數。**
+- Arcay 維持 EP.09、ONE MORE HOUR 維持 EP.10，不重新渲染、不重傳。
+- 使用者說的是補「其中的幾隻」，**還沒指定哪幾支、先後順序**，開工前先問。
+
+### 五集現況
+腳本、Shorts 腳本、Threads 草稿都有；配音、A/B 素材、分鏡、成片、封面、發布包都沒有。
+
+| 集數 | 類型 | A/B 題目 | 已備好 | 使用者要準備 |
+| :--- | :--- | :--- | :--- | :--- |
+| **EP.04《Sonular》** | App | 記帳儀表板：一次全做 vs 單模組積木 | 僅腳本 | 配音（A/B 可由 Claude 實跑） |
+| **EP.05《SPIN CYCLE》** | Video | 洗衣店鏡頭：硬塞動態 vs 靜圖慢推 | 腳本＋11 段切段、配音稿、素材 prompt（`episodes/ep05-spin-cycle/`） | 配音、1 支 A 組影片、2 張 B 組靜圖、原片連結或錄影 |
+| **EP.06《Never Ask A Fish for More》** | Video | 三鏡頭：不鎖服裝 vs 黃雨衣＋天氣遞進 | 僅腳本 | 配音、A/B 各 3 鏡、原片連結或錄影 |
+| **EP.07《The Unknown Sender》** | Video | 驚悚橋段：正臉長鏡頭 vs 切視角＋斷音 | 僅腳本 | 配音、A/B 影片、原片連結或錄影 |
+| **EP.08《Maity》** | App | 挑錯：同模型自審 vs 跨廠商審查 | 僅腳本 | 配音（A/B 可由 Claude 協助跑，需兩家模型） |
+
+建議順序（未經使用者確認）：EP.05 先做，準備最齊；接著 EP.04、EP.08，要使用者生的素材最少；最後 EP.06、EP.07。
+
+### 開拍前必做
+1. **腳本裡的 A/B「結果」是實測前就寫好的**，例如 EP.08「十秒內抓出競態漏洞」、EP.04「圖表直接白畫面」。要先真的跑，再依實際結果改口播；結果不如預期也照實寫。EP.10 就是這樣改的。
+2. **回原作頁查證**：五集腳本是 12-07 寫的，作者、數字、工具、片長都要重核，並補上原作連結（這五集的腳本和 Threads 草稿都還沒有連結）。
+3. **口播改口語**：使用者覺得舊稿像機器人在念。改成自然的台灣口語，可加語助詞、用短句。使用者錄音時改詞是刻意的，字幕跟著音檔走。
+4. **畫面風格要問**：五集腳本是 1.0 寫法，沒有 CRT 分鏡。建議改用 2.0 CRT，才跟 EP.09、10 一致。
+5. **時序用語**：這幾集會在 EP.10 之後才上片。EP.05 寫「前一支《REDDOOR》」之類的說法要改；「下一集」也別講死。
+
+### 製作流程（直接沿用 EP.10，`episodes/ep10-one-more-hour/`）
+查證與 A/B 實測 → 改腳本 → 切段、產配音稿 → 使用者錄音 → `asr_check.py` → 時間軸與分鏡 → 渲染 → 抽幀驗收 → 使用者看片 → 封面與發布包 → 上傳不公開。
+- 長片 `build_ep10_long.mjs`、Shorts `build_ep10_shorts.mjs`、封面 `thumb/render.mjs`、字幕 `subs_align.js`（9:16 斷句用 `breaks` 參數）。
+- 使用者錄的原片開頭若有播放器控制列，選用的片段要避開，驗收時逐格看試映開頭。
+- 渲染時若有連結被開進隱形 Chrome，`render_engine.mjs` 會自動把分頁叫回前景（2026-12-13 修）。
+- `EADDRNOTAVAIL`：本機 TCP 連線沒回收，重開機可解，詳見 EP.10 的 HANDOFF。
+
+### EP.10 收尾（使用者在 Studio 做）
+- Shorts「關聯影片」指回長片、貼置頂留言、封面 B 放進「測試與比較」，再切公開。
+- 影片公開後發 Threads。

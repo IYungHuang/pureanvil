@@ -70,10 +70,10 @@ PureAnvil,純AI實測室,ONE MORE HOUR,Maya Creates History,Mayagine Labs,AI短�
 AI 女主角每次都換人？一張定裝圖就鎖住 #shorts
 ```
 
-### 說明文（`{LONG_URL}` 於長片上傳後填入，`shorts_metadata.json` 也要一起改）
+### 說明文
 ```text
 一千多訂閱的小頻道，用純 AI 短片 5 天衝破 16 萬觀看。我們拿它的做法跑 A/B：只給文字跑兩次，出來兩個不同的女主角；先做定裝圖，兩次第一格都是同一個人、同一只錶。
-完整 6 分鐘拆解 👉 {LONG_URL}
+完整 6 分鐘拆解 👉 https://youtu.be/vfNe6u2E9KM
 📌 原片：《ONE MORE HOUR》Maya Creates History／Mayagine Labs https://www.youtube.com/watch?v=yos5oHo9W7Q（評論引用片段，含約 5 秒原音試映）；數據為 2026-12-12 查詢；A/B 為 PureAnvil 用 Gemini 自行實測，各跑兩次
 訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI ｜ Threads：https://www.threads.com/@pureanvilai
 

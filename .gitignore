@@ -22,3 +22,6 @@ episodes/*/sfx/
 
 # Local backups made while re-editing an episode
 episodes/*/_bak/
+
+# Raw source assets dropped in per episode (generated stills, recordings); kept locally
+episodes/*/media_drop/

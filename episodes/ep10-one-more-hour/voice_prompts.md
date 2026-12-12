@@ -8,13 +8,9 @@
 Energetic, natural, witty Taiwanese tech YouTuber speaking Mandarin at a brisk, clear, engaging pace
 ```
 
-本批先錄 20 段，下載 `.wav` 後存入 `/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio_raw/`。
+全部 23 段，下載 `.wav` 後存入 `/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio_raw/`。
 數字（訂閱、觀看）以 2026-12-12 查證當天為準，口播已註明「截至錄影」，不需重抓。
 
-**暫不錄音**（等證據到齊後改寫）：
-- `16_ab_test_a`：待證據：等 A 組實際生成結果，依畫面改寫
-- `17_ab_test_b`：待證據：等 B 組實際生成結果，依畫面改寫
-- `18_ab_verdict`：待證據：等 A/B 都生成後，依實際差異改寫
 
 ## `01_hook_ratio.wav`
 ```text
@@ -89,6 +85,21 @@ Energetic, natural, witty Taiwanese tech YouTuber speaking Mandarin at a brisk, 
 ## `15_ab_intro.wav`
 ```text
 同一段『女孩帶著懷錶，把一位古人帶進現代』的短片，用 Gemini 的影片生成各跑幾次，看看有沒有套這套心法差多少。
+```
+
+## `16_ab_test_a.wav`
+```text
+左邊 A 組只給文字，我們跑了兩次。單看一支，她的臉其實沒跑掉；但把兩次放在一起——第一次是黑色長捲髮、綠色長裙，第二次變成盤髮、黑大衣，根本是兩個不同的人。懷錶也一樣，第一次在中段直接變成一團光，到機場已經看不出是同一只錶。
+```
+
+## `17_ab_test_b.wav`
+```text
+右邊 B 組先用定裝圖當開場畫面，同樣跑兩次。兩次第一格都是她的臉跟這只懷錶，羅馬數字跟小秒針盤從頭到尾都在，轉場用背影跟過肩鏡。不過兩次都出了同一個包——畫面上的倒數，數字是往上跳的。
+```
+
+## `18_ab_verdict.wav`
+```text
+所以差別不在單一支影片會不會換臉，而在每次能不能叫出同一個人、同一只錶。只做一支短片，純文字也許夠用；但要拍像原片那樣好幾個場景、好幾個鏡頭接起來的作品，定裝圖就是把角色綁住的那條線。各跑兩次只算小規模實測，不過方向跟原片的做法一致。
 ```
 
 ## `19_takeaway_creator.wav`

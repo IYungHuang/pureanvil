@@ -14,8 +14,9 @@
 | 2026-12-07 | **SPIN CYCLE** | Video | Taehyun Yun (YT `@Unknown-dl8rs`) | 純文生圖逐格策展 ＋ 統一調色 ＋ 洗衣機環境聲景的減法美學 | 加法 vs 減法對比 ／ EP.05 | 已通過 editorial 終審（原型 E） | [threads](threads/threads-05-spin-cycle.md) / [yt](youtube/youtube-05-spin-cycle.md) / [shorts](shorts/shorts-05-spin-cycle.md) |
 | 2026-12-07 | **Never Ask A Fish for More** | Video | Simon Meyer (Curious Refuge) | Seedance 2.5 ＋ 黃色雨衣視覺錨點 ＋ 氣候遞進情緒轉場 | 視覺錨點調度 ／ EP.06 | 已通過 editorial 終審（原型 A） | [threads](threads/threads-06-never-ask-a-fish.md) / [yt](youtube/youtube-06-never-ask-a-fish.md) / [shorts](shorts/shorts-06-never-ask-a-fish.md) |
 | 2026-12-07 | **The Unknown Sender** | Video | `@ALIVFX-60` (YouTube) | Flova AI 分鏡 ＋ Seedance 2.5 驚悚室內外角色一致性 | 驚悚分鏡一致性 ／ EP.07 | 已通過 editorial 終審（原型 D） | [threads](threads/threads-07-unknown-sender.md) / [yt](youtube/youtube-07-unknown-sender.md) / [shorts](shorts/shorts-07-unknown-sender.md) |
-| 2026-12-09 | **Arcay** | App | `sebazooka` (HN) / `@tesseroo` (X) | 同一份 850 字企劃丟給 6 個前沿模型單次生成 36 款網頁遊戲，用真實玩家活躍遊玩時數決生死（$2.57 vs $169 成本對比） | PureAnvil 2.0 CRT 風格首發 ／ EP.09 | 長片＋Shorts＋A/B 雙封面已輸出；Threads 串文完成（原型 E，通過 editorial 終審）；待上傳 | [yt](youtube/youtube-09-arcay.md) / [shorts](shorts/shorts-09-arcay.md) / [threads](threads/threads-09-arcay.md) |
+| 2026-12-09 | **Arcay** | App | `sebazooka` (HN) / `@tesseroo` (X) | 同一份 850 字企劃丟給 6 個前沿模型單次生成 36 款網頁遊戲，用真實玩家活躍遊玩時數決生死（$2.57 vs $169 成本對比） | PureAnvil 2.0 CRT 風格首發 ／ EP.09 | 長片＋Shorts＋A/B 雙封面已輸出；Threads 串文完成（原型 E，通過 editorial 終審）；長片＋Shorts 已上傳不公開（2026-12-12，手動）：長片 https://youtu.be/bfzS3dIfI4g ／ Shorts https://youtube.com/shorts/xX6Qz2gRCjc | [yt](youtube/youtube-09-arcay.md) / [shorts](shorts/shorts-09-arcay.md) / [threads](threads/threads-09-arcay.md) |
 | 2026-12-09 | **ONE MORE HOUR** | Video | `Maya Creates History` / Mayagine Labs (YouTube) | 624 訂閱 35 小時破 6.1 萬觀看：Nano Banana 定裝 ＋ Seedance 2.5（Higgsfield）＋ ElevenLabs Music 跨時代 5 分鐘穿越短片 | 2.0 影片拆解首發 ／ EP.10 | YT 2.0 腳本已完成（原型 B，通過 editorial 終審） | [yt](youtube/youtube-10-one-more-hour.md) |
+| 2026-12-12 | **RogueSplit** | App | André Frélicot（Reddit `u/AndreFrelicot`，Babylon.js 論壇 `andre`） | 致敬 JezzBall／Barrack 的 3D 瀏覽器街機（109 宇宙、佔 80% 過關、9 種球、10 種道具）；TypeScript ＋ Babylon.js 9；據第三方 VibeGameBox：Codex ＋ Claude Code、約 3 個月、約 1,100 次 commit，`AGENTS.md` 規定 `src/core` 不碰 Babylon/DOM，讓 Agent 跑無頭機器人調難度曲線 | 長週期 Vibe Coding 防漂移 ／ 程式類候選 | 不做（2026-12-12）：閉源、無 GitHub，核心 AI 開發說法無法查證。查證紀錄：遊戲規格已由官網與論壇確認；AI 工具、commit 數、`AGENTS.md` 規則只有第三方轉述；Math.sin 確定性數學、Shader 2–3px 規則未找到出處；閉源 | — |
 
 ---
 
@@ -34,3 +35,4 @@
 | `@ALIVFX-60` | The Unknown Sender | YouTube | 待觀察 | — |
 | `sebazooka` (`@tesseroo`) | Arcay | Show HN / X | 待留言 | 英文技術提問已備妥（$169 vs $2.57 Token 邊際報酬與 AFK 去抖動） |
 | `Maya Creates History` (Mayagine Labs) | ONE MORE HOUR | YouTube | 待觀察 | 624 訂閱極早期爆款工作室，高回覆機率 |
+| André Frélicot (`u/AndreFrelicot`) | RogueSplit | Reddit `r/vibecoding` / Babylon.js 論壇 | 不追蹤 | 英文提問：無頭機器人怎麼跑、`src/core` 邊界有沒有用 lint／CI 強制 |

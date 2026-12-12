@@ -232,7 +232,7 @@ async function uploadVideo({ accessToken, videoPath, meta }) {
           'Content-Type': 'video/mp4',
         },
         body: chunk,
-        signal: AbortSignal.timeout(120000),
+        signal: AbortSignal.timeout(Number(process.env.YT_CHUNK_TIMEOUT_S || 120) * 1000),
       });
     } catch (err) {
       upRes = null;
@@ -249,7 +249,7 @@ async function uploadVideo({ accessToken, videoPath, meta }) {
     if (upRes && upRes.status < 500 && upRes.status !== 408) {
       throw new Error(`Video chunk upload failed: ${upRes.status} ${await upRes.text()}`);
     }
-    if (++failures > 8) throw new Error('Too many consecutive chunk failures');
+    if (++failures > Number(process.env.YT_MAX_RETRIES || 8)) throw new Error('Too many consecutive chunk failures');
     await new Promise((r) => setTimeout(r, Math.min(30000, 1000 * 2 ** failures)));
     try {
       const st = await serverOffset();

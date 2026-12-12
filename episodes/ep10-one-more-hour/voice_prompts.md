@@ -9,7 +9,7 @@ Energetic, natural, witty Taiwanese tech YouTuber speaking Mandarin at a brisk, 
 ```
 
 本批先錄 19 段，下載 `.wav` 後存入 `/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio_raw/`。
-第 01、22 段的訂閱／觀看數，錄音當天先請 Claude 重抓一次。
+數字（訂閱、觀看）以 2026-12-12 查證當天為準，口播已註明「截至錄影」，不需重抓。
 
 **暫不錄音**（等證據到齊後改寫）：
 - `11_critique_drift`：待證據：還沒在原片找到五官漂移的實例；找不到就刪除本段

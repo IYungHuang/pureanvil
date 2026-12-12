@@ -88,7 +88,7 @@ Energetic, natural, witty Taiwanese tech YouTuber speaking Mandarin at a brisk, 
 
 ## `15_ab_intro.wav`
 ```text
-直接拉進機台跑 A/B 實測！同一段『女孩帶著懷錶，把一位古人帶進現代』的十五秒短片，看看有沒有套這套心法差多少。
+同一段『女孩帶著懷錶，把一位古人帶進現代』的短片，用 Gemini 的影片生成各跑幾次，看看有沒有套這套心法差多少。
 ```
 
 ## `19_takeaway_creator.wav`

@@ -17,28 +17,32 @@
 
 ## B. A/B 現場實測（`[🔥 Shorts 素材 B]`）
 
-同一個點子：**女孩帶著懷錶，把一位古代老人帶進現代機場，15 秒**（貼近原片「把偉人帶到未來」的敘事）。兩組都要原生音軌。Higgsfield 會扣點數，各抽 2–3 次挑最能說明差異的一支就好。
+**工具：Gemini App（https://gemini.google.com）的影片生成（Gemini Omni），付費 Google AI 訂閱。** A、B 兩組都用它，才公平。
 
-### 對照組 A｜直接文生片＋平鋪直敘開場
-Seedance 2.5（Higgsfield）或手邊任何影片模型，**不給參考圖**，prompt 原封不動貼上：
+同一個點子：**女孩帶著懷錶，把一位古代老人帶進現代機場**（貼近原片「把偉人帶到未來」的敘事）。片長用 Gemini 給的預設長度（通常幾秒到十秒左右），兩組一致就好。各抽 2–3 次，**每一支都留著**（含沒挑中的），口播要講實際命中率。
+
+### 對照組 A｜只用文字＋平鋪直敘開場
+在 Gemini 開**新對話**，選影片生成，**不上傳任何圖片**，prompt 原封不動貼上：
 ```text
-A young woman holding a gold pocket watch brings an old Renaissance-era man with a long white beard into a modern airport, both feeling moved. Cinematic, 15 seconds. Start with a slow wide establishing shot of a Renaissance town, then they walk through it, then the scene changes to a modern airport terminal.
+Create a cinematic 16:9 video. A young woman holding a gold pocket watch brings an old Renaissance-era man with a long white beard into a modern airport, both feeling moved. Start with a slow wide establishing shot of a Renaissance town, then they walk through it, then the scene changes to a modern airport terminal.
 ```
-存成 `A1_test_a.mp4`。挑**切到現代後臉跑掉、懷錶變形、開頭很悶**最明顯的一支。
+存成 `A1_test_a.mp4`（多抽的存 `A2_`、`A3_`）。
 
 ### 實驗組 B｜套用《ONE MORE HOUR》公式
 
-**步驟 1：定裝首幀**（Nano Banana / Gemini 出圖）
+**步驟 1：定裝圖**（同樣在 Gemini，用生圖 Nano Banana）
 ```text
 Cinematic character reference still, 16:9. A young woman in her mid-20s with dark wavy shoulder-length hair, olive skin, wearing a deep green wool travel coat over a cream blouse. Extreme focus on her open palm holding an ornate gold pocket watch with a white enamel dial and a short chain. Dim candle-lit Renaissance workshop with sketches on the table behind her, shallow depth of field, warm film grain.
 ```
 存成 `B0_keyframe.png`。
 
-**步驟 2：首幀生影片**（Seedance 2.5，把 `B0_keyframe.png` 當 first frame）
+**步驟 2：用定裝圖生影片**（Gemini **新對話**，選影片生成，**上傳 `B0_keyframe.png`** 再貼 prompt）
 ```text
-0-4s: Extreme close-up of the gold pocket watch in her open palm, the second hand ticking loudly, on-screen countdown 00:59:58. 4-9s: over-the-shoulder shot from behind her as she leads an old white-bearded Renaissance man through a doorway of light; the candle-lit workshop dissolves into a bright modern airport terminal. 9-15s: the old man presses his hand against the glass watching a plane take off; she turns, same face, same green coat, the same gold watch in her hand. Keep her face, hair, coat and the watch identical across both eras. Cinematic, orchestral tension.
+Use the attached image as the opening frame and keep this exact woman, her green coat and this gold pocket watch throughout. Open on an extreme close-up of the pocket watch in her palm, the second hand ticking, with on-screen text "00:59:58". Then an over-the-shoulder shot from behind her as she leads an old white-bearded Renaissance man through a doorway of light; the candle-lit workshop dissolves into a bright modern airport terminal. End on the old man pressing his hand against the glass, watching a plane take off, as she turns toward him with the same face and the same watch. Cinematic 16:9, orchestral tension.
 ```
-存成 `B1_test_b.mp4`。
+存成 `B1_test_b.mp4`（多抽的存 `B2_`、`B3_`）。
+
+> 如果 Gemini 不能上傳圖片當開場畫面，改成「上傳圖片當參考」也可以，跟我說實際用的是哪種，口播會照實寫。
 
 > 2026-12-12 已抽格確認原片道具是金色錶殼、白錶面、帶鍊的懷錶。
 

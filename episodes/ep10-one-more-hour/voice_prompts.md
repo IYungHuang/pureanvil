@@ -8,11 +8,10 @@
 Energetic, natural, witty Taiwanese tech YouTuber speaking Mandarin at a brisk, clear, engaging pace
 ```
 
-本批先錄 19 段，下載 `.wav` 後存入 `/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio_raw/`。
+本批先錄 20 段，下載 `.wav` 後存入 `/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio_raw/`。
 數字（訂閱、觀看）以 2026-12-12 查證當天為準，口播已註明「截至錄影」，不需重抓。
 
 **暫不錄音**（等證據到齊後改寫）：
-- `11_critique_drift`：待證據：還沒在原片找到五官漂移的實例；找不到就刪除本段
 - `16_ab_test_a`：待證據：等 A 組實際生成結果，依畫面改寫
 - `17_ab_test_b`：待證據：等 B 組實際生成結果，依畫面改寫
 - `18_ab_verdict`：待證據：等 A/B 都生成後，依實際差異改寫
@@ -65,6 +64,11 @@ Energetic, natural, witty Taiwanese tech YouTuber speaking Mandarin at a brisk, 
 ## `10_critique_intro.wav`
 ```text
 誇歸誇，把畫面放大、放慢之後，我們還是得講真話。
+```
+
+## `11_critique_drift.wav`
+```text
+第一，把不同時代的特寫並排來看，像客機上那格跟最後廚房那幾格，眉毛的粗細、眼妝跟臉型其實都不太一樣。哭戲跟光線會放大這種差異，所以很難斷定全是 AI 的問題——但如果你是要做系列作品，這就是你一定得自己檢查的地方。
 ```
 
 ## `12_critique_cover.wav`

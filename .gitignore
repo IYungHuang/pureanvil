@@ -13,3 +13,12 @@ episodes/*/verify/
 episodes/*/audio/
 episodes/*/audio_raw/
 episodes/*/sfx/
+*.webm
+*.mkv
+*.aac
+*.flac
+*.aif
+*.aiff
+
+# Local backups made while re-editing an episode
+episodes/*/_bak/

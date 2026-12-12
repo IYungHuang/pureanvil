@@ -32,7 +32,7 @@ Create a cinematic 16:9 video. A young woman holding a gold pocket watch brings 
 
 **步驟 1：定裝圖**（同樣在 Gemini，用生圖 Nano Banana）
 ```text
-Cinematic character reference still, 16:9. A young woman in her mid-20s with dark wavy shoulder-length hair, olive skin, wearing a deep green wool travel coat over a cream blouse. Extreme focus on her open palm holding an ornate gold pocket watch with a white enamel dial and a short chain. Dim candle-lit Renaissance workshop with sketches on the table behind her, shallow depth of field, warm film grain.
+Cinematic film still, 16:9, photorealistic. Medium close-up of a young woman in her mid-20s with dark wavy shoulder-length hair, olive skin, brown eyes and a small mole under her left eye, wearing a deep green wool travel coat over a cream blouse. She looks straight at the camera and holds her open right palm up near her chest, showing an ornate gold pocket watch with a white enamel dial, black Roman numerals and a short gold chain. Her face and the watch are both sharp and clearly visible. Behind her, a dim candle-lit Renaissance workshop with red-chalk sketches on a wooden table, softly out of focus. Warm candlelight from the left, shallow depth of field, subtle film grain. No text, no watermark.
 ```
 存成 `B0_keyframe.png`。
 

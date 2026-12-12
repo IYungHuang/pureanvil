@@ -125,6 +125,29 @@ export async function renderHtmlToVideo({
     });
   }
 
+  // macOS can route a clicked link into this Chrome as a new tab. The render tab then
+  // goes hidden, requestAnimationFrame stops firing and the frame never resolves.
+  // Pull the tab back to front when a call stalls, and fail loudly if that doesn't help.
+  async function sendFrame(method, params) {
+    const started = Date.now();
+    const watchdog = setInterval(() => {
+      console.warn(`  [${htmlFile}] ${method} stalled ${((Date.now() - started) / 1000).toFixed(0)}s, bringing tab to front`);
+      send('Page.bringToFront').catch(() => {});
+    }, 3000);
+    let deadline;
+    try {
+      return await Promise.race([
+        send(method, params),
+        new Promise((_, reject) => {
+          deadline = setTimeout(() => reject(new Error(`${method} stalled for 60s in ${htmlFile}`)), 60000);
+        }),
+      ]);
+    } finally {
+      clearInterval(watchdog);
+      clearTimeout(deadline);
+    }
+  }
+
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', {
@@ -164,11 +187,11 @@ export async function renderHtmlToVideo({
   const t0 = Date.now();
   for (let f = 0; f < totalFrames; f++) {
     const t = f / fps;
-    await send('Runtime.evaluate', {
+    await sendFrame('Runtime.evaluate', {
       expression: `(async () => { await window.setTime(${t.toFixed(5)}); await new Promise(r => requestAnimationFrame(() => r())); })()`,
       awaitPromise: true,
     });
-    const shot = await send('Page.captureScreenshot', {
+    const shot = await sendFrame('Page.captureScreenshot', {
       format: 'jpeg',
       quality: 94,
       optimizeForSpeed: true,

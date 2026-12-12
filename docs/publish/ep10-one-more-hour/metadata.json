@@ -1,0 +1,27 @@
+{
+  "title": "訂閱才一千多，5 天衝破 16 萬觀看！拆解純 AI 短片《ONE MORE HOUR》：4 工具配方＋A/B 實測",
+  "description": "一個訂閱才一千多人的小頻道，上傳一部將近五分鐘的純 AI 短片，截至錄影短短五天就衝破 16 萬觀看，是訂閱數的一百多倍。它把貝多芬、達文西、亞歷山大帶進現代音樂廳、客機跟太空站，每個人都只有一小時。\n\n這集拆解《ONE MORE HOUR》公開的 4 個工具和故事排法，老實找出鏡頭裡可能的 AI 破綻，再用 Gemini 跑一輪 A/B 實測：同一段短片，「只給文字」vs「先做定裝圖」，各跑兩次，女主角還會是同一個人嗎？\n\n⏱️ 章節時間軸\n00:00 Hook：一千多訂閱，5 天 16 萬觀看\n00:13 原片試映：太空站與懷錶\n00:23 一句話講完的規則：只借一小時\n00:44 這集看什麼\n01:02 它至少做對兩件事\n01:15 第一件：4 個工具＋一只懷錶，撐住角色一致性\n01:55 原片試映：貝多芬走進現代音樂廳\n02:05 第二件：開頭倒敘，每隔一分鐘一個情緒高點\n02:40 實話時間：放大之後看到的臉部差異\n03:16 這套打法很吃題材\n03:35 現場 A/B 實測｜A 組：只給文字，跑兩次\n04:12 B 組：定裝圖當第一格，跑兩次\n04:37 實測結論：差別在能不能叫出同一個人\n04:57 給創作者的兩個做法\n05:17 不拍片也能抄的開場框架\n05:41 原片連結與下集預告\n\n📋 不拍片也能直接抄（企劃書、提案簡報、社群長文皆適用）：\n「把背景介紹全部往後搬。第一句話先丟出一個具體的時間或資源倒數限制，接著只講三個最有感的痛點轉折。」\n\n📌 資料與畫面來源\n• 原片：《ONE MORE HOUR》，YouTube 頻道 Maya Creates History／Mayagine Labs：https://www.youtube.com/watch?v=yos5oHo9W7Q\n• 引用段落：本集為評論與教學用途引用原片片段，其中 00:13–00:23 與 01:55–02:05 為滿版試映原片畫面與原音，其餘為搭配講解的片段\n• 工具配方：依原片說明欄公開內容；訂閱與觀看數為 2026-12-12 查詢，數字仍會變動\n• A/B 實測：PureAnvil 用 Gemini 影片生成自行製作，兩組各跑兩次，屬小規模實測，非原片內容；原片使用的是 Seedance 2.5\n\n🔗 相關連結\n• 《ONE MORE HOUR》完整原片：https://www.youtube.com/watch?v=yos5oHo9W7Q\n• 訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI\n• 追蹤 Threads（更多 AI 實測筆記）：https://www.threads.com/@pureanvilai\n• PureAnvil 實測專案庫：https://github.com/IYungHuang/pureanvil\n\n#PureAnvil #純AI實測室 #OneMoreHour #AI短片 #AI影片 #NanoBanana #Seedance #Gemini #AI實測",
+  "tags": [
+    "PureAnvil",
+    "純AI實測室",
+    "ONE MORE HOUR",
+    "Maya Creates History",
+    "Mayagine Labs",
+    "AI短片",
+    "AI影片",
+    "AI電影",
+    "AI影片生成",
+    "角色一致性",
+    "Nano Banana",
+    "Seedance 2.5",
+    "Higgsfield",
+    "ElevenLabs Music",
+    "Gemini",
+    "定裝圖",
+    "A/B測試",
+    "AI實測"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-TW",
+  "privacyStatus": "unlisted"
+}

@@ -1,0 +1,67 @@
+{
+  "totalDurationSec": 87.843,
+  "slamEndSec": 40.859,
+  "screening": {
+    "filmSec": 7.4,
+    "durationSec": 5,
+    "startSec": 13.269,
+    "endSec": 18.269
+  },
+  "segments": [
+    {
+      "id": "01_hook_ratio",
+      "scene": "hook",
+      "gapAfter": 0.4,
+      "text": "一個訂閱才一千多人的小頻道，上傳了一部將近五分鐘的純 AI 短片——截至我們錄影，短短五天觀看數衝破十六萬，是訂閱數的一百多倍。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/01_hook_ratio.wav",
+      "durationSec": 12.669,
+      "startSec": 0.2,
+      "endSec": 12.869,
+      "sceneEndSec": 13.269
+    },
+    {
+      "id": "02_hook_rule",
+      "scene": "hook",
+      "gapAfter": 0.4,
+      "text": "看見這開頭沒？什麼背景都不交代，直接把你丟進太空站，鏡頭停在掌心一只懷錶上。說明欄寫明了規則：『這只懷錶只能借出一小時，逾時沒回來，你就從未出生。』背後團隊 Mayagine Labs 也沒藏私，整套純 AI 配方直接公開在說明欄。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/02_hook_rule.wav",
+      "durationSec": 20.79,
+      "startSec": 18.269,
+      "endSec": 39.059,
+      "sceneEndSec": 39.459
+    },
+    {
+      "id": "16_ab_test_a",
+      "scene": "ab",
+      "gapAfter": 0.4,
+      "text": "左邊 A 組只給文字，我們跑了兩次。單看一支，她的臉其實沒跑掉；但把兩次放在一起——第一次是黑色長捲髮、綠色長裙，第二次變成盤髮、黑大衣，根本是兩個不同的人。懷錶也一樣，第一次在中段直接變成一團光，到機場已經看不出是同一只錶。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/16_ab_test_a.wav",
+      "durationSec": 19.615,
+      "startSec": 40.859,
+      "endSec": 60.474,
+      "sceneEndSec": 60.874
+    },
+    {
+      "id": "17_ab_test_b",
+      "scene": "ab",
+      "gapAfter": 0.4,
+      "text": "右邊 B 組先用定裝圖當開場畫面，同樣跑兩次。兩次第一格都是她的臉跟這只懷錶，羅馬數字跟小秒針盤從頭到尾都在，轉場用背影跟過肩鏡。不過兩次都出了同一個包——畫面上的倒數，數字是往上跳的。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/17_ab_test_b.wav",
+      "durationSec": 17.909,
+      "startSec": 60.874,
+      "endSec": 78.783,
+      "sceneEndSec": 79.183
+    },
+    {
+      "id": "23_shorts_outro",
+      "scene": "shorts",
+      "gapAfter": 0.4,
+      "text": "不管拍片還是寫簡報，第一句先丟出一個『倒數限制』，比從背景開始講更容易抓住人！完整拆解看長片。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/23_shorts_outro.wav",
+      "durationSec": 7.66,
+      "startSec": 79.183,
+      "endSec": 86.843,
+      "sceneEndSec": 87.843
+    }
+  ]
+}

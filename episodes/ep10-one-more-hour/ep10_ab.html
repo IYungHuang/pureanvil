@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><title>EP.10 A/B preview</title>
+<link rel="stylesheet" href="/skill-res/crt-lab.css"><style>.crt-counter-label{display:inline-block;padding:6px 16px;background:rgba(11,13,18,.9);color:#F8FAFC;font-size:28px;letter-spacing:.12em}.crt-comms.powered-off{display:none}</style></head>
+<body>
+<div class="crt-stage" id="stage"></div>
+<script src="/skill-res/crt-components.js"></script>
+<script src="/skill-res/crt-runtime.js"></script>
+<script src="subs_align.js"></script>
+<script src="ep10_scene.js"></script>
+<script>
+
+Promise.all([fetch('timeline.json').then(r => r.json()), fetch('amplitude.json').then(r => r.json()), fetch('pauses.json').then(r => r.json()), fetch('chartimes.json').then(r => r.ok ? r.json() : {}).catch(() => ({})), fetch('subs_spoken.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))])
+  .then(([tl, amp, pauses, ct, sp]) => { const cut = tl.segments.find((s) => s.id.startsWith('04')).startSec; window.PART = { from: tl.segments.find((s) => s.id.startsWith('15')).startSec, to: tl.segments.find((s) => s.id.startsWith('17')).sceneEndSec }; return [tl, amp, pauses, ct, sp]; })
+  .then(([tl, amp, pauses, ct, sp]) => (window.PAUSES = pauses) && (window.CHARTIMES = ct) && (window.SPOKEN = sp) && CRT.mount(document.getElementById('stage'), buildScene(tl, amp)));
+</script>
+</body>
+</html>

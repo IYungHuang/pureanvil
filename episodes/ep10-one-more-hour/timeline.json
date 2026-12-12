@@ -1,0 +1,301 @@
+{
+  "longEndSec": 352.748,
+  "totalDurationSec": 361.158,
+  "segments": [
+    {
+      "id": "01_hook_ratio",
+      "scene": "hook",
+      "gapAfter": 0.4,
+      "text": "一個訂閱才一千多人的小頻道，上傳了一部將近五分鐘的純 AI 短片——截至我們錄影，短短五天觀看數衝破十六萬，是訂閱數的一百多倍。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/01_hook_ratio.wav",
+      "durationSec": 12.669,
+      "startSec": 0.2,
+      "endSec": 12.869,
+      "sceneEndSec": 13.269
+    },
+    {
+      "id": "02_hook_rule",
+      "scene": "hook",
+      "gapAfter": 0.4,
+      "text": "看見這開頭沒？什麼背景都不交代，直接把你丟進太空站，鏡頭停在掌心一只懷錶上。說明欄寫明了規則：『這只懷錶只能借出一小時，逾時沒回來，你就從未出生。』背後團隊 Mayagine Labs 也沒藏私，整套純 AI 配方直接公開在說明欄。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/02_hook_rule.wav",
+      "durationSec": 20.79,
+      "startSec": 23.369,
+      "endSec": 44.16,
+      "sceneEndSec": 44.56
+    },
+    {
+      "id": "03_hook_promise",
+      "scene": "hook",
+      "gapAfter": 0.4,
+      "text": "今天我們不吹神話，拆開它用了哪些工具、故事怎麼排，再老實找找鏡頭裡的 AI 破綻；就算你完全不剪片，看到最後也能帶走一個寫簡報或說故事時可以直接套用的開場框架。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/03_hook_promise.wav",
+      "durationSec": 15.09,
+      "startSec": 44.56,
+      "endSec": 59.65,
+      "sceneEndSec": 60.05
+    },
+    {
+      "id": "04_accept_intro",
+      "scene": "accept",
+      "gapAfter": 0.4,
+      "text": "現在網路上 AI 生成的短片越來越多，很多都是三十秒的炫技片段；這部卻是將近五分鐘、有完整故事的作品，還能衝到十六萬觀看。我們的解讀是，它做對了兩件事。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/04_accept_intro.wav",
+      "durationSec": 13.45,
+      "startSec": 60.05,
+      "endSec": 73.5,
+      "sceneEndSec": 73.9
+    },
+    {
+      "id": "05_accept_eras",
+      "scene": "accept",
+      "gapAfter": 0.4,
+      "text": "第一件事，是用四個工具撐住跨時代的角色一致性。主角 Maya 得把三位偉人從燭光昏暗的書房、文藝復興工作坊、巴比倫的臨終病榻，一路帶進現代音樂廳、客機機艙，甚至太空站。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/05_accept_eras.wav",
+      "durationSec": 14.6,
+      "startSec": 73.9,
+      "endSec": 88.5,
+      "sceneEndSec": 88.9
+    },
+    {
+      "id": "06_accept_anchor",
+      "scene": "accept",
+      "gapAfter": 0.4,
+      "text": "說明欄列出的配方是：Nano Banana 做角色和場景，Higgsfield 上的 Seedance 2.5 跑動態，ElevenLabs Music 做配樂，最後進 Premiere Pro 剪接。而那只在每個時代都出現的懷錶，我們認為也順便扛起了視覺錨點的工作。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/06_accept_anchor.wav",
+      "durationSec": 15.78,
+      "startSec": 88.9,
+      "endSec": 104.68,
+      "sceneEndSec": 105.08
+    },
+    {
+      "id": "07_accept_analogy",
+      "scene": "accept",
+      "gapAfter": 0.4,
+      "text": "白話講就像電影裡主角永遠戴著同一頂帽子，只要那個物件一直在，觀眾就比較容易認定『這還是同一個人』。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/07_accept_analogy.wav",
+      "durationSec": 8.31,
+      "startSec": 105.08,
+      "endSec": 113.39,
+      "sceneEndSec": 113.79
+    },
+    {
+      "id": "08_accept_structure",
+      "scene": "accept",
+      "gapAfter": 0.4,
+      "text": "第二件事，是故事的排法。零秒不鋪背景，先把故事後段才會出現的太空站畫面丟出來當鉤子，接著分成三段、每段大約一分鐘，各給一位偉人一個情緒高點。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/08_accept_structure.wav",
+      "durationSec": 12.32,
+      "startSec": 123.79,
+      "endSec": 136.11,
+      "sceneEndSec": 136.51
+    },
+    {
+      "id": "09_accept_peaks",
+      "scene": "accept",
+      "gapAfter": 0.4,
+      "text": "失聰的貝多芬坐進現代音樂廳，看著滿場觀眾起立為他鼓掌；達文西真的搭上飛機飛上天；臨終的亞歷山大從太空看見整顆地球。最後一分多鐘才揭曉：四個小時裡的第四個，是留給她自己的。我們推測，這種每隔一分鐘就換一個高點的節奏，正是它能讓人一路看下去的原因。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/09_accept_peaks.wav",
+      "durationSec": 21.31,
+      "startSec": 136.51,
+      "endSec": 157.82,
+      "sceneEndSec": 158.22
+    },
+    {
+      "id": "10_critique_intro",
+      "scene": "critique",
+      "gapAfter": 0.4,
+      "text": "誇歸誇，把畫面放大、放慢之後，我們還是得講真話。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/10_critique_intro.wav",
+      "durationSec": 5.58,
+      "startSec": 158.22,
+      "endSec": 163.8,
+      "sceneEndSec": 164.2
+    },
+    {
+      "id": "11_critique_drift",
+      "scene": "critique",
+      "gapAfter": 0.4,
+      "text": "第一，把不同時代的特寫並排來看，像客機上那格跟最後廚房那幾格，眉毛的粗細、眼妝跟臉型其實都不太一樣。哭戲跟光線會放大這種差異，所以很難斷定全是 AI 的問題——但如果你是要做系列作品，這就是你一定得自己檢查的地方。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/11_critique_drift.wav",
+      "durationSec": 17.469,
+      "startSec": 164.2,
+      "endSec": 181.669,
+      "sceneEndSec": 182.069
+    },
+    {
+      "id": "12_critique_cover",
+      "scene": "critique",
+      "gapAfter": 0.4,
+      "text": "這部片的鏡頭很常在特寫、背影跟過肩鏡之間輪流切換，再疊上 ElevenLabs Music 做的配樂。不管是不是刻意的，這種拍法都讓觀眾的注意力比較放在情緒上，而不是去檢查細節。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/12_critique_cover.wav",
+      "durationSec": 12.277,
+      "startSec": 182.069,
+      "endSec": 194.346,
+      "sceneEndSec": 194.746
+    },
+    {
+      "id": "13_critique_genre",
+      "scene": "critique",
+      "gapAfter": 0.4,
+      "text": "第二，這種打法很吃題材。偉人加上時間旅行，本身就自帶很高的情緒濃度。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/13_critique_genre.wav",
+      "durationSec": 5.63,
+      "startSec": 194.746,
+      "endSec": 200.377,
+      "sceneEndSec": 200.777
+    },
+    {
+      "id": "14_critique_cafe",
+      "scene": "critique",
+      "gapAfter": 0.4,
+      "text": "如果把同一套配方拿去拍『兩個人在咖啡廳慢慢聊五分鐘』的文戲，少了場景變化跟配樂撐場，AI 演員的表情和對嘴問題，很可能會更容易被看出來。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/14_critique_cafe.wav",
+      "durationSec": 12.033,
+      "startSec": 200.777,
+      "endSec": 212.81,
+      "sceneEndSec": 213.21
+    },
+    {
+      "id": "15_ab_intro",
+      "scene": "ab",
+      "gapAfter": 0.4,
+      "text": "直接拉進機台跑 A/B 實測！同一段『女孩帶著懷錶，把一位古人帶進現代』的短片，用 Gemini 的影片生成各跑幾次，看看有沒有套這套心法差多少。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/15_ab_intro.wav",
+      "durationSec": 9.486,
+      "startSec": 213.21,
+      "endSec": 222.696,
+      "sceneEndSec": 223.096
+    },
+    {
+      "id": "16_ab_test_a",
+      "scene": "ab",
+      "gapAfter": 0.4,
+      "text": "左邊 A 組只給文字，我們跑了兩次。單看一支，她的臉其實沒跑掉；但把兩次放在一起——第一次是黑色長捲髮、綠色長裙，第二次變成盤髮、黑大衣，根本是兩個不同的人。懷錶也一樣，第一次在中段直接變成一團光，到機場已經看不出是同一只錶。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/16_ab_test_a.wav",
+      "durationSec": 19.615,
+      "startSec": 230.096,
+      "endSec": 249.711,
+      "sceneEndSec": 250.111
+    },
+    {
+      "id": "17_ab_test_b",
+      "scene": "ab",
+      "gapAfter": 0.4,
+      "text": "右邊 B 組先用定裝圖當開場畫面，同樣跑兩次。兩次第一格都是她的臉跟這只懷錶，羅馬數字跟小秒針盤從頭到尾都在，轉場用背影跟過肩鏡。不過兩次都出了同一個包——畫面上的倒數，數字是往上跳的。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/17_ab_test_b.wav",
+      "durationSec": 17.909,
+      "startSec": 257.111,
+      "endSec": 275.019,
+      "sceneEndSec": 275.419
+    },
+    {
+      "id": "18_ab_verdict",
+      "scene": "ab",
+      "gapAfter": 0.4,
+      "text": "所以差別不在單一支影片會不會換臉，而在每次能不能叫出同一個人、同一只錶。只做一支短片，純文字也許夠用；但要拍像原片那樣好幾個場景、好幾個鏡頭接起來的作品，定裝圖就是把角色綁住的那條線。各跑兩次只算小規模實測，不過方向跟原片的做法一致。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/18_ab_verdict.wav",
+      "durationSec": 19.561,
+      "startSec": 275.419,
+      "endSec": 294.981,
+      "sceneEndSec": 295.381
+    },
+    {
+      "id": "19_takeaway_creator",
+      "scene": "takeaway",
+      "gapAfter": 0.4,
+      "text": "想做 AI 短片的創作者，可以帶走兩個做法：第一，別只靠文字描述去維持角色長相，幫主角配一件每個鏡頭都會出現的辨識物件，再用首幀圖把它固定下來；第二，開頭別慢慢鋪陳，先給觀眾一個畫面或一條規則，讓他們想知道接下來會怎樣。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/19_takeaway_creator.wav",
+      "durationSec": 19.96,
+      "startSec": 295.381,
+      "endSec": 315.341,
+      "sceneEndSec": 315.741
+    },
+    {
+      "id": "20_takeaway_everyone",
+      "scene": "takeaway",
+      "gapAfter": 0.4,
+      "text": "那如果你平常根本不拍片，只是要用 AI 寫企劃書、做提案簡報，或是幫社群寫長文，明天直接偷走這招敘事結構：把『背景介紹』全部往後搬，第一句話就丟出一個具體的『時間或資源倒數限制』。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/20_takeaway_everyone.wav",
+      "durationSec": 14.348,
+      "startSec": 315.741,
+      "endSec": 330.088,
+      "sceneEndSec": 330.488
+    },
+    {
+      "id": "21_takeaway_example",
+      "scene": "takeaway",
+      "gapAfter": 0.4,
+      "text": "例如『這套流程只剩七天可以重構』，接著只講三個最有感的痛點轉折。比起從背景開始講，這樣更容易讓人想聽下去。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/21_takeaway_example.wav",
+      "durationSec": 8.29,
+      "startSec": 330.488,
+      "endSec": 338.778,
+      "sceneEndSec": 339.178
+    },
+    {
+      "id": "22_cta",
+      "scene": "cta",
+      "gapAfter": 0.4,
+      "text": "《ONE MORE HOUR》原片連結我放在資訊欄，去支持一下這個訂閱才一千多、卻敢拍五分鐘穿越劇的小團隊；喜歡我們 2.0 新機台跟電影全螢幕試映模式的話，記得訂閱 PureAnvil，我們下集繼續上鐵砧！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/22_cta.wav",
+      "durationSec": 13.17,
+      "startSec": 339.178,
+      "endSec": 352.348,
+      "sceneEndSec": 352.748
+    },
+    {
+      "id": "23_shorts_outro",
+      "scene": "shorts",
+      "gapAfter": 0.4,
+      "text": "不管拍片還是寫簡報，第一句先丟出一個『倒數限制』，比從背景開始講更容易抓住人！完整拆解看長片。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep10-one-more-hour/audio/23_shorts_outro.wav",
+      "durationSec": 7.66,
+      "startSec": 352.748,
+      "endSec": 360.408,
+      "sceneEndSec": 360.808
+    }
+  ],
+  "screenings": [
+    {
+      "id": "SCREEN_S1",
+      "scene": "screen",
+      "screening": true,
+      "note": "(試映窗 12s：原片 0:00–0:12 太空站倒敘＋掌心懷錶特寫，無口播)",
+      "durationSec": 10.1,
+      "startSec": 13.269,
+      "endSec": 23.369,
+      "sceneEndSec": 23.369
+    },
+    {
+      "id": "SCREEN_S2",
+      "scene": "screen",
+      "screening": true,
+      "note": "(試映窗 10s：貝多芬在現代音樂廳，原片約 0:30–1:20 間挑 10s，無口播)",
+      "durationSec": 10,
+      "startSec": 113.79,
+      "endSec": 123.79,
+      "sceneEndSec": 123.79
+    },
+    {
+      "id": "SCREEN_S3A",
+      "scene": "screen",
+      "screening": true,
+      "note": "(試映窗 7s：A1／A2 並排，兩次是不同的女主角；A1 懷錶變光團，原音)",
+      "durationSec": 7,
+      "startSec": 223.096,
+      "endSec": 230.096,
+      "sceneEndSec": 230.096
+    },
+    {
+      "id": "SCREEN_S3B",
+      "scene": "screen",
+      "screening": true,
+      "note": "(試映窗 7s：定裝圖＋B1／B2 並排，同一人同一錶；含倒數往上跳那格，原音)",
+      "durationSec": 7,
+      "startSec": 250.111,
+      "endSec": 257.111,
+      "sceneEndSec": 257.111
+    }
+  ]
+}

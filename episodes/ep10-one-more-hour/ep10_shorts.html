@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><title>EP.10 shorts</title>
+<link rel="stylesheet" href="/skill-res/crt-lab.css"><style>.crt-counter-label{display:inline-block;padding:6px 16px;background:rgba(11,13,18,.9);color:#F8FAFC;font-size:30px;letter-spacing:.08em;white-space:nowrap}.crt-comms.powered-off{display:none}</style></head>
+<body>
+<div class="crt-stage vertical" id="stage"></div>
+<script src="/skill-res/crt-components.js"></script>
+<script src="/skill-res/crt-runtime.js"></script>
+<script src="subs_align.js"></script>
+<script src="ep10_scene.js"></script>
+<script src="ep10_shorts_scene.js"></script>
+<script>
+Promise.all(['timeline_shorts', 'amplitude', 'pauses', 'chartimes', 'subs_spoken'].map((f) => fetch(`${f}.json`).then((r) => r.json())))
+  .then(([tl, amp, pauses, ct, sp]) => { Object.assign(window, { PAUSES: pauses, CHARTIMES: ct, SPOKEN: sp }); CRT.mount(document.getElementById('stage'), buildShorts(tl, amp)); });
+</script>
+</body>
+</html>

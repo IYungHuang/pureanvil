@@ -23,6 +23,10 @@
 | 2026-12-13 | **Strange Loops: GEB** | App | Synthia Cipher（HN `synthiacipher` / Signal & Noise） | GPT-6.3 Astra `effort=max` 單一 Prompt（$10.12、38m）產出 6m22s 程式渲染科普片＋6 個互動實驗室，內建對比 Gemini | One-shot 驗收導向 Prompt 拆解 ／ App 備選 | 待觀察（2026-12-13 已驗證[專案頁](https://www.signalandnoise.email/projects/geb-astra/)在線；無完整 repo、與 EP.09 略近） | — |
 | 2026-12-13 | **GREEN ROOM** | Video | RiffLogic（YT `@RiffLogic` / X `@rifflogic`） | Higgsfield Seedance 2.0 單一房間空景底圖＋角色表＋尾幀接龍（last-frame chaining）＋大場面全交牆外原生音效 | **影片類首推**（反奇觀減法 AI 電影結構學） | 待觀察（2026-12-13 已驗證 [YouTube](https://www.youtube.com/watch?v=Qiva5_T34Pg) 在線，83s） | — |
 | 2026-12-13 | **These Sunglasses Show the Other You (Still Here)** | Video | VanishingFilm（YT `@VanishingFilm`） | Soul 2.0 ＋ Seedream 5 Pro 定角 ＋ Happy Wan 影音同源 ＋ Suno，墨鏡內外冷暖色差隔離平行現實 | 色彩敘事隔離 ／ Video 備選 | 待觀察（2026-12-13 已驗證 [YouTube](https://www.youtube.com/watch?v=OXXIxGFdg2k) 在線，110s） | — |
+| 2026-12-13 | **海岸物理沙盒（未命名）** | App | `u/fatboi_mcfatface`（水文學家，r/ClaudeCode、r/vibecoding，2026-12-09） | Claude Code 從 CLI 驅動 Unity（編譯、跑遊戲內測試、讀 Log 與截圖自修）＋ 無頭 Blender Python 產 3D 模型；13 週、3,300 次 commit；768 網格 GPU 淺水波、潮汐暴潮、沉積物搬運、懸崖侵蝕；A/B/A/B 交替幀時跑分並等筆電 GPU 降溫，17ms/20ms 尖峰壓到 1–2ms；貼圖與音效用資產包 | 本期 Top 1 ／ 程式類候選 | 待查證（挖礦特報轉述，原串、數字、作品名都還沒核對） | — |
+| 2026-12-13 | **1999 燃油鍋爐智慧化改造** | App | `u/Alternative-Bad-4237`（r/vibecoding，2026-12-09） | 拍電路板與銘牌照給 AI Coding Agent（模型未公開），ESP32 接 2 條線走 CAN 匯流排；暖氣曲線 75°C → 62°C、修好熱水長期 39°C 的退伍軍人菌風險；保留原裝壁掛遙控器當硬體備援 | 多模態 Vibe Coding 走進實體硬體 ／ 程式類候選 | 待查證（挖礦特報轉述；模型未公開） | — |
+| 2026-12-13 | **Locker** | Video | Akzhol（YT `Akzhol made it`） | Seedance 2.5 ＋ Higgsfield（Higgsfield Talent Contest 參賽）；7 分鐘許願置物櫃奇幻寓言、主角與分身同框；據轉述 13.6 萬觀看；配音、配樂、剪輯工具未公開 | 長片角色／分身一致性 ／ 影片類候選 | 待查證（Curious Refuge 2026-12-11 收錄，挖礦特報轉述） | — |
+| 2026-12-13 | **FUSHEKI** | Video | Anthony Frangous（IG／TikTok `@afrangous`，`@drimtale` 製作） | 賽普勒斯老司機載神祕阿嬤 5 分鐘狂飆的動作喜劇；模型與後製工具未公開；正籌備 Chapter 2 | 喜劇節奏＋地域文化 ／ 影片類候選 | 待查證（Curious Refuge 2026-12-11 收錄；配方未公開） | — |
 
 ---
 
@@ -42,3 +46,7 @@
 | `sebazooka` (`@tesseroo`) | Arcay | Show HN / X | 待留言 | 英文技術提問已備妥（$169 vs $2.57 Token 邊際報酬與 AFK 去抖動） |
 | `Maya Creates History` (Mayagine Labs) | ONE MORE HOUR | YouTube | 待觀察 | 624 訂閱極早期爆款工作室，高回覆機率 |
 | André Frélicot (`u/AndreFrelicot`) | RogueSplit | Reddit `r/vibecoding` / Babylon.js 論壇 | 不追蹤 | 英文提問：無頭機器人怎麼跑、`src/core` 邊界有沒有用 lint／CI 強制 |
+| `u/fatboi_mcfatface` | 海岸物理沙盒 | Reddit `r/ClaudeCode` | 待查證 | 英文提問已備妥（遊戲內測試截圖怎麼安排鏡頭／診斷疊圖，避免 Claude 誤判細微水文錯誤），存於 2026-12-13 挖礦特報 |
+| `u/Alternative-Bad-4237` | 1999 燃油鍋爐改造 | Reddit `r/vibecoding` | 待查證 | — |
+| Akzhol (`Akzhol made it`) | Locker | YouTube | 待查證 | — |
+| Anthony Frangous (`@afrangous`) | FUSHEKI | IG / TikTok / YouTube | 待查證 | 正籌備 Chapter 2，適合早期互動 |

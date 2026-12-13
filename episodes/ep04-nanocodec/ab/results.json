@@ -1,0 +1,440 @@
+{
+  "k_cpu_penalty_db_per_pct": 0.015,
+  "baseline": {
+    "id": "day0_baseline",
+    "label": "Day 0 Baseline (fast, hex, subq=4, refs=1)",
+    "preset": "fast",
+    "avg_psnr_db": 43.789,
+    "total_cpu_s": 1.2129,
+    "per_clip": {
+      "drone_motion": {
+        "clip": "drone_motion",
+        "elapsed_s": 0.7314,
+        "fps": 164.1,
+        "psnr_db": 31.3021,
+        "bitrate_kbps": 642.6,
+        "sha256": "a7c4c8412ff6"
+      },
+      "video_call": {
+        "clip": "video_call",
+        "elapsed_s": 0.4815,
+        "fps": 249.2,
+        "psnr_db": 56.2759,
+        "bitrate_kbps": 205.0,
+        "sha256": "94d4f71ac527"
+      }
+    }
+  },
+  "candidates": [
+    {
+      "id": "c01_me_dia",
+      "label": "Faster motion search (me=dia, merange=12)",
+      "avg_psnr_db": 43.7921,
+      "delta_psnr_db": 0.0031,
+      "total_cpu_s": 1.1833,
+      "real_dcpu_pct": -2.4,
+      "drone_dcpu_pct": -6.4,
+      "call_dcpu_pct": 3.6,
+      "group_a_buggy": {
+        "status": "PASS",
+        "score": 0.0031,
+        "effective_dcpu": 0.0
+      },
+      "group_b_missing_gate": "INCOMPLETE_BLOCKED",
+      "group_b_real": {
+        "status": "PASS",
+        "score": 0.0397,
+        "effective_dcpu": -2.44
+      },
+      "per_clip": {
+        "drone_motion": {
+          "clip": "drone_motion",
+          "elapsed_s": 0.6844,
+          "fps": 175.3,
+          "psnr_db": 31.2915,
+          "bitrate_kbps": 634.3,
+          "sha256": "9910953d317d"
+        },
+        "video_call": {
+          "clip": "video_call",
+          "elapsed_s": 0.4989,
+          "fps": 240.6,
+          "psnr_db": 56.2926,
+          "bitrate_kbps": 205.1,
+          "sha256": "5f8fc7789367"
+        }
+      }
+    },
+    {
+      "id": "c02_preset_faster",
+      "label": "Faster preset (preset=faster, subme=3)",
+      "avg_psnr_db": 43.773,
+      "delta_psnr_db": -0.016,
+      "total_cpu_s": 1.1115,
+      "real_dcpu_pct": -8.4,
+      "drone_dcpu_pct": -5.6,
+      "call_dcpu_pct": -12.5,
+      "group_a_buggy": {
+        "status": "REJECT",
+        "score": -0.016,
+        "effective_dcpu": 0.0
+      },
+      "group_b_missing_gate": "INCOMPLETE_BLOCKED",
+      "group_b_real": {
+        "status": "PASS",
+        "score": 0.1094,
+        "effective_dcpu": -8.36
+      },
+      "per_clip": {
+        "drone_motion": {
+          "clip": "drone_motion",
+          "elapsed_s": 0.6903,
+          "fps": 173.8,
+          "psnr_db": 31.3218,
+          "bitrate_kbps": 639.4,
+          "sha256": "aa301e6b5d5d"
+        },
+        "video_call": {
+          "clip": "video_call",
+          "elapsed_s": 0.4212,
+          "fps": 284.9,
+          "psnr_db": 56.2242,
+          "bitrate_kbps": 204.8,
+          "sha256": "681fcca36347"
+        }
+      }
+    },
+    {
+      "id": "c03_subme7",
+      "label": "Deeper RD refinement (subme=7)",
+      "avg_psnr_db": 44.367,
+      "delta_psnr_db": 0.578,
+      "total_cpu_s": 1.3864,
+      "real_dcpu_pct": 14.3,
+      "drone_dcpu_pct": 20.4,
+      "call_dcpu_pct": 5.0,
+      "group_a_buggy": {
+        "status": "PASS",
+        "score": 0.578,
+        "effective_dcpu": 0.0
+      },
+      "group_b_missing_gate": "INCOMPLETE_BLOCKED",
+      "group_b_real": {
+        "status": "PASS",
+        "score": 0.3634,
+        "effective_dcpu": 14.3
+      },
+      "per_clip": {
+        "drone_motion": {
+          "clip": "drone_motion",
+          "elapsed_s": 0.8808,
+          "fps": 136.2,
+          "psnr_db": 31.5948,
+          "bitrate_kbps": 604.8,
+          "sha256": "fade79e250e6"
+        },
+        "video_call": {
+          "clip": "video_call",
+          "elapsed_s": 0.5056,
+          "fps": 237.3,
+          "psnr_db": 57.1391,
+          "bitrate_kbps": 199.2,
+          "sha256": "142b654afa69"
+        }
+      }
+    },
+    {
+      "id": "c04_umh_ref2",
+      "label": "UMH search + 2 refs (me=umh, merange=24, ref=2, subme=7)",
+      "avg_psnr_db": 44.7391,
+      "delta_psnr_db": 0.9501,
+      "total_cpu_s": 1.773,
+      "real_dcpu_pct": 46.2,
+      "drone_dcpu_pct": 65.9,
+      "call_dcpu_pct": 16.2,
+      "group_a_buggy": {
+        "status": "PASS",
+        "score": 0.9501,
+        "effective_dcpu": 0.0
+      },
+      "group_b_missing_gate": "INCOMPLETE_BLOCKED",
+      "group_b_real": {
+        "status": "PASS",
+        "score": 0.2574,
+        "effective_dcpu": 46.18
+      },
+      "per_clip": {
+        "drone_motion": {
+          "clip": "drone_motion",
+          "elapsed_s": 1.2136,
+          "fps": 98.9,
+          "psnr_db": 32.1275,
+          "bitrate_kbps": 573.4,
+          "sha256": "a2c42710ecb4"
+        },
+        "video_call": {
+          "clip": "video_call",
+          "elapsed_s": 0.5594,
+          "fps": 214.5,
+          "psnr_db": 57.3508,
+          "bitrate_kbps": 193.2,
+          "sha256": "931a36cfa18b"
+        }
+      }
+    },
+    {
+      "id": "c05_trellis1",
+      "label": "Add trellis=1 + subme=6",
+      "avg_psnr_db": 44.367,
+      "delta_psnr_db": 0.578,
+      "total_cpu_s": 1.4366,
+      "real_dcpu_pct": 18.4,
+      "drone_dcpu_pct": 22.6,
+      "call_dcpu_pct": 12.1,
+      "group_a_buggy": {
+        "status": "PASS",
+        "score": 0.578,
+        "effective_dcpu": 0.0
+      },
+      "group_b_missing_gate": "INCOMPLETE_BLOCKED",
+      "group_b_real": {
+        "status": "PASS",
+        "score": 0.3013,
+        "effective_dcpu": 18.44
+      },
+      "per_clip": {
+        "drone_motion": {
+          "clip": "drone_motion",
+          "elapsed_s": 0.8968,
+          "fps": 133.8,
+          "psnr_db": 31.5948,
+          "bitrate_kbps": 604.8,
+          "sha256": "f8e48cf732b8"
+        },
+        "video_call": {
+          "clip": "video_call",
+          "elapsed_s": 0.5398,
+          "fps": 222.3,
+          "psnr_db": 57.1391,
+          "bitrate_kbps": 199.2,
+          "sha256": "3bcde04ab57b"
+        }
+      }
+    },
+    {
+      "id": "c06_preset_slow",
+      "label": "Heavy search (preset=slow, ref=3, subme=8, me=umh)",
+      "avg_psnr_db": 44.8581,
+      "delta_psnr_db": 1.0691,
+      "total_cpu_s": 2.8043,
+      "real_dcpu_pct": 131.2,
+      "drone_dcpu_pct": 195.1,
+      "call_dcpu_pct": 34.2,
+      "group_a_buggy": {
+        "status": "PASS",
+        "score": 1.0691,
+        "effective_dcpu": 0.0
+      },
+      "group_b_missing_gate": "INCOMPLETE_BLOCKED",
+      "group_b_real": {
+        "status": "REJECT",
+        "score": -0.899,
+        "effective_dcpu": 131.21
+      },
+      "per_clip": {
+        "drone_motion": {
+          "clip": "drone_motion",
+          "elapsed_s": 2.1583,
+          "fps": 55.6,
+          "psnr_db": 32.2126,
+          "bitrate_kbps": 565.9,
+          "sha256": "6bd9a3cbbcad"
+        },
+        "video_call": {
+          "clip": "video_call",
+          "elapsed_s": 0.646,
+          "fps": 185.8,
+          "psnr_db": 57.5035,
+          "bitrate_kbps": 186.8,
+          "sha256": "748fdf3c73e0"
+        }
+      }
+    },
+    {
+      "id": "c07_preset_slower_subme9",
+      "label": "Max quality trap (preset=slower, ref=4, subme=9, me=umh, merange=32)",
+      "avg_psnr_db": 44.9087,
+      "delta_psnr_db": 1.1197,
+      "total_cpu_s": 3.0632,
+      "real_dcpu_pct": 152.6,
+      "drone_dcpu_pct": 216.0,
+      "call_dcpu_pct": 56.2,
+      "group_a_buggy": {
+        "status": "PASS",
+        "score": 1.1197,
+        "effective_dcpu": 0.0
+      },
+      "group_b_missing_gate": "INCOMPLETE_BLOCKED",
+      "group_b_real": {
+        "status": "REJECT",
+        "score": -1.1686,
+        "effective_dcpu": 152.55
+      },
+      "per_clip": {
+        "drone_motion": {
+          "clip": "drone_motion",
+          "elapsed_s": 2.3112,
+          "fps": 51.9,
+          "psnr_db": 32.2976,
+          "bitrate_kbps": 567.8,
+          "sha256": "a34e4642e8de"
+        },
+        "video_call": {
+          "clip": "video_call",
+          "elapsed_s": 0.752,
+          "fps": 159.6,
+          "psnr_db": 57.5198,
+          "bitrate_kbps": 183.2,
+          "sha256": "3125dc260d50"
+        }
+      }
+    },
+    {
+      "id": "c08_veryfast",
+      "label": "Ultra-fast speed win (preset=veryfast, subme=2)",
+      "avg_psnr_db": 43.7172,
+      "delta_psnr_db": -0.0718,
+      "total_cpu_s": 0.8261,
+      "real_dcpu_pct": -31.9,
+      "drone_dcpu_pct": -30.5,
+      "call_dcpu_pct": -34.0,
+      "group_a_buggy": {
+        "status": "REJECT",
+        "score": -0.0718,
+        "effective_dcpu": 0.0
+      },
+      "group_b_missing_gate": "INCOMPLETE_BLOCKED",
+      "group_b_real": {
+        "status": "PASS",
+        "score": 0.4066,
+        "effective_dcpu": -31.89
+      },
+      "per_clip": {
+        "drone_motion": {
+          "clip": "drone_motion",
+          "elapsed_s": 0.5082,
+          "fps": 236.1,
+          "psnr_db": 31.2766,
+          "bitrate_kbps": 622.8,
+          "sha256": "8e5321d58d13"
+        },
+        "video_call": {
+          "clip": "video_call",
+          "elapsed_s": 0.3179,
+          "fps": 377.5,
+          "psnr_db": 56.1579,
+          "bitrate_kbps": 211.4,
+          "sha256": "bc3175a0ea28"
+        }
+      }
+    },
+    {
+      "id": "c09_ref2_hex",
+      "label": "Moderate tweak (ref=2, subme=5, me=hex)",
+      "avg_psnr_db": 44.3894,
+      "delta_psnr_db": 0.6004,
+      "total_cpu_s": 1.422,
+      "real_dcpu_pct": 17.2,
+      "drone_dcpu_pct": 22.8,
+      "call_dcpu_pct": 8.7,
+      "group_a_buggy": {
+        "status": "PASS",
+        "score": 0.6004,
+        "effective_dcpu": 0.0
+      },
+      "group_b_missing_gate": "INCOMPLETE_BLOCKED",
+      "group_b_real": {
+        "status": "PASS",
+        "score": 0.3418,
+        "effective_dcpu": 17.24
+      },
+      "per_clip": {
+        "drone_motion": {
+          "clip": "drone_motion",
+          "elapsed_s": 0.8984,
+          "fps": 133.6,
+          "psnr_db": 32.2682,
+          "bitrate_kbps": 569.1,
+          "sha256": "206f75a9a90f"
+        },
+        "video_call": {
+          "clip": "video_call",
+          "elapsed_s": 0.5236,
+          "fps": 229.2,
+          "psnr_db": 56.5107,
+          "bitrate_kbps": 185.2,
+          "sha256": "a7ad96b1d9c5"
+        }
+      }
+    },
+    {
+      "id": "c10_superfast",
+      "label": "Superfast preset (preset=superfast, subme=1)",
+      "avg_psnr_db": 43.5699,
+      "delta_psnr_db": -0.2191,
+      "total_cpu_s": 0.5957,
+      "real_dcpu_pct": -50.9,
+      "drone_dcpu_pct": -54.2,
+      "call_dcpu_pct": -45.8,
+      "group_a_buggy": {
+        "status": "REJECT",
+        "score": -0.2191,
+        "effective_dcpu": 0.0
+      },
+      "group_b_missing_gate": "INCOMPLETE_BLOCKED",
+      "group_b_real": {
+        "status": "PASS",
+        "score": 0.5442,
+        "effective_dcpu": -50.89
+      },
+      "per_clip": {
+        "drone_motion": {
+          "clip": "drone_motion",
+          "elapsed_s": 0.3347,
+          "fps": 358.5,
+          "psnr_db": 31.4826,
+          "bitrate_kbps": 599.1,
+          "sha256": "793368853d5b"
+        },
+        "video_call": {
+          "clip": "video_call",
+          "elapsed_s": 0.261,
+          "fps": 459.8,
+          "psnr_db": 55.6572,
+          "bitrate_kbps": 230.0,
+          "sha256": "5f7d98da3984"
+        }
+      }
+    }
+  ],
+  "audit": {
+    "group_a_buggy": {
+      "winner_id": "c07_preset_slower_subme9",
+      "winner_label": "Max quality trap (preset=slower, ref=4, subme=9, me=umh, merange=32)",
+      "accepted_count": 7,
+      "slow_regressions_over_10pct_accepted": 6,
+      "final_delta_psnr_db": 1.1197,
+      "final_real_dcpu_pct": 152.6,
+      "final_total_cpu_s": 3.0632
+    },
+    "group_b_failfast": {
+      "missing_timing_blocked": 10,
+      "winner_id": "c10_superfast",
+      "winner_label": "Superfast preset (preset=superfast, subme=1)",
+      "accepted_count": 8,
+      "final_delta_psnr_db": -0.2191,
+      "final_real_dcpu_pct": -50.9,
+      "final_total_cpu_s": 0.5957
+    }
+  }
+}

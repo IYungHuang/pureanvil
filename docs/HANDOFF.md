@@ -66,7 +66,7 @@
 
 | 集數 | 類型 | A/B 題目 | 已備好 | 使用者要準備 |
 | :--- | :--- | :--- | :--- | :--- |
-| **EP.04《Sonular》** | App | 記帳儀表板：一次全做 vs 單模組積木 | 僅腳本（**2026-12-13 擱置**：GitHub 404、`sonular.app` 下線） | — |
+| **EP.04《nanocodec》**（原《Sonular》擱置） | App | 自動優化評分護欄：`dcpu or 0.0` 寬鬆缺值 vs 嚴格 fail-fast 同次雙量測 | 三件套腳本（2.0 CRT＋鐵砧三指標燈號）＋本機 FFmpeg 真實 A/B 實測（`episodes/ep04-nanocodec/ab/results.json`） | 審稿後切段錄配音、錄 Live Demo 畫面 |
 | **EP.05《SPIN CYCLE》** | Video | 洗衣店鏡頭：硬塞動態 vs 靜圖慢推 | 腳本＋11 段切段、配音稿、素材 prompt（`episodes/ep05-spin-cycle/`） | 配音、1 支 A 組影片、2 張 B 組靜圖、原片連結或錄影 |
 | **EP.06《Never Ask A Fish for More》** | Video | 三鏡頭：不鎖服裝 vs 黃雨衣＋天氣遞進 | 僅腳本 | 配音、A/B 各 3 鏡、原片連結或錄影 |
 | **EP.07《The Unknown Sender》** | Video | 驚悚橋段：正臉長鏡頭 vs 切視角＋斷音 | 僅腳本 | 配音、A/B 影片、原片連結或錄影 |
@@ -81,14 +81,14 @@
   4. **Video 備選**：**`These Sunglasses Show the Other You (Still Here)`**（VanishingFilm，[YouTube](https://www.youtube.com/watch?v=OXXIxGFdg2k)，110s）— Soul 2.0 ＋ Seedream 5 Pro ＋ Happy Wan 影音同源，墨鏡冷暖色差敘事。
 
 **下次從這裡開始：**
-1. 先向使用者確認方向：**用 `nanocodec` 頂替 EP.04**，或是**先拍已排定的 EP.05《SPIN CYCLE》**（並順便核對 EP.05–08 來源狀態）。
-2. 若拍 `nanocodec`：深讀 `README.md`、`docs/three-days.md`、`docs/FAQ.md` 與 Demo 頁 → 設計並真跑「有漏洞自動評分（缺值當 0）vs. 嚴格 fail-fast 評分」A/B 實驗 → 撰寫 EP.04 腳本（畫面風格再與使用者確認 1.0 或 2.0）。
+1. **EP.04《nanocodec》製作中（2026-12-13 使用者已拍板頂替 EP.04，採 2.0 CRT 風格）**：已完成第一手文件深讀、本機 FFmpeg A/B 壓力測試（`+152.6%` vs `-50.9%`），以及三件套腳本（`docs/youtube/youtube-04-nanocodec.md`、`docs/shorts/shorts-04-nanocodec.md`、`docs/threads/threads-04-nanocodec.md`）。下一步：使用者審閱腳本 → 產出切段配音稿（`episodes/ep04-nanocodec/voice_prompts.md`）與素材清單 → 錄配音＋錄 Live Demo 畫面 → 進入渲染。
+2. EP.04 推進錄音的同時，可接續處理已排定的 EP.05《SPIN CYCLE》（並核對 EP.05–08 原作來源狀態）。
 
 ### 開拍前必做
 1. **腳本裡的 A/B「結果」是實測前就寫好的**，例如 EP.08「十秒內抓出競態漏洞」、EP.04「圖表直接白畫面」。要先真的跑，再依實際結果改口播；結果不如預期也照實寫。EP.10 就是這樣改的。
 2. **回原作頁查證**：五集腳本是 12-07 寫的，作者、數字、工具、片長都要重核，並補上原作連結（這五集的腳本和 Threads 草稿都還沒有連結）。
 3. **口播改口語**：使用者覺得舊稿像機器人在念。改成自然的台灣口語，可加語助詞、用短句。使用者錄音時改詞是刻意的，字幕跟著音檔走。
-4. **畫面風格（2026-12-13 使用者決定）**：EP.04 維持原本 1.0 風格，不換；EP.05 改用 2.0 CRT，舊腳本的分鏡要跟著改。EP.06–08 未定。 片頭照現有規則（`render_stinger.mjs --style auto`）：EP.04 用 classic 經典鐵砧、EP.05 用 crt 像素工匠。
+4. **畫面風格（2026-12-13 使用者決定）**：EP.04 改用 `nanocodec` 後同步改採 **2.0 CRT**（含 `434d293` 鐵砧三指標燈號元件）；EP.05 也用 **2.0 CRT**，舊腳本的分鏡要跟著改。EP.06–08 未定。片頭：EP.04 與 EP.05 皆用 `crt` 像素工匠。
 5. **時序用語**：這幾集會在 EP.10 之後才上片。EP.05 寫「前一支《REDDOOR》」之類的說法要改；「下一集」也別講死。
 
 ### 製作流程（直接沿用 EP.10，`episodes/ep10-one-more-hour/`）

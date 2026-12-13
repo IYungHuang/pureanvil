@@ -35,7 +35,7 @@ description: >-
 - **視覺組件樣式與參考手冊**：
   - [resources/pureanvil-stage.css](./resources/pureanvil-stage.css)：PureAnvil 16:9 / 9:16 共用視覺說明組件 CSS 樣式庫。
   - [references/manual-web-workflow.md](./references/manual-web-workflow.md)：**必讀（省 API 額度）**——Google AI Studio 網頁版 Speech（`Puck` 音色設定）、Gemini / AI Studio 生圖生影投遞規範、Flow Music BGM 提示詞與混音流程。
-  - [references/ui-components-guide.md](./references/ui-components-guide.md)：**必讀（組裝畫面用）**——影片中所有「視覺說明組件」（實機框、架構護欄流程圖、批評標籤卡、VS Code 實測舞台、白話災情卡、A/B 對比卡、訂閱導流卡、白話萬用咒語卡＋白話類比膠囊、安全區字幕）的 HTML 寫法與防重疊鐵律。
+  - [references/ui-components-guide.md](./references/ui-components-guide.md)：**必讀（組裝畫面用）**——影片中所有「視覺說明組件」（實機框、架構護欄流程圖、批評標籤卡、VS Code 實測舞台、白話災情卡、A/B 對比卡、訂閱導流卡、白話萬用咒語卡＋白話類比膠囊、鐵砧三指標體檢卡、安全區字幕）的 HTML 寫法與防重疊鐵律。
   - **完整舞台實作範例（`examples/ep01-lest/`）**：[shorts-9x16.html](./examples/ep01-lest/shorts-9x16.html)、[youtube-chapters1to3-16x9.html](./examples/ep01-lest/youtube-chapters1to3-16x9.html)、[youtube-ab-16x9.html](./examples/ep01-lest/youtube-ab-16x9.html)、[youtube-chapter5-cta-16x9.html](./examples/ep01-lest/youtube-chapter5-cta-16x9.html)。
 
 ---
@@ -99,7 +99,7 @@ python3 .agents/skills/pureanvil-video-producer/scripts/asr_check.py <workdir>
 - 之後任何一段重錄，都要重跑 `asr_check.py` 再渲染。
 
 ### Stage 3｜組裝 HTML 視覺說明組件舞台
-1. 讀取 [references/ui-components-guide.md](./references/ui-components-guide.md) 與 `<workdir>/timeline.json` 的真實秒數，建立舞台 HTML（引用 [resources/pureanvil-stage.css](./resources/pureanvil-stage.css)），並於技術護欄／片尾總結嵌入 `.pa-analogy-pill`（白話類比膠囊）與 `.pa-prompt-recipe`（白話萬用咒語卡），照顧非工程師觀眾。
+1. 讀取 [references/ui-components-guide.md](./references/ui-components-guide.md) 與 `<workdir>/timeline.json` 的真實秒數，建立舞台 HTML（引用 [resources/pureanvil-stage.css](./resources/pureanvil-stage.css)），於 Peer Review / 現實代價段落嵌入 `.pa-anvil-audit`（鐵砧三指標體檢卡：`🔴 純抽卡 / 🟡 半可控 / 🟢 可複用`），並於技術護欄／片尾總結嵌入 `.pa-analogy-pill`（白話類比膠囊）與 `.pa-prompt-recipe`（白話萬用咒語卡），照顧非工程師觀眾。
 2. 舞台必須實作 `window.setTime = async function(t)`：所有動畫、字卡點亮、程式碼 Diff、終端機紅綠燈與底部字幕皆須為 **`t` 的純函數（Deterministic）**，嚴禁依賴 `setInterval` 或即時 CSS transition，確保逐幀截圖 100% 精準。
 3. **安全區鐵律**：
    - `9:16 Shorts (1080×1920)`：字幕置於 `bottom: 350px`，核心組件置於 `top: 170px .. 1420px`（避開 Shorts 底部標題／關聯影片列與右側按讚列）。

@@ -19,7 +19,7 @@ PureAnvil 影片中的所有動態圖卡、程式碼編輯器、終端機紅綠�
 
 ---
 
-## 二、10 大標準視覺說明組件清單（引用 `pureanvil-stage.css`）
+## 二、11 大標準視覺說明組件清單（引用 `pureanvil-stage.css`）
 
 ### 1. 品牌頂欄與進度膠囊（`.pa-topbar` / `.pa-brand-pill` / `.pa-step-pills`）
 - **用途**：固定在畫面頂部，建立頻道識別度，並讓觀眾隨時知道現在講到哪一段（例：`1. 開場實機` → `2. 硬核護欄` → `3. 現實代價` → `4. A/B 實測` → `5. 實戰總結`）。
@@ -55,8 +55,12 @@ PureAnvil 影片中的所有動態圖卡、程式碼編輯器、終端機紅綠�
 - **用途**：長片片尾依序點亮 2–3 條明天就能抄的實戰法則，右側或下方嵌入 `docs/assets/pureanvil-avatar.png` 品牌頭貼、實玩小視窗與訂閱／留言互動提問；Shorts 版則加上動態上下跳動箭頭 `Math.sin(t * 9) * 14` 指向底部「關聯影片」。
 
 ### 10. 截圖即用｜白話萬用咒語卡（`.pa-prompt-recipe`）＋ 白話類比膠囊（`.pa-analogy-pill`）
-- **用途**：專為非工程背景的 AI 愛好者設計「任意門」。`.pa-analogy-pill` 嵌在技術護欄／架構卡底部，用半句生活經驗翻譯專有名詞；`.pa-prompt-recipe`（含 `.pa-recipe-badge`、`.pa-recipe-title`、`.pa-recipe-box`、`.pa-recipe-tip`）則於 A/B 實測或片尾總結右側並列呈現，印出「暫停截圖就能直接複製貼進 ChatGPT / Claude / Gemini 的中文萬用咒語」，讓不寫程式的觀眾也能帶著具體做法離開。
+- **用途**：專為非工程背景的 AI 愛好者設計「任意門」。`.pa-analogy-pill` 嵌在技術護欄／架構卡底部，用半句生活經驗翻譯專有名詞；`.pa-prompt-recipe`（含 `.pa-recipe-badge`、`.pa-recipe-title`、`.pa-recipe-box`、`.pa-recipe-tip`）則於 A/B 實測或片尾總結右側並列呈現，印出「暫停截圖就能直接複製貼進 ChatGPT / Claude / Gemini 的中文萬用咒語」（優先呈現「鎖參考範例 ➔ 定禁止與邊界 ➔ 分步驗收」三步結構），讓不寫程式的觀眾也能帶著具體做法離開。
 - **排版鐵律**：在 `1920×1080` 片尾雙欄舞台（`grid-template-columns: 1fr 730px`）中，左側放精簡版 3 條法則、右側放 `.pa-prompt-recipe`，確保手機全螢幕觀看也清晰不溢出安全區。
+
+### 11. 鐵砧三指標體檢卡（`.pa-anvil-audit` ＋ 紅黃綠燈號膠囊）
+- **用途**：專用於 Peer Review / 現實代價段落，對作品做反 One-Shot 抽卡誠實評級（**重現度 / 可控度 / 長久度**）。
+- **寫法與互動**：外框 `.pa-anvil-audit` 含標題 `.pa-audit-title` 與三列 `.pa-audit-row`（各自包含 `.pa-audit-metric`、`.pa-audit-note` 與右側燈號膠囊 `.pa-light-pill`：`.pa-light-red` `🔴 純抽卡`、`.pa-light-amber` `🟡 半可控`、`.pa-light-green` `🟢 可複用`）。在 `window.setTime(t)` 中依口播節奏逐列加上 `.lit` 點亮，置於 16:9（`top: 114px .. bottom: 138px`）或 9:16（`top: 170px .. 1420px`）安全區內。
 
 ---
 

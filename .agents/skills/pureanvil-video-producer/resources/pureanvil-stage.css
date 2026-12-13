@@ -251,3 +251,62 @@ body.stage-9x16 .pa-subtitle-wrap {
   color: #a7f3d0;
   line-height: 1.4;
 }
+
+/* 11. Anvil 3-Metric Reproducibility Audit Card */
+.pa-anvil-audit {
+  background: #0d121d;
+  border: 2px solid rgba(148, 163, 184, 0.28);
+  border-radius: 22px;
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.68);
+}
+.pa-audit-title {
+  font-size: 24px;
+  font-weight: 900;
+  color: #fef08a;
+  letter-spacing: 0.4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pa-audit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #131a29;
+  border: 1.5px solid rgba(148, 163, 184, 0.22);
+  opacity: 0.30;
+}
+.pa-audit-row.lit {
+  opacity: 1;
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(15, 23, 42, 0.96);
+}
+.pa-audit-metric {
+  font-size: 21px;
+  font-weight: 900;
+  color: #f8fafc;
+}
+.pa-audit-note {
+  font-size: 17px;
+  font-weight: 700;
+  color: #94a3b8;
+  margin-top: 3px;
+}
+.pa-light-pill {
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 900;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pa-light-red   { background: rgba(127, 29, 29, 0.72); border: 1.5px solid #f87171; color: #fecaca; }
+.pa-light-amber { background: rgba(146, 64, 14, 0.65); border: 1.5px solid #fbbf24; color: #fef3c7; }
+.pa-light-green { background: rgba(6, 78, 59, 0.72);  border: 1.5px solid #34d399; color: #d1fae5; }

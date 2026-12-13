@@ -20,6 +20,10 @@
 | 2026-12-09 | **ONE MORE HOUR** | Video | `Maya Creates History` / Mayagine Labs (YouTube) | 624 訂閱 35 小時破 6.1 萬觀看：Nano Banana 定裝 ＋ Seedance 2.5（Higgsfield）＋ ElevenLabs Music 跨時代 5 分鐘穿越短片 | 2.0 影片拆解首發 ／ EP.10 | 全套成片、封面、Threads 串文完成（串文原型 A）；長片＋Shorts 已上傳不公開（2026-12-13）：長片 https://youtu.be/vfNe6u2E9KM ／ Shorts https://youtu.be/TJ6Nq8irr50 | [yt](youtube/youtube-10-one-more-hour.md) / [shorts](shorts/shorts-10-one-more-hour.md) / [threads](threads/threads-10-one-more-hour.md) |
 | 2026-12-12 | **RogueSplit** | App | André Frélicot（Reddit `u/AndreFrelicot`，Babylon.js 論壇 `andre`） | 致敬 JezzBall／Barrack 的 3D 瀏覽器街機（109 宇宙、佔 80% 過關、9 種球、10 種道具）；TypeScript ＋ Babylon.js 9；據第三方 VibeGameBox：Codex ＋ Claude Code、約 3 個月、約 1,100 次 commit，`AGENTS.md` 規定 `src/core` 不碰 Babylon/DOM，讓 Agent 跑無頭機器人調難度曲線 | 長週期 Vibe Coding 防漂移 ／ 程式類候選 | 不做（2026-12-12）：閉源、無 GitHub，核心 AI 開發說法無法查證。查證紀錄：遊戲規格已由官網與論壇確認；AI 工具、commit 數、`AGENTS.md` 規則只有第三方轉述；Math.sin 確定性數學、Shader 2–3px 規則未找到出處；閉源 | — |
 
+| 2026-12-13 | **海岸物理沙盒（未命名）** | App | `u/fatboi_mcfatface`（水文學家，r/ClaudeCode、r/vibecoding，2026-12-09） | Claude Code 從 CLI 驅動 Unity（編譯、跑遊戲內測試、讀 Log 與截圖自修）＋ 無頭 Blender Python 產 3D 模型；13 週、3,300 次 commit；768 網格 GPU 淺水波、潮汐暴潮、沉積物搬運、懸崖侵蝕；A/B/A/B 交替幀時跑分並等筆電 GPU 降溫，17ms/20ms 尖峰壓到 1–2ms；貼圖與音效用資產包 | 本期 Top 1 ／ 程式類候選 | 待查證（挖礦特報轉述，原串、數字、作品名都還沒核對） | — |
+| 2026-12-13 | **1999 燃油鍋爐智慧化改造** | App | `u/Alternative-Bad-4237`（r/vibecoding，2026-12-09） | 拍電路板與銘牌照給 AI Coding Agent（模型未公開），ESP32 接 2 條線走 CAN 匯流排；暖氣曲線 75°C → 62°C、修好熱水長期 39°C 的退伍軍人菌風險；保留原裝壁掛遙控器當硬體備援 | 多模態 Vibe Coding 走進實體硬體 ／ 程式類候選 | 待查證（挖礦特報轉述；模型未公開） | — |
+| 2026-12-13 | **Locker** | Video | Akzhol（YT `Akzhol made it`） | Seedance 2.5 ＋ Higgsfield（Higgsfield Talent Contest 參賽）；7 分鐘許願置物櫃奇幻寓言、主角與分身同框；據轉述 13.6 萬觀看；配音、配樂、剪輯工具未公開 | 長片角色／分身一致性 ／ 影片類候選 | 待查證（Curious Refuge 2026-12-11 收錄，挖礦特報轉述） | — |
+| 2026-12-13 | **FUSHEKI** | Video | Anthony Frangous（IG／TikTok `@afrangous`，`@drimtale` 製作） | 賽普勒斯老司機載神祕阿嬤 5 分鐘狂飆的動作喜劇；模型與後製工具未公開；正籌備 Chapter 2 | 喜劇節奏＋地域文化 ／ 影片類候選 | 待查證（Curious Refuge 2026-12-11 收錄；配方未公開） | — |
 ---
 
 ## 二、潛在 Co-host / 創作者互動追蹤表（Creator CRM）
@@ -38,3 +42,7 @@
 | `sebazooka` (`@tesseroo`) | Arcay | Show HN / X | 待留言 | 英文技術提問已備妥（$169 vs $2.57 Token 邊際報酬與 AFK 去抖動） |
 | `Maya Creates History` (Mayagine Labs) | ONE MORE HOUR | YouTube | 待觀察 | 624 訂閱極早期爆款工作室，高回覆機率 |
 | André Frélicot (`u/AndreFrelicot`) | RogueSplit | Reddit `r/vibecoding` / Babylon.js 論壇 | 不追蹤 | 英文提問：無頭機器人怎麼跑、`src/core` 邊界有沒有用 lint／CI 強制 |
+| `u/fatboi_mcfatface` | 海岸物理沙盒 | Reddit `r/ClaudeCode` | 待查證 | 英文提問已備妥（遊戲內測試截圖怎麼安排鏡頭／診斷疊圖，避免 Claude 誤判細微水文錯誤），存於 2026-12-13 挖礦特報 |
+| `u/Alternative-Bad-4237` | 1999 燃油鍋爐改造 | Reddit `r/vibecoding` | 待查證 | — |
+| Akzhol (`Akzhol made it`) | Locker | YouTube | 待查證 | — |
+| Anthony Frangous (`@afrangous`) | FUSHEKI | IG / TikTok / YouTube | 待查證 | 正籌備 Chapter 2，適合早期互動 |

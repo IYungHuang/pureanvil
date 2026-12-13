@@ -66,19 +66,23 @@
 
 | 集數 | 類型 | A/B 題目 | 已備好 | 使用者要準備 |
 | :--- | :--- | :--- | :--- | :--- |
-| **EP.04《Sonular》** | App | 記帳儀表板：一次全做 vs 單模組積木 | 僅腳本 | 配音（A/B 可由 Claude 實跑） |
+| **EP.04《Sonular》** | App | 記帳儀表板：一次全做 vs 單模組積木 | 僅腳本（**2026-12-13 擱置**：GitHub 404、`sonular.app` 下線） | — |
 | **EP.05《SPIN CYCLE》** | Video | 洗衣店鏡頭：硬塞動態 vs 靜圖慢推 | 腳本＋11 段切段、配音稿、素材 prompt（`episodes/ep05-spin-cycle/`） | 配音、1 支 A 組影片、2 張 B 組靜圖、原片連結或錄影 |
 | **EP.06《Never Ask A Fish for More》** | Video | 三鏡頭：不鎖服裝 vs 黃雨衣＋天氣遞進 | 僅腳本 | 配音、A/B 各 3 鏡、原片連結或錄影 |
 | **EP.07《The Unknown Sender》** | Video | 驚悚橋段：正臉長鏡頭 vs 切視角＋斷音 | 僅腳本 | 配音、A/B 影片、原片連結或錄影 |
 | **EP.08《Maity》** | App | 挑錯：同模型自審 vs 跨廠商審查 | 僅腳本 | 配音（A/B 可由 Claude 協助跑，需兩家模型） |
 
-**順序（2026-12-13 使用者決定）：先 EP.04，再 EP.05。** EP.06–08 是否補、先後未定。全補完是影片 5 支、應用 5 支。
+**2026-12-13 查證與新題材進度：**
+- **EP.04《Sonular》已擱置**：查證確認 `https://github.com/BenDS1984/sonular` 回傳 404、`https://sonular.app` DNS 查無紀錄（已下線），無法實錄與驗證（僅 Faust 官網條目與 `@Ben84Belgium` 短片仍在；另確認其底層其實是 Faust → Wasm AudioWorklet，非舊腳本所寫的純 Web Audio）。
+- **今日新挖礦候選（2026-12-13，4 件皆已驗證在線，已收入 `docs/backlog.md`）**：
+  1. **🏆 App 首推（建議頂替 EP.04）**：**`nanocodec`**（`cribbinsb`，[GitHub](https://github.com/cribbinsb/nanocodec) / [Live Demo](https://cribbinsb.github.io/nanocodec/) / [Show HN](https://news.ycombinator.com/item?id=50866957)）— 15 天 51 萬行 Rust 6 格式 Wasm 編解碼器；核心切角為 `docs/three-days.md` 的 `dcpu or 0.0` 評分漏洞導致 AI 連跑 3 天、941 次實驗越改越慢（Reward Misspecification），極適合做真實 A/B 實測。
+  2. **App 備選**：**`Strange Loops: Gödel, Escher, Bach`**（Synthia Cipher，[主頁](https://www.signalandnoise.email/projects/geb-astra/) / [Show HN](https://news.ycombinator.com/item?id=50862998)）— GPT-6.3 Astra $10.12 / 38m 一條 Prompt 產出 6m22s 影片＋6 個互動實驗室（無完整 repo、與 EP.09 Arcay 題材略近）。
+  3. **🎬 Video 首推**：**`GREEN ROOM`**（RiffLogic，[YouTube](https://www.youtube.com/watch?v=Qiva5_T34Pg)，83s）— Seedance 2.0 單一房間空景底圖＋角色表＋尾幀接龍＋牆外音效暗示，反奇觀減法結構極佳。
+  4. **Video 備選**：**`These Sunglasses Show the Other You (Still Here)`**（VanishingFilm，[YouTube](https://www.youtube.com/watch?v=OXXIxGFdg2k)，110s）— Soul 2.0 ＋ Seedream 5 Pro ＋ Happy Wan 影音同源，墨鏡冷暖色差敘事。
 
-**下次從這裡開始（EP.04《Sonular》）：**
-1. 查原作頁（Reddit `u/LimaniLuma`、GitHub `BenDS1984`），核對腳本說法並補上連結。
-2. 真的跑記帳儀表板 A/B，兩組都留程式碼、畫面與過程紀錄。
-3. 依查證與實測結果改腳本，口播改口語。畫面維持原本 1.0 風格（見下方第 4 點）。
-4. 使用者確認腳本後，產配音稿給使用者錄。
+**下次從這裡開始：**
+1. 先向使用者確認方向：**用 `nanocodec` 頂替 EP.04**，或是**先拍已排定的 EP.05《SPIN CYCLE》**（並順便核對 EP.05–08 來源狀態）。
+2. 若拍 `nanocodec`：深讀 `README.md`、`docs/three-days.md`、`docs/FAQ.md` 與 Demo 頁 → 設計並真跑「有漏洞自動評分（缺值當 0）vs. 嚴格 fail-fast 評分」A/B 實驗 → 撰寫 EP.04 腳本（畫面風格再與使用者確認 1.0 或 2.0）。
 
 ### 開拍前必做
 1. **腳本裡的 A/B「結果」是實測前就寫好的**，例如 EP.08「十秒內抓出競態漏洞」、EP.04「圖表直接白畫面」。要先真的跑，再依實際結果改口播；結果不如預期也照實寫。EP.10 就是這樣改的。

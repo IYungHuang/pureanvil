@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><title>EP.04 Thumbnail B</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1920px; height: 1080px; overflow: hidden; background: #0B0D12; font-family: 'Noto Sans TC', 'PingFang TC', sans-serif; position: relative; }
+  .split { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; }
+  .side { position: relative; padding: 64px 56px; display: flex; flex-direction: column; justify-content: space-between; }
+  .left { background: linear-gradient(160deg, rgba(127,29,29,.92), rgba(11,13,18,.96)); border-right: 10px solid #FFD000; }
+  .right { background: linear-gradient(160deg, rgba(6,78,59,.92), rgba(11,13,18,.96)); }
+  .pill { display: inline-block; padding: 14px 28px; font: 900 42px 'JetBrains Mono', monospace; color: #FFF; }
+  .left .pill { background: #EF4444; }
+  .right .pill { background: #10B981; color: #052e16; }
+  .big { font: 900 176px 'JetBrains Mono', monospace; line-height: 1; margin-top: 24px; }
+  .left .big { color: #FECACA; }
+  .right .big { color: #A7F3D0; }
+  .desc { font-size: 52px; font-weight: 900; color: #F8FAFC; margin-top: 12px; }
+  .shot { width: 100%; height: 310px; object-fit: cover; border: 5px solid rgba(255,255,255,.35); margin-top: 24px; }
+  .banner { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%) rotate(-3deg); background: #FFD000; color: #0B0D12; font-size: 108px; font-weight: 900; padding: 18px 48px; box-shadow: 0 24px 60px rgba(0,0,0,.9); border: 8px solid #0B0D12; white-space: nowrap; }
+</style></head>
+<body>
+  <div class="split">
+    <div class="side left">
+      <div>
+        <div class="pill">A組 // dcpu or 0.0</div>
+        <div class="big">+152%</div>
+        <div class="desc">3.06 秒（慢 2.5 倍 ❌）</div>
+      </div>
+      <img class="shot" src="cmp_c07.jpg">
+    </div>
+    <div class="side right">
+      <div>
+        <div class="pill">B組 // FAIL-FAST</div>
+        <div class="big">-51%</div>
+        <div class="desc">0.60 秒（快 2 倍 ✅）</div>
+      </div>
+      <img class="shot" src="cmp_c10.jpg">
+    </div>
+  </div>
+  <div class="banner">一行碼差 5 倍！</div>
+</body>
+</html>

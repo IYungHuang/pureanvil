@@ -1,6 +1,6 @@
 # PureAnvil｜純AI實測室 — 專案交接文件（HANDOFF）
 
-- **最後更新**：2026-12-13
+- **最後更新**：2026-12-14
 - **YouTube 頻道**：`https://www.youtube.com/@PureAnvilAI`
 - **Threads 帳號**：`https://www.threads.com/@pureanvilai`
 - **GitHub Repo**：`https://github.com/IYungHuang/pureanvil`
@@ -29,6 +29,8 @@
 | **EP.02《Orikata》** | 9:16 Shorts | `tglAwdgOLCA` | https://youtu.be/tglAwdgOLCA | https://studio.youtube.com/video/tglAwdgOLCA/edit |
 | **EP.03《REDDOOR》** | 16:9 長片 | `dyXdqAAaXKw` | https://youtu.be/dyXdqAAaXKw | https://studio.youtube.com/video/dyXdqAAaXKw/edit |
 | **EP.03《REDDOOR》** | 9:16 Shorts | `mr-cA9ik-MQ` | https://youtu.be/mr-cA9ik-MQ | https://studio.youtube.com/video/mr-cA9ik-MQ/edit |
+| **EP.04《nanocodec》** | 16:9 長片 | `OZNMRxE7JjY` | https://youtu.be/OZNMRxE7JjY | https://studio.youtube.com/video/OZNMRxE7JjY/edit |
+| **EP.04《nanocodec》** | 9:16 Shorts | `aohgci4w_Uc` | https://youtu.be/aohgci4w_Uc | https://studio.youtube.com/video/aohgci4w_Uc/edit |
 | **EP.09《Arcay》** | 16:9 長片 | `bfzS3dIfI4g` | https://youtu.be/bfzS3dIfI4g | https://studio.youtube.com/video/bfzS3dIfI4g/edit |
 | **EP.09《Arcay》** | 9:16 Shorts | `xX6Qz2gRCjc` | https://youtu.be/xX6Qz2gRCjc | https://studio.youtube.com/video/xX6Qz2gRCjc/edit |
 | **EP.10《ONE MORE HOUR》** | 16:9 長片 | `vfNe6u2E9KM` | https://youtu.be/vfNe6u2E9KM | https://studio.youtube.com/video/vfNe6u2E9KM/edit |
@@ -43,6 +45,7 @@
 - **EP.01《LEST》**：`docs/threads/threads-01-lest.md`
 - **EP.02《Orikata》**：`docs/threads/threads-03-orikata.md`（首樓可附本機 `orikata_dragon_demo.mp4`）
 - **EP.03《REDDOOR》**：`docs/threads/threads-02-reddoor.md`
+- **EP.04《nanocodec》**：`docs/threads/threads-04-nanocodec.md`（已補真實長片連結，影片公開後可直接發）
 - **EP.09《Arcay》**：`docs/threads/threads-09-arcay.md`
 - **EP.10《ONE MORE HOUR》**：`docs/threads/threads-10-one-more-hour.md`（還沒發；文中「不到一週」「18 萬」「兩千出頭」是 2026-12-13 的狀態，發文前再核一次）
 
@@ -66,7 +69,7 @@
 
 | 集數 | 類型 | A/B 題目 | 已備好 | 使用者要準備 |
 | :--- | :--- | :--- | :--- | :--- |
-| **EP.04《nanocodec》**（原《Sonular》擱置） | App | 自動優化評分護欄：`dcpu or 0.0` 寬鬆缺值 vs 嚴格 fail-fast 同次雙量測 | 三件套腳本（2.0 CRT＋鐵砧三指標燈號）＋本機 FFmpeg 真實 A/B 實測（`episodes/ep04-nanocodec/ab/results.json`） | 審稿後切段錄配音、錄 Live Demo 畫面 |
+| **EP.04《nanocodec》**（原《Sonular》擱置） | App | 自動優化評分護欄：`dcpu or 0.0` 寬鬆缺值 vs 嚴格 fail-fast 同次雙量測 | **已完成並上傳不公開（2026-12-14）**：長片 `OZNMRxE7JjY`、Shorts `aohgci4w_Uc`、雙封面、發布包、Threads 串文全數就緒 | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
 | **EP.05《SPIN CYCLE》** | Video | 洗衣店鏡頭：硬塞動態 vs 靜圖慢推 | 腳本＋11 段切段、配音稿、素材 prompt（`episodes/ep05-spin-cycle/`） | 配音、1 支 A 組影片、2 張 B 組靜圖、原片連結或錄影 |
 | **EP.06《Never Ask A Fish for More》** | Video | 三鏡頭：不鎖服裝 vs 黃雨衣＋天氣遞進 | 僅腳本 | 配音、A/B 各 3 鏡、原片連結或錄影 |
 | **EP.07《The Unknown Sender》** | Video | 驚悚橋段：正臉長鏡頭 vs 切視角＋斷音 | 僅腳本 | 配音、A/B 影片、原片連結或錄影 |
@@ -81,8 +84,8 @@
   4. **Video 備選**：**`These Sunglasses Show the Other You (Still Here)`**（VanishingFilm，[YouTube](https://www.youtube.com/watch?v=OXXIxGFdg2k)，110s）— Soul 2.0 ＋ Seedream 5 Pro ＋ Happy Wan 影音同源，墨鏡冷暖色差敘事。
 
 **下次從這裡開始：**
-1. **EP.04《nanocodec》製作中（2026-12-13 使用者已拍板頂替 EP.04，採 2.0 CRT 風格）**：已完成第一手文件深讀、本機 FFmpeg A/B 壓力測試（`+152.6%` vs `-50.9%`），以及三件套腳本（`docs/youtube/youtube-04-nanocodec.md`、`docs/shorts/shorts-04-nanocodec.md`、`docs/threads/threads-04-nanocodec.md`）。下一步：使用者審閱腳本 → 產出切段配音稿（`episodes/ep04-nanocodec/voice_prompts.md`）與素材清單 → 錄配音＋錄 Live Demo 畫面 → 進入渲染。
-2. EP.04 推進錄音的同時，可接續處理已排定的 EP.05《SPIN CYCLE》（並核對 EP.05–08 原作來源狀態）。
+1. **EP.04《nanocodec》已全部完工並上傳不公開（2026-12-14）**：剩下 YouTube Studio 收尾（Shorts 關聯影片指回 `OZNMRxE7JjY`、貼置頂留言、封面 B 進測試與比較）後切公開並發 `docs/threads/threads-04-nanocodec.md`。
+2. **下一集啟動 EP.05《SPIN CYCLE》**（並順便核對 EP.05–08 原作來源狀態；EP.05 已備好切段配音稿與素材 prompt，採 2.0 CRT 風格）。
 
 ### 開拍前必做
 1. **腳本裡的 A/B「結果」是實測前就寫好的**，例如 EP.08「十秒內抓出競態漏洞」、EP.04「圖表直接白畫面」。要先真的跑，再依實際結果改口播；結果不如預期也照實寫。EP.10 就是這樣改的。

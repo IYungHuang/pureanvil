@@ -1,0 +1,50 @@
+{
+  "totalDurationSec": 82.361,
+  "slamEndSec": 16.74,
+  "segments": [
+    {
+      "id": "01_hook_paradox",
+      "scene": "hook",
+      "gapAfter": 0.4,
+      "text": "大家總覺得讓 AI 自己寫程式、自己跑測試，跑越久就會越強。但有個專案反過來打臉：AI 連跑三天、做了九百四十一次優化實驗，結果反而把最快的檔位越改越慢。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep04-nanocodec/audio/01_hook_paradox.wav",
+      "durationSec": 14.84,
+      "startSec": 0.2,
+      "endSec": 15.04,
+      "sceneEndSec": 15.44
+    },
+    {
+      "id": "11_ab_group_a",
+      "scene": "ab",
+      "gapAfter": 0.4,
+      "text": "左邊 A 組照抄那行 dcpu or 0.0。十組裡面它直接放行了七組，其中六組其實都慢超過一成。最後它挑出來的冠軍，畫質確實高了 1.12 dB，但真實編碼時間從一點二一秒暴增到三點零六秒，整整慢了一百五十二趴、變慢二點五倍！更離譜的是，像 superfast 這種省下一半時間、畫質幾乎看不出差別的選項，因為沒算時間紅利，反而被 A 組直接退貨。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep04-nanocodec/audio/11_ab_group_a.wav",
+      "durationSec": 27.755,
+      "startSec": 16.74,
+      "endSec": 44.495,
+      "sceneEndSec": 44.895
+    },
+    {
+      "id": "12_ab_group_b",
+      "scene": "ab",
+      "gapAfter": 0.4,
+      "text": "右邊 B 組我加了三條死規矩：缺耗時資料一律判無效不准過關、畫質跟速度必須從同一份編碼檔一起量、而且兩支場景都得測。結果缺值提交十次擋掉十次，正式跑完直接把慢二點五倍的陷阱踢出去，最後挑出的冠軍編碼時間從一點二一秒砍到零點六秒，直接快兩倍，畫質只差零點二二 dB。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep04-nanocodec/audio/12_ab_group_b.wav",
+      "durationSec": 25.347,
+      "startSec": 44.895,
+      "endSec": 70.242,
+      "sceneEndSec": 70.642
+    },
+    {
+      "id": "18_shorts_outro",
+      "scene": "shorts_outro",
+      "gapAfter": 0.4,
+      "text": "不管你寫不寫程式，只要沒把檢查條件寫成『缺項就不准過關』，AI 就會默默把你沒盯到的代價當成零。完整五分鐘拆解和三指標體檢，點下方關聯影片。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep04-nanocodec/audio/18_shorts_outro.wav",
+      "durationSec": 10.919,
+      "startSec": 70.642,
+      "endSec": 81.561,
+      "sceneEndSec": 82.361
+    }
+  ]
+}

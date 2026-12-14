@@ -65,7 +65,7 @@
 2. 定禁止與邊界（字數、時間、不能刪的重點寫死）
 3. 分步驗收：少交任何一項檢查數字就直接退件，不准給過
 
-完整 5 分鐘拆解＋FFmpeg 實測畫面在 YouTube（EP.04，待補連結）
+完整 5 分鐘拆解＋FFmpeg 實測畫面在 YouTube：https://youtu.be/OZNMRxE7JjY
 原作 Demo 可以直接在瀏覽器玩：https://cribbinsb.github.io/nanocodec/
 
 ---

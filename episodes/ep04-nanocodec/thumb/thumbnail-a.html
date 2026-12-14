@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><title>EP.04 Thumbnail A</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1920px; height: 1080px; overflow: hidden; background: #0B0D12; font-family: 'Noto Sans TC', 'PingFang TC', sans-serif; position: relative; }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.45) contrast(1.25) saturate(1.2); }
+  .scan { position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 3px, rgba(0,0,0,.22) 3px 6px); }
+  .vig { position: absolute; inset: 0; background: radial-gradient(circle at 46% 52%, rgba(0,0,0,.15), rgba(6,8,12,.88) 85%); }
+  .badge { position: absolute; left: 68px; top: 56px; background: #FF6A00; color: #0B0D12; font: 900 40px 'JetBrains Mono', monospace; padding: 14px 30px; letter-spacing: .06em; box-shadow: 0 14px 36px rgba(0,0,0,.6); }
+  .code { position: absolute; left: 68px; top: 210px; background: rgba(6,9,15,.94); border: 6px solid #EF4444; padding: 28px 42px; font: 900 72px 'JetBrains Mono', monospace; color: #F8FAFC; box-shadow: 0 24px 64px rgba(239,68,68,.42); }
+  .hl { background: rgba(239,68,68,.35); color: #FECACA; padding: 4px 18px; border: 4px solid #EF4444; }
+  .title { position: absolute; left: 68px; bottom: 130px; font-size: 162px; font-weight: 900; color: #FFF; line-height: 1.05; text-shadow: 0 14px 40px rgba(0,0,0,.95); letter-spacing: -0.02em; }
+  .title span { color: #FFD000; }
+  .sub { position: absolute; left: 74px; bottom: 52px; font-size: 44px; font-weight: 900; color: #E2E8F0; letter-spacing: .04em; }
+  .host { position: absolute; right: 48px; bottom: 48px; width: 420px; height: 420px; border: 8px solid #EF4444; background: #0B0D12; box-shadow: 0 24px 60px rgba(0,0,0,.85); overflow: hidden; }
+  .host img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+</style></head>
+<body>
+  <img class="bg" src="d1_0020.jpg">
+  <div class="scan"></div>
+  <div class="vig"></div>
+  <div class="badge">510K RUST // 941 RUNS</div>
+  <div class="code">dcpu <span class="hl">or 0.0</span></div>
+  <div class="title">越改越慢 <span>2.5倍</span>？</div>
+  <div class="sub">EP.04 《nanocodec》實測：評分漏一格全爆</div>
+  <div class="host"><img src="shock.png"></div>
+</body>
+</html>

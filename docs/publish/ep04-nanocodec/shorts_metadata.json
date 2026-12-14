@@ -1,0 +1,17 @@
+{
+  "title": "一行 dcpu or 0.0 讓 AI 連跑 941 次實驗越改越慢！實測慢 2.5 倍 vs 快 2 倍 #shorts",
+  "description": "AI 連跑三天做 941 次優化，竟然越改越慢？本機用 FFmpeg 實測重現《nanocodec》的 dcpu or 0.0 評分漏洞：A 組慢 152.6%（2.5 倍慢），加上 Fail-Fast 同次雙量測的 B 組反而快 50.9%（2 倍快）！\n完整 5 分鐘拆解 👉 https://youtu.be/OZNMRxE7JjY\n📌 原作：《nanocodec》（GitHub cribbinsb）https://github.com/cribbinsb/nanocodec ，翻車原文 docs/three-days.md；實機背景錄自官方 Live Demo；A/B 實測為 PureAnvil 以本機 FFmpeg 自行重現\n訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI ｜ Threads：https://www.threads.com/@pureanvilai\n\n#Shorts #PureAnvil #nanocodec #AI寫程式 #FFmpeg #AI實測",
+  "tags": [
+    "Shorts",
+    "PureAnvil",
+    "純AI實測室",
+    "nanocodec",
+    "AI寫程式",
+    "FFmpeg",
+    "Vibe Coding",
+    "AI實測"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-TW",
+  "privacyStatus": "unlisted"
+}

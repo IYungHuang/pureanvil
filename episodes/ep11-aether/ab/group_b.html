@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planetary Seismic Observatory</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --bg:#05080F; --panel:#080C16; --line:#1E293B; --text:#CBD5E1; --dim:#64748B;
+    --cyan:#38BDF8; --amber:#F59E0B; --red:#EF4444;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;overflow:hidden}
+  .app{display:grid;grid-template-rows:auto auto 1fr;height:100vh;padding:16px;gap:12px}
+  header{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);padding:12px 16px;background:var(--panel)}
+  h1{font-size:15px;letter-spacing:.18em;font-weight:600;color:#E2E8F0}
+  h1 span{color:var(--dim);font-weight:400;letter-spacing:.08em;margin-left:10px;font-size:11px}
+  .status{display:flex;align-items:center;gap:10px}
+  .badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);padding:5px 10px;font-size:11px;letter-spacing:.12em}
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+  .badge.live{color:var(--cyan);border-color:rgba(56,189,248,.45)}
+  .badge.live .dot{background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:pulse 1.6s infinite}
+  .badge.err{color:var(--red);border-color:rgba(239,68,68,.5)}
+  .badge.err .dot{background:var(--red)}
+  .badge.load{color:var(--amber)}
+  .badge.load .dot{background:var(--amber);animation:pulse .8s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  button{font-family:var(--mono);font-size:11px;letter-spacing:.1em;background:transparent;color:var(--text);border:1px solid var(--line);padding:6px 12px;cursor:pointer}
+  button:hover{border-color:var(--cyan);color:var(--cyan)}
+  button.active{background:rgba(56,189,248,.1);border-color:var(--cyan);color:var(--cyan)}
+  #retryBtn{display:none;color:var(--amber);border-color:rgba(245,158,11,.5)}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .stat{border:1px solid var(--line);padding:10px 14px;background:var(--panel)}
+  .stat .k{font-size:10px;letter-spacing:.16em;color:var(--dim);margin-bottom:6px}
+  .stat .v{font-size:22px;color:#E2E8F0}
+  .stat .v.amber{color:var(--amber)} .stat .v.cyan{color:var(--cyan)}
+  .stat .v.small{font-size:14px;padding-top:6px}
+  .filters{display:flex;gap:6px;align-items:center;padding-top:2px}
+  .main{display:grid;grid-template-columns:65fr 35fr;gap:12px;min-height:0}
+  .panel{border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+  .ph{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-size:10px;letter-spacing:.16em;color:var(--dim)}
+  .mapwrap{position:relative;flex:1;min-height:0}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+  .tip{position:absolute;pointer-events:none;background:#0B1120;border:1px solid var(--line);padding:8px 10px;font-size:11px;line-height:1.55;display:none;z-index:5;min-width:200px;max-width:300px}
+  .tip b{color:#E2E8F0}
+  .legend{position:absolute;left:12px;bottom:12px;border:1px solid var(--line);background:rgba(5,8,15,.85);padding:8px 10px;font-size:10px;color:var(--dim);display:flex;gap:14px;align-items:center}
+  .legend i{display:inline-block;border-radius:50%;margin-right:5px;vertical-align:middle}
+  .detail{border-top:1px solid var(--line);padding:10px 14px;font-size:12px;display:grid;grid-template-columns:repeat(5,auto);gap:4px 24px;min-height:58px;align-items:center}
+  .detail .k{font-size:9px;letter-spacing:.16em;color:var(--dim)}
+  .detail .v{color:#E2E8F0}
+  .detail.empty{color:var(--dim);display:flex}
+  .sort{display:flex;gap:6px}
+  .sort button{padding:3px 8px;font-size:10px}
+  .feed{flex:1;overflow-y:auto;min-height:0}
+  .feed::-webkit-scrollbar{width:8px}.feed::-webkit-scrollbar-thumb{background:var(--line)}
+  .row{display:grid;grid-template-columns:54px 1fr 74px;gap:10px;padding:9px 14px;border-bottom:1px solid rgba(30,41,59,.6);cursor:pointer;align-items:center}
+  .row:hover{background:rgba(56,189,248,.05)}
+  .row.sel{background:rgba(56,189,248,.1);box-shadow:inset 2px 0 0 var(--cyan)}
+  .mag{font-size:16px;text-align:center;border:1px solid var(--line);padding:3px 0}
+  .place{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#E2E8F0}
+  .sub{font-size:10px;color:var(--dim);margin-top:2px}
+  .time{font-size:10px;color:var(--dim);text-align:right}
+  .msg{padding:30px 14px;text-align:center;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>PLANETARY SEISMIC OBSERVATORY<span>USGS · ALL EVENTS · PAST 24H</span></h1>
+    <div class="status">
+      <div class="filters" id="filters">
+        <button data-min="-99" class="active">ALL</button>
+        <button data-min="2.5">M2.5+</button>
+        <button data-min="4.5">M4.5+</button>
+      </div>
+      <span id="badge" class="badge load"><span class="dot"></span><span id="badgeText">CONNECTING…</span></span>
+      <button id="retryBtn">RETRY</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><div class="k">LIVE EVENT COUNT</div><div class="v cyan" id="sCount">—</div></div>
+    <div class="stat"><div class="k">SHOWN (FILTERED)</div><div class="v" id="sShown">—</div></div>
+    <div class="stat"><div class="k">MAX MAGNITUDE</div><div class="v amber" id="sMax">—</div></div>
+    <div class="stat"><div class="k">MAX EVENT LOCATION</div><div class="v small" id="sMaxPlace">—</div></div>
+    <div class="stat"><div class="k">FEED UPDATED (UTC)</div><div class="v small" id="sUpdated">—</div></div>
+  </section>
+
+  <section class="main">
+    <div class="panel">
+      <div class="ph"><span>EQUIRECTANGULAR PROJECTION · EPICENTERS</span><span id="mapNote">—</span></div>
+      <div class="mapwrap" id="mapwrap">
+        <canvas id="map"></canvas>
+        <div class="tip" id="tip"></div>
+        <div class="legend">
+          <span><i style="width:5px;height:5px;background:#38BDF8;opacity:.6"></i>&lt;2.5</span>
+          <span><i style="width:8px;height:8px;background:#38BDF8"></i>2.5–4.5</span>
+          <span><i style="width:12px;height:12px;background:#F59E0B"></i>4.5+</span>
+          <span>SIZE ∝ MAGNITUDE</span>
+        </div>
+      </div>
+      <div class="detail empty" id="detail">SELECT AN EVENT FROM MAP OR FEED TO INSPECT DEPTH &amp; COORDINATES</div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><span>LIVE SEISMIC FEED</span>
+        <div class="sort" id="sort">
+          <button data-s="time" class="active">TIME</button>
+          <button data-s="mag">MAGNITUDE</button>
+        </div>
+      </div>
+      <div class="feed" id="feed"><div class="msg">Awaiting USGS feed…</div></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const FEED_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson";
+  const LAND_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson";
+  const CYAN = "#38BDF8", AMBER = "#F59E0B";
+
+  const state = { events: [], minMag: -99, sort: "time", selected: null, hover: null, land: null, metaUpdated: null };
+  const $ = id => document.getElementById(id);
+  const canvas = $("map"), ctx = canvas.getContext("2d"), wrap = $("mapwrap"), tip = $("tip");
+  let W = 0, H = 0, ox = 0, oy = 0, mw = 0, mh = 0, dpr = 1;
+
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmtUTC = ms => { const d = new Date(ms); return isNaN(d) ? "—" : d.toISOString().replace("T"," ").slice(0,19) + " UTC"; };
+  const fmtMag = m => (m == null || isNaN(m)) ? "—" : m.toFixed(1);
+  const fmtCoord = (lat, lon) => `${Math.abs(lat).toFixed(3)}°${lat>=0?"N":"S"} ${Math.abs(lon).toFixed(3)}°${lon>=0?"E":"W"}`;
+  const ago = ms => { const s = Math.max(0,(Date.now()-ms)/1000); if (s<60) return Math.floor(s)+"s ago"; if (s<3600) return Math.floor(s/60)+"m ago"; return Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m ago"; };
+  const colorFor = m => m >= 4.5 ? AMBER : CYAN;
+  const radiusFor = m => Math.max(1.6, Math.pow(Math.max(m, 0) + 1, 1.55) * 0.75);
+
+  function setBadge(kind, text){
+    const b = $("badge"); b.className = "badge " + kind; $("badgeText").textContent = text;
+    $("retryBtn").style.display = kind === "err" ? "inline-block" : "none";
+  }
+
+  /* ---------- Data ---------- */
+  async function loadFeed(){
+    setBadge("load", "CONNECTING…");
+    try {
+      const res = await fetch(FEED_URL, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const gj = await res.json();
+      if (!gj || !Array.isArray(gj.features)) throw new Error("Malformed GeoJSON");
+      state.events = gj.features.filter(f => f && f.geometry && Array.isArray(f.geometry.coordinates)).map(f => {
+        const p = f.properties || {}, c = f.geometry.coordinates;
+        return { id: f.id, mag: typeof p.mag === "number" ? p.mag : null, place: p.place || "Unknown location",
+                 time: p.time, lon: c[0], lat: c[1], depth: c[2], url: p.url, type: p.type, magType: p.magType };
+      });
+      state.metaUpdated = (gj.metadata && gj.metadata.generated) || Date.now();
+      if (state.selected && !state.events.find(e => e.id === state.selected)) state.selected = null;
+      setBadge("live", "LIVE USGS FEED");
+      updateStats(); renderFeed(); draw(); renderDetail();
+    } catch (err) {
+      setBadge("err", "FALLBACK ERROR");
+      if (!state.events.length) $("feed").innerHTML = `<div class="msg">Unable to reach USGS feed (${esc(err.message)}).<br>No data is fabricated — press RETRY.</div>`;
+      $("mapNote").textContent = "FEED UNAVAILABLE";
+      draw();
+    }
+  }
+
+  async function loadLand(){
+    try {
+      const res = await fetch(LAND_URL);
+      if (!res.ok) return;
+      const gj = await res.json();
+      state.land = gj.features || null; draw();
+    } catch (_) { /* basemap optional; graticule still drawn */ }
+  }
+
+  function filtered(){
+    const arr = state.events.filter(e => state.minMag < 0 || (e.mag != null && e.mag >= state.minMag));
+    if (state.sort === "mag") arr.sort((a,b) => (b.mag ?? -9) - (a.mag ?? -9) || b.time - a.time);
+    else arr.sort((a,b) => b.time - a.time);
+    return arr;
+  }
+
+  function updateStats(){
+    const ev = state.events;
+    $("sCount").textContent = ev.length.toLocaleString("en-US");
+    let max = null; for (const e of ev) if (e.mag != null && (!max || e.mag > max.mag)) max = e;
+    $("sMax").textContent = max ? "M " + fmtMag(max.mag) : "—";
+    $("sMaxPlace").textContent = max ? max.place : "—";
+    $("sMaxPlace").title = max ? max.place : "";
+    $("sUpdated").textContent = state.metaUpdated ? fmtUTC(state.metaUpdated) : "—";
+    $("sShown").textContent = filtered().length.toLocaleString("en-US");
+  }
+
+  /* ---------- Feed ---------- */
+  function renderFeed(){
+    const list = filtered();
+    $("sShown").textContent = list.length.toLocaleString("en-US");
+    $("mapNote").textContent = `${list.length} EPICENTERS PLOTTED`;
+    if (!list.length){ $("feed").innerHTML = `<div class="msg">No events match this filter in the live feed.</div>`; return; }
+    $("feed").innerHTML = list.map(e => {
+      const c = e.mag == null ? "#64748B" : colorFor(e.mag);
+      return `<div class="row${e.id===state.selected?" sel":""}" data-id="${esc(e.id)}">
+        <div class="mag" style="color:${c};border-color:${c}55">${fmtMag(e.mag)}</div>
+        <div><div class="place" title="${esc(e.place)}">${esc(e.place)}</div>
+          <div class="sub">${typeof e.depth==="number"?e.depth.toFixed(1):"—"} km · ${fmtCoord(e.lat,e.lon)}</div></div>
+        <div class="time">${new Date(e.time).toISOString().slice(11,19)}<br>${ago(e.time)}</div></div>`;
+    }).join("");
+  }
+
+  $("feed").addEventListener("click", ev => {
+    const row = ev.target.closest(".row"); if (!row) return;
+    select(row.dataset.id, false);
+  });
+
+  function select(id, scroll){
+    state.selected = state.selected === id ? null : id;
+    document.querySelectorAll(".row.sel").forEach(r => r.classList.remove("sel"));
+    if (state.selected){
+      const row = document.querySelector(`.row[data-id="${CSS.escape(state.selected)}"]`);
+      if (row){ row.classList.add("sel"); if (scroll) row.scrollIntoView({block:"center", behavior:"smooth"}); }
+    }
+    renderDetail(); draw();
+  }
+
+  function renderDetail(){
+    const d = $("detail"), e = state.events.find(x => x.id === state.selected);
+    if (!e){ d.className = "detail empty"; d.textContent = "SELECT AN EVENT FROM MAP OR FEED TO INSPECT DEPTH & COORDINATES"; return; }
+    d.className = "detail";
+    d.innerHTML = `
+      <div><div class="k">MAGNITUDE</div><div class="v" style="color:${colorFor(e.mag ?? 0)}">M ${fmtMag(e.mag)} ${esc(e.magType||"")}</div></div>
+      <div><div class="k">DEPTH</div><div class="v">${typeof e.depth==="number"?e.depth.toFixed(2):"—"} km</div></div>
+      <div><div class="k">COORDINATES</div><div class="v">${fmtCoord(e.lat,e.lon)}</div></div>
+      <div><div class="k">ORIGIN TIME</div><div class="v">${fmtUTC(e.time)}</div></div>
+      <div><div class="k">LOCATION</div><div class="v">${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener" style="color:${CYAN};text-decoration:none">${esc(e.place)} ↗</a>`:esc(e.place)}</div></div>`;
+  }
+
+  /* ---------- Map ---------- */
+  function resize(){
+    dpr = window.devicePixelRatio || 1;
+    W = wrap.clientWidth; H = wrap.clientHeight;
+    canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const pad = 16;
+    mw = Math.min(W - pad*2, (H - pad*2) * 2); mh = mw / 2;
+    ox = (W - mw)/2; oy = (H - mh)/2;
+    draw();
+  }
+  const px = lon => ox + (lon + 180) / 360 * mw;
+  const py = lat => oy + (90 - lat) / 180 * mh;
+
+  function drawLand(){
+    if (!state.land) return;
+    ctx.beginPath();
+    const ring = r => { r.forEach((pt,i) => i ? ctx.lineTo(px(pt[0]),py(pt[1])) : ctx.moveTo(px(pt[0]),py(pt[1]))); ctx.closePath(); };
+    for (const f of state.land){
+      const g = f.geometry; if (!g) continue;
+      if (g.type === "Polygon") g.coordinates.forEach(ring);
+      else if (g.type === "MultiPolygon") g.coordinates.forEach(p => p.forEach(ring));
+    }
+    ctx.fillStyle = "#0E1626"; ctx.fill();
+    ctx.strokeStyle = "#1E293B"; ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  function draw(){
+    if (!W || !H) return;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = "#060A13"; ctx.fillRect(ox,oy,mw,mh);
+    // graticule
+    ctx.strokeStyle = "rgba(30,41,59,.55)"; ctx.lineWidth = 1;
+    ctx.font = "10px ui-monospace,Menlo,monospace"; ctx.fillStyle = "#475569";
+    for (let lon=-180; lon<=180; lon+=30){ const x=Math.round(px(lon))+.5; ctx.beginPath(); ctx.moveTo(x,oy); ctx.lineTo(x,oy+mh); ctx.stroke(); }
+    for (let lat=-90; lat<=90; lat+=30){ const y=Math.round(py(lat))+.5; ctx.beginPath(); ctx.moveTo(ox,y); ctx.lineTo(ox+mw,y); ctx.stroke();
+      if (lat>-90 && lat<90) ctx.fillText((lat>0?lat+"N":lat<0?(-lat)+"S":"EQ"), ox+4, y-3); }
+    drawLand();
+    ctx.strokeStyle = "#1E293B"; ctx.strokeRect(ox+.5,oy+.5,mw-1,mh-1);
+
+    const list = filtered().slice().sort((a,b) => (a.mag ?? -9) - (b.mag ?? -9));
+    for (const e of list){
+      const m = e.mag ?? 0, r = radiusFor(m), x = px(e.lon), y = py(e.lat), c = colorFor(m);
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.globalAlpha = m < 2.5 ? .35 : .55; ctx.fillStyle = c; ctx.fill();
+      ctx.globalAlpha = .9; ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    const mark = (id, col, ring) => {
+      const e = state.events.find(x => x.id === id); if (!e) return;
+      const x = px(e.lon), y = py(e.lat), r = radiusFor(e.mag ?? 0);
+      ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x,y,r+ring,0,Math.PI*2); ctx.stroke();
+      if (ring > 4){
+        ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+        ctx.beginPath(); ctx.moveTo(ox,y+.5); ctx.lineTo(ox+mw,y+.5); ctx.moveTo(x+.5,oy); ctx.lineTo(x+.5,oy+mh); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    };
+    if (state.hover && state.hover !== state.selected) mark(state.hover, "#E2E8F0", 3);
+    if (state.selected) mark(state.selected, "#FFFFFF", 7);
+  }
+
+  function hit(mx, my){
+    let best = null, bd = Infinity;
+    for (const e of filtered()){
+      const dx = px(e.lon)-mx, dy = py(e.lat)-my, d = Math.hypot(dx,dy), r = Math.max(radiusFor(e.mag ?? 0), 5);
+      if (d <= r && d < bd){ bd = d; best = e; }
+    }
+    return best;
+  }
+
+  canvas.addEventListener("mousemove", ev => {
+    const b = canvas.getBoundingClientRect(), mx = ev.clientX-b.left, my = ev.clientY-b.top, e = hit(mx,my);
+    const id = e ? e.id : null;
+    if (id !== state.hover){ state.hover = id; draw(); }
+    if (!e){ tip.style.display = "none"; canvas.style.cursor = "crosshair"; return; }
+    canvas.style.cursor = "pointer";
+    tip.innerHTML = `<b style="color:${colorFor(e.mag ?? 0)}">M ${fmtMag(e.mag)}</b> · <b>${esc(e.place)}</b><br>
+      DEPTH ${typeof e.depth==="number"?e.depth.toFixed(1):"—"} km<br>${fmtCoord(e.lat,e.lon)}<br>${fmtUTC(e.time)}`;
+    tip.style.display = "block";
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    tip.style.left = Math.min(mx+14, W-tw-6) + "px";
+    tip.style.top = (my+14+th > H ? my-th-10 : my+14) + "px";
+  });
+  canvas.addEventListener("mouseleave", () => { tip.style.display = "none"; if (state.hover){ state.hover = null; draw(); } });
+  canvas.addEventListener("click", ev => {
+    const b = canvas.getBoundingClientRect(), e = hit(ev.clientX-b.left, ev.clientY-b.top);
+    if (e) select(e.id, true);
+  });
+
+  /* ---------- Controls ---------- */
+  $("filters").addEventListener("click", ev => {
+    const btn = ev.target.closest("button"); if (!btn) return;
+    document.querySelectorAll("#filters button").forEach(b => b.classList.toggle("active", b === btn));
+    state.minMag = parseFloat(btn.dataset.min);
+    const sel = state.events.find(e => e.id === state.selected);
+    if (sel && state.minMag >= 0 && !(sel.mag >= state.minMag)) { state.selected = null; renderDetail(); }
+    renderFeed(); draw();
+  });
+  $("sort").addEventListener("click", ev => {
+    const btn = ev.target.closest("button"); if (!btn) return;
+    document.querySelectorAll("#sort button").forEach(b => b.classList.toggle("active", b === btn));
+    state.sort = btn.dataset.s; renderFeed();
+  });
+  $("retryBtn").addEventListener("click", loadFeed);
+
+  window.addEventListener("resize", resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(wrap);
+  resize();
+  loadLand();
+  loadFeed();
+  setInterval(loadFeed, 60000);
+})();
+</script>
+</body>
+</html>

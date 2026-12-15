@@ -43,6 +43,8 @@
 | **EP.09《Arcay》** | 9:16 Shorts | `xX6Qz2gRCjc` | https://youtu.be/xX6Qz2gRCjc | https://studio.youtube.com/video/xX6Qz2gRCjc/edit |
 | **EP.10《ONE MORE HOUR》** | 16:9 長片 | `vfNe6u2E9KM` | https://youtu.be/vfNe6u2E9KM | https://studio.youtube.com/video/vfNe6u2E9KM/edit |
 | **EP.10《ONE MORE HOUR》** | 9:16 Shorts | `TJ6Nq8irr50` | https://youtu.be/TJ6Nq8irr50 | https://studio.youtube.com/video/TJ6Nq8irr50/edit |
+| **EP.11《AETHER》** | 16:9 長片 | `tuLcKJCB8vo` | https://youtu.be/tuLcKJCB8vo | https://studio.youtube.com/video/tuLcKJCB8vo/edit |
+| **EP.11《AETHER》** | 9:16 Shorts | `sEOBPKIIhfw` | https://youtu.be/sEOBPKIIhfw | https://studio.youtube.com/video/sEOBPKIIhfw/edit |
 
 ### 公開前 YouTube Studio 收尾清單
 1. 若要啟用封面 A/B 測試，至各長片後台補傳 `docs/assets/thumbnails/epXX-*-thumbnail-b.jpg`。
@@ -60,6 +62,7 @@
 - **EP.08《Wrapped for Claude Code》**：`docs/threads/threads-08-wrapped-claude.md`（已補真實長片連結 `https://youtu.be/4F21lKkzZXw`，影片公開後可直接發）
 - **EP.09《Arcay》**：`docs/threads/threads-09-arcay.md`
 - **EP.10《ONE MORE HOUR》**：`docs/threads/threads-10-one-more-hour.md`（還沒發；文中「不到一週」「18 萬」「兩千出頭」是 2026-12-13 的狀態，發文前再核一次）
+- **EP.11《AETHER》**：`docs/threads/threads-11-aether.md`（已補真實長片連結 `https://youtu.be/tuLcKJCB8vo`，影片公開後可直接發）
 
 ---
 
@@ -86,7 +89,7 @@
 | **EP.06《Maity》**（由原 EP.08 調至 EP.06） | App | 挑錯：同模型自審 vs 跨廠商審查 | **已完成並上傳不公開（2026-12-15，2.1 CRT 升級版）**：長片 `6AehT8Mv420`（已套封面 A）、Shorts `I-TbSLofX8s`、雙封面、發布包、`docs/threads/threads-06-maity.md` 全數就緒（含鐵砧三指標紅黃綠燈、淺景深微柔焦、熔爐火花史萊姆與進度條跟跑） | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
 | **EP.07《GREEN ROOM》**（2026-12-15 頂替原《The Unknown Sender》） | Video | 反奇觀減法：正面硬拍爆炸＋獅子＋直升機 vs 鎖單一墨綠房間＋牆外原生音效 | **已完成並上傳不公開（2026-12-15，2.1 CRT ＋ 互動打鐵訂閱片尾首秀）**：長片 `c0muVWhdyr8`（已套封面 A）、Shorts `fnLrLcwYRRA`、雙封面、發布包、`docs/threads/threads-07-green-room.md` 全數就緒（註：原《The Unknown Sender》因帶 Flova AI 推廣碼與剪輯包導購連結而撤換） | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
 | **EP.08《Wrapped for Claude Code》**（2026-12-14 定案頂替） | App | 隱私傳值與本機掃描：`#cc=` URL Fragment ＋ `--dry-run` 實測 | **已完成並上傳不公開（2026-12-15，2.1 CRT 6 幕粗像素小劇場首秀）**：長片 `4F21lKkzZXw`（已套封面 A）、Shorts `fOVlqR5dokA`、雙封面、發布包、`docs/threads/threads-08-wrapped-claude.md` 全數就緒 | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
-| **EP.11《AETHER》**（2026-12-14 預定） | App | 單人平行多開 Claude Code 治理與 4K 參考圖實測 | ✅ 原作已核對在線（[earthactivity.com](https://earthactivity.com)、[YouTube 預告](https://www.youtube.com/watch?v=sxjTzpx0woM) 2 天 16,324 觀看）；⚠️ 注意 Pixel Earth／3D Seafloor／1800–2200 天象儀為 Pro 付費功能（$5.99/月），免費版含 Live Earth／Aurora／Tsunami | EP.05–08 補完後啟動 |
+| **EP.11《AETHER》**（2026-12-14 預定） | App | 單人平行多開 Claude Code 治理：一句話盲抽變黑洞 vs 治理三法 225 筆即時地震 | **已完成並上傳不公開（2026-12-15，2.1 落地小劇場＋正式頭像零瞬移打鐵訂閱片尾＋逐段導演級配音）**：長片 `tuLcKJCB8vo`（已套封面 A）、Shorts `sEOBPKIIhfw`、雙封面、發布包、`docs/threads/threads-11-aether.md` 與 `episodes/ep11-aether/ab` 全數就緒 | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
 
 **2026-12-13 查證與新題材進度：**
 - **EP.04《Sonular》已擱置**：查證確認 `https://github.com/BenDS1984/sonular` 回傳 404、`https://sonular.app` DNS 查無紀錄（已下線），無法實錄與驗證（僅 Faust 官網條目與 `@Ben84Belgium` 短片仍在；另確認其底層其實是 Faust → Wasm AudioWorklet，非舊腳本所寫的純 Web Audio）。
@@ -97,9 +100,11 @@
   4. **Video 備選**：**`These Sunglasses Show the Other You (Still Here)`**（VanishingFilm，[YouTube](https://www.youtube.com/watch?v=OXXIxGFdg2k)，110s）— Soul 2.0 ＋ Seedream 5 Pro ＋ Happy Wan 影音同源，墨鏡冷暖色差敘事。
 
 **下次從這裡開始：**
-1. **🎉 EP.01–EP.10 全十集已 100% 集齊並全數上傳不公開（Unlisted）！**
-   - **EP.07《GREEN ROOM》**（頂替帶推廣碼的《The Unknown Sender》）：長片 `c0muVWhdyr8`（已套封面 A）、Shorts `fnLrLcwYRRA`、雙封面、發布包、`docs/threads/threads-07-green-room.md` 全數就緒；2.1 新增永久共用元件 `R.subOutro`（鐵匠零瞬移敲亮訂閱按鈕＋雙史萊姆慶祝＋頻道正式頭像 `pureanvil-avatar.png`），以及小劇場演員站於字幕區正上方（`16:9 y: 905` / `9:16 y: 1470`）之永久規範。
-2. **下一集啟動 EP.11《AETHER》**（`https://earthactivity.com`，App，2.1 CRT 風格）：先核對免費/Pro 功能與設計實測，**口播預設提供清單由使用者自行錄製（未經點頭不自動跑 TTS）**。
+1. **🎉 EP.01–EP.11 全部 11 集皆已完成並上傳不公開（Unlisted）！**
+   - **EP.11《AETHER》**：長片 `tuLcKJCB8vo`（已套封面 A）、Shorts `sEOBPKIIhfw`、雙封面、發布包、`docs/threads/threads-11-aether.md` 與本機 Claude Code A/B 實測檔 `episodes/ep11-aether/ab` 全數就緒並推上 GitHub。
+2. **下一集（EP.12）選題候選**（皆收錄於 `docs/backlog.md`）：
+   - **Video 類**：`These Sunglasses Show the Other You (Still Here)`（VanishingFilm，墨鏡內外冷暖色差隔離平行現實）或 `DEEP` / `LAST SIGNAL`
+   - **App 類**：查證後啟動 `海岸物理沙盒`（Claude Code + Unity + Blender 13 週）或 `1999 燃油鍋爐智慧化改造`（ESP32 + CAN 匯流排）或新挖礦特報！
 
 ### 開拍前必做
 1. **腳本裡的 A/B「結果」是實測前就寫好的**，例如 EP.08「十秒內抓出競態漏洞」、EP.04「圖表直接白畫面」。要先真的跑，再依實際結果改口播；結果不如預期也照實寫。EP.10 就是這樣改的。

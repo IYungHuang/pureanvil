@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEISMIC//WATCH — Live Earth Monitor</title>
+<style>
+:root{--c:#00f0ff;--c2:#ff3d6e;--c3:#ffd23d;--bg:#02060d;--panel:rgba(0,30,45,.45);--line:rgba(0,240,255,.25)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:#bfefff;font-family:"Share Tech Mono","Consolas","Menlo",monospace;overflow:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:49;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75))}
+#globe{position:fixed;inset:0;cursor:grab}
+#globe:active{cursor:grabbing}
+header{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(0,20,35,.85),rgba(0,20,35,.3));z-index:10}
+.logo{font-size:20px;letter-spacing:6px;color:var(--c);text-shadow:0 0 12px var(--c)}
+.logo b{color:var(--c2);text-shadow:0 0 12px var(--c2)}
+.hstat{display:flex;gap:26px;font-size:12px;letter-spacing:2px}
+.hstat span{color:#6fb7c9}.hstat em{font-style:normal;color:var(--c)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3dff8a;box-shadow:0 0 10px #3dff8a;margin-right:6px;animation:blink 1.2s infinite}
+.dot.off{background:var(--c3);box-shadow:0 0 10px var(--c3)}
+@keyframes blink{50%{opacity:.25}}
+.panel{position:fixed;z-index:10;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(6px);padding:14px 16px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.panel h3{font-size:11px;letter-spacing:4px;color:var(--c);margin-bottom:10px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.panel h3:before{content:"▸ ";color:var(--c2)}
+#left{top:72px;left:18px;width:330px;bottom:70px;display:flex;flex-direction:column}
+#list{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--c) transparent}
+.q{display:grid;grid-template-columns:48px 1fr;gap:10px;padding:8px 6px;border-bottom:1px solid rgba(0,240,255,.08);cursor:pointer;transition:.15s}
+.q:hover,.q.sel{background:rgba(0,240,255,.1)}
+.mag{font-size:18px;text-align:center;border:1px solid;padding:4px 0;font-weight:bold}
+.q .pl{font-size:12px;color:#e6fbff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q .mt{font-size:10px;color:#5f9fb0;margin-top:3px}
+#right{top:72px;right:18px;width:290px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.big div{border:1px solid var(--line);padding:8px}
+.big small{font-size:9px;letter-spacing:2px;color:#5f9fb0;display:block}
+.big b{font-size:24px;color:var(--c);text-shadow:0 0 8px var(--c)}
+#hist{display:flex;align-items:flex-end;gap:5px;height:90px;margin-bottom:4px}
+#hist div{flex:1;background:linear-gradient(0deg,var(--c),rgba(0,240,255,.15));position:relative;min-height:2px;transition:height .6s}
+#hist div span{position:absolute;top:-14px;left:0;right:0;text-align:center;font-size:9px;color:#bfefff}
+#hl{display:flex;gap:5px;font-size:9px;color:#5f9fb0}#hl span{flex:1;text-align:center}
+#detail{top:auto;bottom:70px;right:18px;width:290px;min-height:150px}
+#detail .row{display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px solid rgba(0,240,255,.06)}
+#detail .row span:first-child{color:#5f9fb0}
+#detail a{color:var(--c3);font-size:11px}
+#ticker{position:fixed;bottom:0;left:0;right:0;height:42px;border-top:1px solid var(--line);background:rgba(0,15,25,.85);z-index:10;overflow:hidden;display:flex;align-items:center}
+#ticker .lbl{background:var(--c2);color:#000;padding:0 14px;height:100%;display:flex;align-items:center;font-weight:bold;letter-spacing:3px;font-size:12px;z-index:2}
+#tt{white-space:nowrap;animation:scroll 80s linear infinite;font-size:12px;padding-left:100%}
+#tt i{font-style:normal;color:var(--c3);margin:0 6px}
+@keyframes scroll{to{transform:translateX(-100%)}}
+#filter{display:flex;gap:4px;margin-bottom:10px}
+#filter button{flex:1;background:transparent;border:1px solid var(--line);color:#8fd;font:inherit;font-size:10px;padding:4px;cursor:pointer;letter-spacing:1px}
+#filter button.on{background:var(--c);color:#000}
+#alert{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:20;border:1px solid var(--c2);color:var(--c2);background:rgba(40,0,10,.7);padding:8px 18px;letter-spacing:3px;font-size:12px;display:none;animation:blink .6s 6}
+@media(max-width:900px){#left,#detail{display:none}#right{width:220px}}
+</style>
+</head>
+<body>
+<canvas id="globe"></canvas>
+<header>
+  <div class="logo">SEISMIC<b>//</b>WATCH</div>
+  <div class="hstat">
+    <div><span class="dot" id="ld"></span><em id="status">CONNECTING</em></div>
+    <div><span>UTC </span><em id="clock">--:--:--</em></div>
+    <div><span>SYNC </span><em id="sync">--</em></div>
+  </div>
+</header>
+<div id="alert"></div>
+<div class="panel" id="left">
+  <h3>EVENT STREAM · 24H</h3>
+  <div id="filter">
+    <button data-m="0" class="on">ALL</button><button data-m="2.5">2.5+</button><button data-m="4.5">4.5+</button><button data-m="6">6+</button>
+  </div>
+  <div id="list"></div>
+</div>
+<div class="panel" id="right">
+  <h3>PLANETARY TELEMETRY</h3>
+  <div class="big">
+    <div><small>EVENTS</small><b id="sCount">0</b></div>
+    <div><small>PEAK MAG</small><b id="sMax">0.0</b></div>
+    <div><small>AVG DEPTH KM</small><b id="sDepth">0</b></div>
+    <div><small>ENERGY (TJ)</small><b id="sEnergy">0</b></div>
+  </div>
+  <h3>MAGNITUDE SPECTRUM</h3>
+  <div id="hist"></div>
+  <div id="hl"><span>&lt;1</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7+</span></div>
+</div>
+<div class="panel" id="detail">
+  <h3>TARGET LOCK</h3>
+  <div id="dbody" style="font-size:11px;color:#5f9fb0">Select event or click marker on globe.</div>
+</div>
+<div id="ticker"><div class="lbl">LIVE</div><div id="tt">Awaiting seismic telemetry…</div></div>
+
+<script>
+const FEED="https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson";
+const LAND="https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson";
+const cv=document.getElementById("globe"),ctx=cv.getContext("2d");
+let W,H,R,CX,CY,DPR=Math.min(devicePixelRatio||1,2);
+let rotLon=-150,rotLat=15,targetLon=null,targetLat=null,dragging=false,autoSpin=true,lastInteract=0;
+let quakes=[],land=[],minMag=0,selected=null,stars=[],pulses=[],knownIds=new Set(),firstLoad=true;
+const D=Math.PI/180;
+
+function resize(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+"px";cv.style.height=H+"px";ctx.setTransform(DPR,0,0,DPR,0,0);R=Math.min(W,H)*0.36;CX=W/2;CY=H/2+10;
+stars=Array.from({length:260},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2,t:Math.random()*6}))}
+addEventListener("resize",resize);resize();
+
+function proj(lat,lon){
+  const la=lat*D,lo=(lon-rotLon)*D,l0=rotLat*D;
+  const cl=Math.cos(la),sl=Math.sin(la),co=Math.cos(lo);
+  const z=Math.sin(l0)*sl+Math.cos(l0)*cl*co;
+  return{x:CX+R*cl*Math.sin(lo),y:CY-R*(Math.cos(l0)*sl-Math.sin(l0)*cl*co),v:z>=0,z};
+}
+function magColor(m,a=1){
+  if(m>=6)return`rgba(255,40,90,${a})`;if(m>=4.5)return`rgba(255,120,60,${a})`;
+  if(m>=2.5)return`rgba(255,210,61,${a})`;return`rgba(0,240,255,${a})`;
+}
+
+function drawPath(coords){
+  let pen=false;
+  for(const [lon,lat] of coords){const p=proj(lat,lon);
+    if(p.v){pen?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);pen=true}else pen=false;}
+}
+
+function draw(t){
+  ctx.clearRect(0,0,W,H);
+  // stars
+  for(const s of stars){ctx.fillStyle=`rgba(180,230,255,${.3+.4*Math.sin(t/900+s.t)})`;ctx.fillRect(s.x,s.y,s.r,s.r)}
+  // atmosphere
+  let g=ctx.createRadialGradient(CX,CY,R*.9,CX,CY,R*1.35);
+  g.addColorStop(0,"rgba(0,200,255,.35)");g.addColorStop(.3,"rgba(0,120,255,.12)");g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R*1.35,0,7);ctx.fill();
+  // sphere
+  g=ctx.createRadialGradient(CX-R*.35,CY-R*.35,R*.1,CX,CY,R);
+  g.addColorStop(0,"#06324a");g.addColorStop(1,"#010b14");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.fill();
+  // graticule
+  ctx.strokeStyle="rgba(0,240,255,.09)";ctx.lineWidth=.7;ctx.beginPath();
+  for(let lon=-180;lon<180;lon+=20){const c=[];for(let lat=-90;lat<=90;lat+=4)c.push([lon,lat]);drawPath(c)}
+  for(let lat=-80;lat<=80;lat+=20){const c=[];for(let lon=-180;lon<=180;lon+=4)c.push([lon,lat]);drawPath(c)}
+  ctx.stroke();
+  // land
+  if(land.length){ctx.strokeStyle="rgba(0,240,255,.7)";ctx.lineWidth=1;ctx.shadowColor="#00f0ff";ctx.shadowBlur=6;ctx.beginPath();
+    for(const ring of land)drawPath(ring);ctx.stroke();ctx.shadowBlur=0}
+  // rim
+  ctx.strokeStyle="rgba(0,240,255,.6)";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.stroke();
+  // rotating HUD rings
+  ctx.save();ctx.translate(CX,CY);
+  ctx.rotate(t/8000);ctx.strokeStyle="rgba(0,240,255,.25)";ctx.setLineDash([2,10]);ctx.beginPath();ctx.arc(0,0,R*1.12,0,7);ctx.stroke();
+  ctx.rotate(-t/3000);ctx.setLineDash([60,30,4,30]);ctx.strokeStyle="rgba(255,61,110,.3)";ctx.beginPath();ctx.arc(0,0,R*1.2,0,7);ctx.stroke();
+  ctx.setLineDash([]);
+  for(let i=0;i<72;i++){const a=i*5*D,l=i%6?4:10;ctx.strokeStyle="rgba(0,240,255,.35)";ctx.beginPath();ctx.moveTo(Math.cos(a)*R*1.26,Math.sin(a)*R*1.26);ctx.lineTo(Math.cos(a)*(R*1.26+l),Math.sin(a)*(R*1.26+l));ctx.stroke()}
+  ctx.restore();
+  // quakes (sorted back-to-front by mag)
+  const now=Date.now();
+  for(const q of quakes){if(q.mag<minMag)continue;const p=proj(q.lat,q.lon);if(!p.v)continue;q.sx=p.x;q.sy=p.y;
+    const age=(now-q.time)/864e5, a=Math.max(.25,1-age*.7), r=Math.max(1.5,q.mag*1.6);
+    ctx.fillStyle=magColor(q.mag,a);ctx.shadowColor=magColor(q.mag);ctx.shadowBlur=10;
+    ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();ctx.shadowBlur=0;
+    if(q.mag>=4.5||age<.04){const ph=(t/1600+q.lat)%1;ctx.strokeStyle=magColor(q.mag,(1-ph)*.8);ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,r+ph*r*5,0,7);ctx.stroke()}
+  }
+  // new event shockwaves
+  pulses=pulses.filter(p=>now-p.t<4000);
+  for(const pu of pulses){const p=proj(pu.q.lat,pu.q.lon);if(!p.v)continue;const k=(now-pu.t)/4000;
+    for(let i=0;i<3;i++){const kk=(k+i*.2)%1;ctx.strokeStyle=`rgba(255,61,110,${1-kk})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,kk*80,0,7);ctx.stroke()}}
+  // selected reticle
+  if(selected){const p=proj(selected.lat,selected.lon);if(p.v){const s=18+Math.sin(t/200)*3;
+    ctx.strokeStyle="#fff";ctx.lineWidth=1.2;ctx.beginPath();
+    for(const [dx,dy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ctx.moveTo(p.x+dx*s,p.y+dy*s*.5);ctx.lineTo(p.x+dx*s,p.y+dy*s);ctx.lineTo(p.x+dx*s*.5,p.y+dy*s)}
+    ctx.stroke();ctx.strokeStyle="rgba(255,255,255,.4)";ctx.beginPath();ctx.moveTo(p.x+s,p.y);ctx.lineTo(p.x+s+60,p.y-40);ctx.lineTo(p.x+s+170,p.y-40);ctx.stroke();
+    ctx.fillStyle="#fff";ctx.font="12px monospace";ctx.fillText(`M${selected.mag.toFixed(1)} · ${selected.depth.toFixed(0)}KM`,p.x+s+64,p.y-46)}}
+  // scanning sweep line
+  const sy=CY-R+((t/12)%(2*R));const hw=Math.sqrt(Math.max(0,R*R-(sy-CY)**2));
+  ctx.strokeStyle="rgba(0,240,255,.25)";ctx.beginPath();ctx.moveTo(CX-hw,sy);ctx.lineTo(CX+hw,sy);ctx.stroke();
+}
+
+function loop(t){
+  if(targetLon!==null){let d=((targetLon-rotLon+540)%360)-180;rotLon+=d*.06;rotLat+=(targetLat-rotLat)*.06;
+    if(Math.abs(d)<.1&&Math.abs(targetLat-rotLat)<.1)targetLon=null}
+  else if(autoSpin&&!dragging&&Date.now()-lastInteract>4000)rotLon+=.04;
+  draw(t);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+// interaction
+let px,py,moved;
+cv.addEventListener("pointerdown",e=>{dragging=true;moved=false;px=e.clientX;py=e.clientY;targetLon=null;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-px,dy=e.clientY-py;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
+  rotLon-=dx*.3;rotLat=Math.max(-85,Math.min(85,rotLat+dy*.3));px=e.clientX;py=e.clientY;lastInteract=Date.now()});
+cv.addEventListener("pointerup",e=>{dragging=false;lastInteract=Date.now();if(moved)return;
+  let best=null,bd=15;for(const q of quakes){if(q.mag<minMag||q.sx==null)continue;const p=proj(q.lat,q.lon);if(!p.v)continue;
+    const d=Math.hypot(p.x-e.clientX,p.y-e.clientY);if(d<bd){bd=d;best=q}}
+  if(best)select(best)});
+cv.addEventListener("wheel",e=>{e.preventDefault();R=Math.max(120,Math.min(Math.min(W,H)*.9,R*(e.deltaY<0?1.08:.93)))},{passive:false});
+
+function ago(ms){const s=(Date.now()-ms)/1000;if(s<60)return Math.floor(s)+"s ago";if(s<3600)return Math.floor(s/60)+"m ago";return Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m ago"}
+
+function select(q){selected=q;targetLon=q.lon;targetLat=Math.max(-60,Math.min(60,q.lat));lastInteract=Date.now();
+  document.querySelectorAll(".q").forEach(el=>el.classList.toggle("sel",el.dataset.id===q.id));
+  const row=(k,v)=>`<div class="row"><span>${k}</span><span>${v}</span></div>`;
+  document.getElementById("dbody").innerHTML=
+    `<div style="color:${magColor(q.mag)};font-size:22px;margin-bottom:6px;text-shadow:0 0 10px ${magColor(q.mag)}">M ${q.mag.toFixed(1)}</div>`+
+    `<div style="color:#e6fbff;margin-bottom:8px">${esc(q.place)}</div>`+
+    row("TIME (UTC)",new Date(q.time).toISOString().replace("T"," ").slice(0,19))+
+    row("ELAPSED",ago(q.time))+row("COORD",`${q.lat.toFixed(3)}°, ${q.lon.toFixed(3)}°`)+
+    row("DEPTH",q.depth.toFixed(1)+" km")+row("TSUNAMI",q.tsunami?"<b style='color:#ff3d6e'>FLAG</b>":"NONE")+
+    (q.url?`<div style="margin-top:8px"><a href="${q.url}" target="_blank" rel="noopener">▸ USGS EVENT FILE</a></div>`:"")}
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function render(){
+  const vis=quakes.filter(q=>q.mag>=minMag).sort((a,b)=>b.time-a.time);
+  document.getElementById("list").innerHTML=vis.slice(0,200).map(q=>
+    `<div class="q${selected&&selected.id===q.id?" sel":""}" data-id="${q.id}"><div class="mag" style="color:${magColor(q.mag)};border-color:${magColor(q.mag,.5)}">${q.mag.toFixed(1)}</div>
+     <div><div class="pl">${esc(q.place)}</div><div class="mt">${ago(q.time)} · ${q.depth.toFixed(0)} km</div></div></div>`).join("");
+  document.getElementById("sCount").textContent=vis.length;
+  document.getElementById("sMax").textContent=vis.length?Math.max(...vis.map(q=>q.mag)).toFixed(1):"0.0";
+  document.getElementById("sDepth").textContent=vis.length?(vis.reduce((a,q)=>a+q.depth,0)/vis.length).toFixed(0):0;
+  // Gutenberg-Richter energy: log10 E(J) = 1.5M + 4.8
+  const E=vis.reduce((a,q)=>a+Math.pow(10,1.5*q.mag+4.8),0)/1e12;
+  document.getElementById("sEnergy").textContent=E<10?E.toFixed(2):E.toFixed(0);
+  const bins=new Array(8).fill(0);vis.forEach(q=>bins[Math.max(0,Math.min(7,Math.floor(q.mag)+ (q.mag<1?0:0)))]++);
+  const mx=Math.max(1,...bins);
+  document.getElementById("hist").innerHTML=bins.map((b,i)=>`<div style="height:${Math.max(2,b/mx*100)}%;${i>=6?"background:linear-gradient(0deg,#ff3d6e,rgba(255,61,110,.15))":i>=4?"background:linear-gradient(0deg,#ff783c,rgba(255,120,60,.15))":""}"><span>${b}</span></div>`).join("");
+  const top=[...vis].sort((a,b)=>b.mag-a.mag).slice(0,15);
+  document.getElementById("tt").innerHTML=top.map(q=>`<i>◆</i>M${q.mag.toFixed(1)} — ${esc(q.place)} — ${ago(q.time)}`).join("   ")||"No events in range";
+}
+document.getElementById("list").addEventListener("click",e=>{const el=e.target.closest(".q");if(!el)return;const q=quakes.find(x=>x.id===el.dataset.id);if(q)select(q)});
+document.querySelectorAll("#filter button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#filter button").forEach(x=>x.classList.remove("on"));b.classList.add("on");minMag=+b.dataset.m;render()});
+
+function demoData(){const zones=[[35,140],[-33,-72],[38,-122],[61,-150],[-6,105],[14,121],[37,28],[-41,174],[19,-155],[28,84],[-20,-70],[52,160],[13,-90],[-18,168]];
+  return Array.from({length:180},(_,i)=>{const z=zones[i%zones.length];const m=Math.max(.5,-Math.log(Math.random())*1.3+.8);
+    return{id:"demo"+i,mag:Math.min(m,7.4),place:"SIMULATED · zone "+(i%zones.length),time:Date.now()-Math.random()*864e5,lat:z[0]+(Math.random()-.5)*8,lon:z[1]+(Math.random()-.5)*8,depth:Math.random()*300,tsunami:0,url:null}})}
+
+async function fetchQuakes(){
+  const st=document.getElementById("status"),ld=document.getElementById("ld");
+  try{const r=await fetch(FEED,{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();
+    const fresh=j.features.filter(f=>f.properties.mag!=null).map(f=>({id:f.id,mag:f.properties.mag,place:f.properties.place||"Unknown region",time:f.properties.time,
+      lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1],depth:f.geometry.coordinates[2]||0,tsunami:f.properties.tsunami,url:f.properties.url}));
+    if(!firstLoad){const nw=fresh.filter(q=>!knownIds.has(q.id));nw.forEach(q=>pulses.push({q,t:Date.now()}));
+      const big=nw.filter(q=>q.mag>=4.5).sort((a,b)=>b.mag-a.mag)[0];
+      if(big){const al=document.getElementById("alert");al.textContent=`⚠ NEW EVENT M${big.mag.toFixed(1)} · ${big.place}`;al.style.display="block";setTimeout(()=>al.style.display="none",8000);select(big)}}
+    fresh.forEach(q=>knownIds.add(q.id));quakes=fresh;firstLoad=false;
+    st.textContent="LIVE · USGS";ld.className="dot";
+  }catch(e){if(!quakes.length)quakes=demoData();st.textContent="OFFLINE · SIM";ld.className="dot off"}
+  document.getElementById("sync").textContent=new Date().toISOString().slice(11,19);
+  render();
+  if(!selected&&quakes.length)select([...quakes].sort((a,b)=>b.mag-a.mag)[0]);
+}
+
+async function fetchLand(){
+  try{const j=await (await fetch(LAND)).json();
+    land=j.features.flatMap(f=>f.geometry.type==="Polygon"?f.geometry.coordinates:f.geometry.coordinates.flat());
+  }catch(e){land=[]}
+}
+
+setInterval(()=>{document.getElementById("clock").textContent=new Date().toISOString().slice(11,19)},1000);
+setInterval(fetchQuakes,60000);
+setInterval(()=>{if(quakes.length)render()},30000);
+fetchLand();fetchQuakes();
+</script>
+</body>
+</html>

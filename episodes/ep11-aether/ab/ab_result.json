@@ -1,0 +1,20 @@
+{
+  "group_a": {
+    "bytes": 18228,
+    "lines": 261,
+    "usesRealUsgsApi": true,
+    "usesFetch": true,
+    "hasHardcodedMockArray": true,
+    "hasErrorHandlingOrRetry": true,
+    "hasMagnitudeFilter": true
+  },
+  "group_b": {
+    "bytes": 19041,
+    "lines": 355,
+    "usesRealUsgsApi": true,
+    "usesFetch": true,
+    "hasHardcodedMockArray": false,
+    "hasErrorHandlingOrRetry": true,
+    "hasMagnitudeFilter": true
+  }
+}

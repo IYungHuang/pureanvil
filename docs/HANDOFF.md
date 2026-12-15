@@ -35,7 +35,7 @@
 | **EP.05《SPIN CYCLE》** | 9:16 Shorts | `XcQGVoSWNLM` | https://youtu.be/XcQGVoSWNLM | https://studio.youtube.com/video/XcQGVoSWNLM/edit |
 | **EP.06《Maity》** | 16:9 長片 | `6AehT8Mv420` | https://youtu.be/6AehT8Mv420 | https://studio.youtube.com/video/6AehT8Mv420/edit |
 | **EP.06《Maity》** | 9:16 Shorts | `I-TbSLofX8s` | https://youtu.be/I-TbSLofX8s | https://studio.youtube.com/video/I-TbSLofX8s/edit |
-| **EP.07《GREEN ROOM》** | 16:9 長片 | `QalFdKMaztg` | https://youtu.be/QalFdKMaztg | https://studio.youtube.com/video/QalFdKMaztg/edit |
+| **EP.07《GREEN ROOM》** | 16:9 長片 | `c0muVWhdyr8` | https://youtu.be/c0muVWhdyr8 | https://studio.youtube.com/video/c0muVWhdyr8/edit |
 | **EP.07《GREEN ROOM》** | 9:16 Shorts | `fnLrLcwYRRA` | https://youtu.be/fnLrLcwYRRA | https://studio.youtube.com/video/fnLrLcwYRRA/edit |
 | **EP.08《Wrapped for Claude Code》** | 16:9 長片 | `4F21lKkzZXw` | https://youtu.be/4F21lKkzZXw | https://studio.youtube.com/video/4F21lKkzZXw/edit |
 | **EP.08《Wrapped for Claude Code》** | 9:16 Shorts | `fOVlqR5dokA` | https://youtu.be/fOVlqR5dokA | https://studio.youtube.com/video/fOVlqR5dokA/edit |
@@ -56,7 +56,7 @@
 - **EP.04《nanocodec》**：`docs/threads/threads-04-nanocodec.md`（已補真實長片連結，影片公開後可直接發）
 - **EP.05《SPIN CYCLE》**：`docs/threads/threads-05-spin-cycle.md`（已補真實長片連結 `https://youtu.be/-Efsb9hASso`，影片公開後可直接發）
 - **EP.06《Maity》**：`docs/threads/threads-06-maity.md`（已補真實長片連結 `https://youtu.be/6AehT8Mv420`，影片公開後可直接發）
-- **EP.07《GREEN ROOM》**：`docs/threads/threads-07-green-room.md`（已補真實長片連結 `https://youtu.be/QalFdKMaztg`，影片公開後可直接發）
+- **EP.07《GREEN ROOM》**：`docs/threads/threads-07-green-room.md`（已補真實長片連結 `https://youtu.be/c0muVWhdyr8`，影片公開後可直接發）
 - **EP.08《Wrapped for Claude Code》**：`docs/threads/threads-08-wrapped-claude.md`（已補真實長片連結 `https://youtu.be/4F21lKkzZXw`，影片公開後可直接發）
 - **EP.09《Arcay》**：`docs/threads/threads-09-arcay.md`
 - **EP.10《ONE MORE HOUR》**：`docs/threads/threads-10-one-more-hour.md`（還沒發；文中「不到一週」「18 萬」「兩千出頭」是 2026-12-13 的狀態，發文前再核一次）
@@ -84,7 +84,7 @@
 | **EP.04《nanocodec》**（原《Sonular》擱置） | App | 自動優化評分護欄：`dcpu or 0.0` 寬鬆缺值 vs 嚴格 fail-fast 同次雙量測 | **已完成並上傳不公開（2026-12-14）**：長片 `OZNMRxE7JjY`、Shorts `aohgci4w_Uc`、雙封面、發布包、Threads 串文全數就緒 | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
 | **EP.05《SPIN CYCLE》** | Video | 洗衣店鏡頭：硬塞動態 vs 靜圖慢推 | **已完成並上傳不公開（2026-12-14）**：長片 `-Efsb9hASso`、Shorts `XcQGVoSWNLM`、雙封面、發布包、Threads 串文全數就緒 | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
 | **EP.06《Maity》**（由原 EP.08 調至 EP.06） | App | 挑錯：同模型自審 vs 跨廠商審查 | **已完成並上傳不公開（2026-12-15，2.1 CRT 升級版）**：長片 `6AehT8Mv420`（已套封面 A）、Shorts `I-TbSLofX8s`、雙封面、發布包、`docs/threads/threads-06-maity.md` 全數就緒（含鐵砧三指標紅黃綠燈、淺景深微柔焦、熔爐火花史萊姆與進度條跟跑） | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
-| **EP.07《GREEN ROOM》**（2026-12-15 頂替原《The Unknown Sender》） | Video | 反奇觀減法：正面硬拍爆炸＋獅子＋直升機 vs 鎖單一墨綠房間＋牆外原生音效 | **已完成並上傳不公開（2026-12-15，2.1 CRT ＋ 互動打鐵訂閱片尾首秀）**：長片 `QalFdKMaztg`（已套封面 A）、Shorts `fnLrLcwYRRA`、雙封面、發布包、`docs/threads/threads-07-green-room.md` 全數就緒（註：原《The Unknown Sender》因帶 Flova AI 推廣碼與剪輯包導購連結而撤換） | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
+| **EP.07《GREEN ROOM》**（2026-12-15 頂替原《The Unknown Sender》） | Video | 反奇觀減法：正面硬拍爆炸＋獅子＋直升機 vs 鎖單一墨綠房間＋牆外原生音效 | **已完成並上傳不公開（2026-12-15，2.1 CRT ＋ 互動打鐵訂閱片尾首秀）**：長片 `c0muVWhdyr8`（已套封面 A）、Shorts `fnLrLcwYRRA`、雙封面、發布包、`docs/threads/threads-07-green-room.md` 全數就緒（註：原《The Unknown Sender》因帶 Flova AI 推廣碼與剪輯包導購連結而撤換） | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
 | **EP.08《Wrapped for Claude Code》**（2026-12-14 定案頂替） | App | 隱私傳值與本機掃描：`#cc=` URL Fragment ＋ `--dry-run` 實測 | **已完成並上傳不公開（2026-12-15，2.1 CRT 6 幕粗像素小劇場首秀）**：長片 `4F21lKkzZXw`（已套封面 A）、Shorts `fOVlqR5dokA`、雙封面、發布包、`docs/threads/threads-08-wrapped-claude.md` 全數就緒 | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
 | **EP.11《AETHER》**（2026-12-14 預定） | App | 單人平行多開 Claude Code 治理與 4K 參考圖實測 | ✅ 原作已核對在線（[earthactivity.com](https://earthactivity.com)、[YouTube 預告](https://www.youtube.com/watch?v=sxjTzpx0woM) 2 天 16,324 觀看）；⚠️ 注意 Pixel Earth／3D Seafloor／1800–2200 天象儀為 Pro 付費功能（$5.99/月），免費版含 Live Earth／Aurora／Tsunami | EP.05–08 補完後啟動 |
 
@@ -98,7 +98,7 @@
 
 **下次從這裡開始：**
 1. **🎉 EP.01–EP.10 全十集已 100% 集齊並全數上傳不公開（Unlisted）！**
-   - **EP.07《GREEN ROOM》**（頂替帶推廣碼的《The Unknown Sender》）：長片 `QalFdKMaztg`（已套封面 A）、Shorts `fnLrLcwYRRA`、雙封面、發布包、`docs/threads/threads-07-green-room.md` 全數就緒；2.1 新增永久共用元件 `R.subOutro`（鐵匠零瞬移敲亮訂閱按鈕＋雙史萊姆慶祝＋頻道正式頭像 `pureanvil-avatar.png`），以及小劇場演員站於字幕區正上方（`16:9 y: 905` / `9:16 y: 1470`）之永久規範。
+   - **EP.07《GREEN ROOM》**（頂替帶推廣碼的《The Unknown Sender》）：長片 `c0muVWhdyr8`（已套封面 A）、Shorts `fnLrLcwYRRA`、雙封面、發布包、`docs/threads/threads-07-green-room.md` 全數就緒；2.1 新增永久共用元件 `R.subOutro`（鐵匠零瞬移敲亮訂閱按鈕＋雙史萊姆慶祝＋頻道正式頭像 `pureanvil-avatar.png`），以及小劇場演員站於字幕區正上方（`16:9 y: 905` / `9:16 y: 1470`）之永久規範。
 2. **下一集啟動 EP.11《AETHER》**（`https://earthactivity.com`，App，2.1 CRT 風格）：先核對免費/Pro 功能與設計實測，**口播預設提供清單由使用者自行錄製（未經點頭不自動跑 TTS）**。
 
 ### 開拍前必做

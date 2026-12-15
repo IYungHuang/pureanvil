@@ -47,7 +47,7 @@
 2. 多段鏡頭用上一顆的最後一幀接龍
 3. AI 最會畫崩的大事件交給「門外音效」讓觀眾腦補
 
-🎬 完整 5 分鐘拆解＋6 秒靜音欣賞窗實測：https://youtu.be/QalFdKMaztg
+🎬 完整 5 分鐘拆解＋6 秒靜音欣賞窗實測：https://youtu.be/c0muVWhdyr8
 🔗 原片《GREEN ROOM》（RiffLogic）：https://www.youtube.com/watch?v=Qiva5_T34Pg
 
 你覺得這部 48 小時單人拍出來的《GREEN ROOM》值不值得抱走 $500K 大獎？留言聊聊 👇

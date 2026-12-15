@@ -106,13 +106,13 @@ python3 .agents/skills/pureanvil-video-producer/scripts/asr_check.py <workdir>
    - **2.1 像素主理人＋熔爐火花史萊姆（預設常駐）**：
      - Comms Box 頭像必須依口播情緒主動切換 18 款表情（尤其善用 2.1 新增的 `glasses_glint` 推眼鏡破案、`facepalm` 扶額吐槽、`sip_coffee` 淡定看 A 組翻車、`alert_red` 紅光警報、`laugh` 大笑、`thumbs_up` 片尾比讚），禁止整集只停在 `idle/talk`。
      - **🔥 熔爐火花史萊姆**（`R.slimeCompanion` 與 `R.slimeProgress`，`crt-components.js` 預設雙軌啟用）：Comms Box 框頂史萊姆隨紅黃綠燈變色彈跳；同時粗像素史萊姆沿底部／頂部熔岩進度條從 `0% → 100%` 一路跟跑（`slime_hop` / `slime_dash` / `slime_celebrate`）。
-     - **🕹️ 粗像素小劇場（`R.actors`，每集至少編排 4–6 處出場）**：透過 `scene.actors: [{ t, d, action, x/fromX/toX, y, size, flipX }]` 讓鐵匠與三色粗像素史萊姆實際「演」進每一章：
+     - **🕹️ 粗像素小劇場（`R.actors`，每集至少編排 4–6 處出場；落地基準線鐵律：除特定卡片互動外，一般走動／逃跑／巡檢／打盹一律站在字幕區正上方 `16:9 y: 905`、`9:16 y: 1470`，避免懸浮在畫面半空中）**：透過 `scene.actors: [{ t, d, action, x/fromX/toX, y, size, flipX }]` 讓鐵匠與三色粗像素史萊姆實際「演」進每一章：
        1. 開場／Repo 驗貨：`inspect`（拿放大鏡巡檢）＋ `slime_hop` 跟跑；
        2. 長講解／待機過場：`nap` ＋ `slime_nap`（橘／紅／綠）並排在角落打盹冒 `z Z`；
        3. 實話時間／翻車災情／算力帳單：`panic` 抱頭逃跑 ＋ `slime_dash` 火球追趕橫越畫面；
        4. 鐵砧三指標紅黃綠燈：三色史萊姆直接站上卡片旁對應亮燈（`slime_idle` / `slime_celebrate` / `slime_red_idle`）；
        5. A/B 實測：A 組翻車時鐵匠坐卡片角落 `sit_coffee` 喝咖啡看戲，B 組勝出時 `cheer` 舉鎚跳躍 ＋ `slime_celebrate` 一起慶祝；
-       6. 片尾 CTA：`idle_breathe` 拿鎚站定 ＋ 史萊姆彈跳收尾。
+       6. 片尾 CTA（`R.subOutro`，每集長片最後 5–6 秒必備）：Brutalist 2.1 雙線橘框訂閱卡，粗像素鐵匠 `run` ➔ `smash` 把未點亮的 `[ 🔔 訂閱 PureAnvil ]` 按鈕敲亮成熔岩橘 `[ ✅ 已訂閱 PureAnvil・下支實測見！]`，瞬間震屏冒火花，鐵匠轉 `cheer` 歡呼 ＋ 橘/綠雙史萊姆在按鈕兩側彈跳慶祝，右下角 Comms Box 同步比讚 `thumbs_up`！
    - `9:16 Shorts (1080×1920)`：字幕置於 `bottom: 350px`，核心組件置於 `top: 420px .. 1420px`（上方避開右上角 `top: 120px` 的 Comms Box，下方避開 Shorts 標題與關聯影片列）。
    - `16:9 YouTube (1920×1080)`：字幕置於 `bottom: 34px`，主舞台卡片置於 `top: 100px .. 900px`、`left: 64px .. 1580px`（右側保留給 Comms Box 與框頂史萊姆）。
 

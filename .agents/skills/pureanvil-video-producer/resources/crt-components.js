@@ -414,4 +414,143 @@
       if (img.getAttribute('src') !== src) img.src = src;
     });
   };
+
+  // 12. PureAnvil 2.1 Interactive Blacksmith-Forge Subscribe Outro (blacksmith smashes subscribe button -> ignites + dual slimes celebrate)
+  // Entry in scene.subOutro: [{ t, d, smashAt=1.55, brand?, tagline?, subline?, btnIdle?, btnDone? }]
+  R.subOutro = ({ stage, scene, el, A, preload, pad, inWin, vertical, clamp }) => {
+    const items = scene.subOutro || [];
+    if (!items.length) return null;
+    preload(`${A}/pureanvil-avatar.png`);
+    ['run', 'smash', 'cheer', 'slime_celebrate', 'slime_green_idle'].forEach((act) => {
+      for (let i = 1; i <= 6; i++) preload(`${A}/sprite/${act}/${act}_${pad(i)}.png`);
+    });
+
+    const wrap = el('div', 'crt-sub-outro-layer', stage);
+    Object.assign(wrap.style, {
+      position: 'absolute', inset: '0', zIndex: '74', pointerEvents: 'none', display: 'none',
+      fontFamily: "'JetBrains Mono', 'Noto Sans TC', 'PingFang TC', sans-serif",
+    });
+
+    const scrim = el('div', 'crt-sub-outro-scrim', wrap);
+    Object.assign(scrim.style, {
+      position: 'absolute', inset: '0',
+      background: 'linear-gradient(to bottom, rgba(8,12,20,0.62) 0%, rgba(8,12,20,0.66) 72%, rgba(6,9,15,0.92) 100%)',
+      backdropFilter: 'blur(4px) saturate(0.85)', WebkitBackdropFilter: 'blur(4px) saturate(0.85)',
+    });
+
+    const card = el('div', 'crt-sub-outro-card', wrap);
+    Object.assign(card.style, vertical ? {
+      position: 'absolute', left: '54px', top: '480px', width: '972px',
+      background: 'rgba(11,14,21,0.96)', border: '3px solid #ff6a00',
+      boxShadow: '0 0 0 6px rgba(255,106,0,0.18), 0 28px 70px rgba(0,0,0,0.88)',
+      padding: '44px 36px 52px', textAlign: 'center', boxSizing: 'border-box',
+    } : {
+      position: 'absolute', left: '160px', top: '175px', width: '1220px',
+      background: 'rgba(11,14,21,0.96)', border: '3px solid #ff6a00',
+      boxShadow: '0 0 0 6px rgba(255,106,0,0.18), 0 28px 70px rgba(0,0,0,0.88)',
+      padding: '46px 56px 54px', textAlign: 'center', boxSizing: 'border-box',
+    });
+
+    const anvilIcon = `<img src="${A}/pureanvil-avatar.png" style="display:block;width:${vertical ? 92 : 108}px;height:${vertical ? 92 : 108}px;margin:0 auto 18px;border-radius:20px;border:3px solid #ff6a00;box-shadow:0 8px 24px rgba(0,0,0,0.65);object-fit:cover"/>`;
+
+    card.innerHTML = `
+      <div style="font-size:${vertical ? 18 : 20}px;font-weight:900;letter-spacing:0.22em;color:#ff6a00;margin-bottom:14px">PUREANVIL // FORGE VERIFIED</div>
+      ${anvilIcon}
+      <div class="so-brand" style="font-size:${vertical ? 44 : 52}px;font-weight:900;color:#fff;letter-spacing:0.04em;margin-bottom:12px"></div>
+      <div class="so-tag" style="font-size:${vertical ? 24 : 26}px;font-weight:700;color:#cbd5e1;line-height:1.5;margin-bottom:36px"></div>
+      <div class="so-stage" style="position:relative;display:inline-block;padding-top:34px">
+        <div class="so-sparks" style="position:absolute;left:50%;top:18px;transform:translateX(-50%);font-size:32px;letter-spacing:18px;opacity:0;pointer-events:none;white-space:nowrap">✦ ⚡ ✦ ⚡ ✦</div>
+        <div class="so-btn" style="display:inline-block;min-width:${vertical ? 540 : 620}px;padding:${vertical ? '22px 34px' : '24px 48px'};font-size:${vertical ? 30 : 34}px;font-weight:900;letter-spacing:0.04em;border:3px solid #64748b;background:#1e293b;color:#e2e8f0;position:relative;z-index:2"></div>
+        <img class="so-hero" style="position:absolute;bottom:6px;width:${vertical ? 116 : 132}px;height:${vertical ? 116 : 132}px;image-rendering:pixelated;z-index:5;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.85))"/>
+        <img class="so-slime-l" style="position:absolute;left:${vertical ? -92 : -118}px;bottom:2px;width:${vertical ? 82 : 94}px;height:${vertical ? 82 : 94}px;image-rendering:pixelated;z-index:4;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.8))"/>
+        <img class="so-slime-r" style="position:absolute;right:${vertical ? -92 : -118}px;bottom:2px;width:${vertical ? 82 : 94}px;height:${vertical ? 82 : 94}px;image-rendering:pixelated;z-index:4;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.8))"/>
+      </div>
+    `;
+
+    const brandEl = card.querySelector('.so-brand');
+    const tagEl = card.querySelector('.so-tag');
+    const btnEl = card.querySelector('.so-btn');
+    const sparksEl = card.querySelector('.so-sparks');
+    const heroEl = card.querySelector('.so-hero');
+    const slL = card.querySelector('.so-slime-l');
+    const slR = card.querySelector('.so-slime-r');
+
+    return (t) => {
+      let cur = null;
+      for (const it of items) if (inWin(t, it)) { cur = it; break; }
+      wrap.style.display = cur ? 'block' : 'none';
+      if (!cur) return;
+
+      const local = t - cur.t;
+      const smashAt = cur.smashAt ?? 1.55;
+      const runEnd = Math.max(0.5, smashAt - 0.55);
+      const hit = local >= smashAt;
+
+      brandEl.textContent = cur.brand || 'PureAnvil｜純AI實測室';
+      tagEl.innerHTML = cur.tagline || '不吹神話・只看配方與實測<br>專拆神級「純 AI 應用與影片」的硬核競技場 ⚒️';
+
+      // Micro screen-shake right on hammer impact
+      if (hit && local - smashAt < 0.28) {
+        const decay = 1 - (local - smashAt) / 0.28;
+        const sx = Math.sin((local - smashAt) * 95) * 8 * decay;
+        const sy = Math.cos((local - smashAt) * 75) * 6 * decay;
+        card.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+      } else {
+        card.style.transform = 'none';
+      }
+
+      if (!hit) {
+        btnEl.textContent = cur.btnIdle || '🔔 訂閱 PureAnvil 追下一支實測';
+        btnEl.style.background = '#1e293b';
+        btnEl.style.borderColor = '#ff6a00';
+        btnEl.style.color = '#f8fafc';
+        btnEl.style.boxShadow = '0 10px 26px rgba(0,0,0,0.55)';
+        sparksEl.style.opacity = '0';
+        slL.style.display = 'none';
+        slR.style.display = 'none';
+
+        if (local < runEnd) {
+          const p = clamp(local / runEnd, 0, 1);
+          const x = -124 + p * 140;
+          heroEl.style.left = Math.round(x) + 'px';
+          heroEl.style.bottom = '58px';
+          const fi = (Math.floor(local * 12) % 6) + 1;
+          heroEl.src = `${A}/sprite/run/run_${pad(fi)}.png`;
+        } else {
+          heroEl.style.left = '16px';
+          heroEl.style.bottom = '58px';
+          const p = clamp((local - runEnd) / Math.max(0.05, smashAt - runEnd), 0, 1);
+          const fi = Math.min(6, Math.floor(p * 6) + 1);
+          heroEl.src = `${A}/sprite/smash/smash_${pad(fi)}.png`;
+        }
+      } else {
+        const dt = local - smashAt;
+        btnEl.textContent = cur.btnDone || '✅ 已訂閱 PureAnvil・下支實測見！';
+        btnEl.style.background = 'linear-gradient(90deg, #ff6a00 0%, #f59e0b 100%)';
+        btnEl.style.borderColor = '#fde047';
+        btnEl.style.color = '#0b0e15';
+        btnEl.style.boxShadow = '0 0 36px rgba(255,106,0,0.85), 0 12px 30px rgba(0,0,0,0.6)';
+
+        sparksEl.style.opacity = dt < 0.7 ? String((1 - dt / 0.7).toFixed(2)) : '0';
+        sparksEl.style.transform = `translateX(-50%) translateY(${(-dt * 42).toFixed(1)}px) scale(${(1 + dt * 0.45).toFixed(2)})`;
+        sparksEl.style.color = '#fde047';
+
+        // Blacksmith stays locked at the exact smash spot (left: 16px, bottom: 58px) — zero teleport!
+        heroEl.style.left = '16px';
+        heroEl.style.bottom = '58px';
+        const fi = (Math.floor(dt * 8) % 6) + 1;
+        heroEl.src = `${A}/sprite/cheer/cheer_${pad(fi)}.png`;
+
+        // Dual slimes bounce & celebrate on both sides!
+        slL.style.display = 'block';
+        slR.style.display = 'block';
+        const hopL = Math.abs(Math.sin(dt * 8.5)) * 18;
+        const hopR = Math.abs(Math.sin(dt * 8.5 + 1.4)) * 18;
+        slL.style.transform = `translateY(${(-hopL).toFixed(1)}px)`;
+        slR.style.transform = `translateY(${(-hopR).toFixed(1)}px) scaleX(-1)`;
+        slL.src = `${A}/sprite/slime_celebrate/slime_celebrate_${pad(fi)}.png`;
+        slR.src = `${A}/sprite/slime_green_idle/slime_green_idle_${pad(fi)}.png`;
+      }
+    };
+  };
 })();

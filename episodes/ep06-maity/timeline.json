@@ -1,0 +1,139 @@
+{
+  "voice": "Puck",
+  "model": "gemini-3.8-flash-tts",
+  "totalDurationSec": 318.112,
+  "segments": [
+    {
+      "id": "01_cold_open",
+      "scene": "cold_open",
+      "gapAfter": 0.35,
+      "text": "GitHub 上寫著『AI 團隊 24 小時自己寫出六十萬行程式碼、合併將近兩千三百個 PR、零次回滾』——老實說，任何寫過大型專案的工程師看到這三個數字，第一反應絕對不是崇拜，而是先點開 Repo 驗一下裡面到底裝了什麼。維也納開發者 Oliver Zehentleitner 開源的這套軟體工廠 Maity，真的在網站上直播超過三十隻不同廠商的 Agent 幫自己寫扣。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep06-maity/audio/01_cold_open.wav",
+      "durationSec": 26.35,
+      "startSec": 0.2,
+      "endSec": 26.55,
+      "sceneEndSec": 26.9
+    },
+    {
+      "id": "02_thesis_promise",
+      "scene": "thesis_promise",
+      "gapAfter": 0.55,
+      "text": "六十萬行零回滾，到底有多少含水量？它又是靠什麼治理設計做到不崩壞的？今天我們直接打開它的 Repo 跟公開翻車紀錄驗貨，再現場拿 Google Gemini 跟 Anthropic Claude 實跑一輪『同家自審 vs 跨廠商挑錯』A B 實測。就算你平常不寫程式，看到最後也能帶走一套『讓兩個 AI 互相抓錯』的防呆工作法。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep06-maity/audio/02_thesis_promise.wav",
+      "durationSec": 24.99,
+      "startSec": 26.9,
+      "endSec": 51.89,
+      "sceneEndSec": 52.44
+    },
+    {
+      "id": "03_accept_governance",
+      "scene": "accept_governance",
+      "gapAfter": 0.4,
+      "text": "先講 Maity 真正做對的兩件硬核設計。第一，它強制『跨廠商交叉審查』：由協調代理 Lotse 派工，但寫扣的 Agent 絕對不能自己核准，每支 PR 必須經過另外兩家不同廠商的模型點頭，再加上 CI 全綠才能合併。第二，它把人類從盯五個終端機的地獄裡救出來，設好權限邊界，只有需要拍板的事才會彈進單一決策收件匣，一鍵決定。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep06-maity/audio/03_accept_governance.wav",
+      "durationSec": 26.247,
+      "startSec": 52.44,
+      "endSec": 78.687,
+      "sceneEndSec": 79.087
+    },
+    {
+      "id": "04_accept_why",
+      "scene": "accept_why",
+      "gapAfter": 0.5,
+      "text": "還有一個超加分的細節：作者不只把每個決策理由存進 Repo，連 Agent 開發過程中撞過哪些牆，全部老實寫在 context 底下的 incidents 翻車紀錄裡。白話講，它不是在賣『AI 永遠不會錯』的神話，而是把 AI 當成一群精力旺盛但隨時會闖禍的實習生，用制度跟簽核關卡把風險鎖死。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep06-maity/audio/04_accept_why.wav",
+      "durationSec": 24.985,
+      "startSec": 79.087,
+      "endSec": 104.072,
+      "sceneEndSec": 104.572
+    },
+    {
+      "id": "05_critique_limits",
+      "scene": "critique_limits",
+      "gapAfter": 0.5,
+      "text": "但驗貨也要講實話，這三個數字背後有很現實的含水量。第一，六十萬行裡有將近二十四萬四千行是測試碼，而且零回滾只代表沒下過 git revert，不代表後面沒一直補丁修前面的坑。第二，讓好幾家頂級模型 24 小時互寫互審，算力跟訂閱額度燒起來非常驚人。第三，它現在還在公開測試期，三千多次 commit 跑得飛快，想自己架 Docker 或 Kubernetes 的維運門檻並不低。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep06-maity/audio/05_critique_limits.wav",
+      "durationSec": 29.691,
+      "startSec": 104.572,
+      "endSec": 134.263,
+      "sceneEndSec": 134.763
+    },
+    {
+      "id": "05b_anvil_audit",
+      "scene": "anvil_audit",
+      "gapAfter": 0.5,
+      "text": "照 PureAnvil 的鐵砧三指標來做個紅黃綠燈體檢。重現度我給黃燈：它 MIT 全開源、連看板跟翻車紀錄都完全透明，但要自己複製一整套二十四小時多廠商工廠，成本跟維運門檻都不低。可控度我給綠燈：跨廠商兩票審查加上權限防火牆跟單一收件匣，把失控風險鎖得很死，而且這套互審規則可以直接拆出來單獨用。長久度一樣給黃燈：不綁單一模型廠商、用純 Git 存決策紀錄很加分，但公測期狂奔累積下來的長期維護債，還需要時間驗證。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep06-maity/audio/05b_anvil_audit.wav",
+      "durationSec": 36.175,
+      "startSec": 134.763,
+      "endSec": 170.939,
+      "sceneEndSec": 171.439
+    },
+    {
+      "id": "06_ab_setup_a",
+      "scene": "ab_setup_a",
+      "gapAfter": 0.45,
+      "text": "那『跨廠商交叉審查』真的有差嗎？我們直接實測！先讓 Gemini 寫一段四十五行的結帳優惠碼 API，看起來非常乾淨，連 SQL 注入都避開了。對照組 A，我們照九成人的習慣，把這段扣丟回給同一家 Gemini 問『這樣寫可以直接上線嗎？』結果它其實沒亂誇獎，花了二十秒老實抓出三個問題：併發超領、信任前端金額，還有一個很隱蔽的 NaN 跟 Infinity 數值繞過漏洞。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep06-maity/audio/06_ab_setup_a.wav",
+      "durationSec": 28.174,
+      "startSec": 171.439,
+      "endSec": 199.613,
+      "sceneEndSec": 200.063
+    },
+    {
+      "id": "07_ab_group_b",
+      "scene": "ab_group_b",
+      "gapAfter": 0.55,
+      "text": "接著看實驗組 B，我們學 Maity 把同一段扣丟給不同廠商的 Claude，下令『不准客套、只准抓會炸掉的漏洞』。結果短短六點八秒，Claude 一口氣揪出六個漏洞：不只把競態超用、缺交易、身分偽造跟金額竄改全部點出來，還多抓到兩個 Gemini 完全漏掉的資安地雷——沒有每人限領跟冪等鍵會被連打耗盡額度，以及 404、410、409 不同狀態碼會被腳本拿來暴力枚舉有效券碼！兩家交叉比對，反而各自補齊了對方的盲區。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep06-maity/audio/07_ab_group_b.wav",
+      "durationSec": 34.075,
+      "startSec": 200.063,
+      "endSec": 234.138,
+      "sceneEndSec": 234.688
+    },
+    {
+      "id": "08_takeaways_cta",
+      "scene": "takeaways_cta",
+      "gapAfter": 0.5,
+      "text": "實測完結論很清楚：不是單一模型笨，而是不同廠商真的有不同盲區。明天不用自架整套軟體工廠，帶走這三招就夠用了：第一，寫完關鍵程式換另一家模型當惡魔審查員；第二，把人類確認濃縮成清單，別逐行盯終端機；第三，開工前先寫死禁止 AI 亂改的權限與設定檔禁區。那如果你平常不寫程式，寫企劃或合約也可以直接套右邊這條白話公式：先用 A 模型產初稿，再貼給 B 模型下令『別誇獎，只准挑出三個會讓主管打槍的邏輯漏洞』，品質立刻跳一級！你平常會刻意換另一家 AI 來檢查初稿嗎？留言告訴我，記得訂閱 PureAnvil，我們下支實測見！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep06-maity/audio/08_takeaways_cta.wav",
+      "durationSec": 45.004,
+      "startSec": 234.688,
+      "endSec": 279.692,
+      "sceneEndSec": 280.192
+    },
+    {
+      "id": "09_shorts_hook",
+      "scene": "shorts_hook",
+      "gapAfter": 0.35,
+      "text": "GitHub 寫著 AI 團隊 24 小時自己寫出六十萬行程式、零回滾！拆開這套開源軟體工廠 Maity，最狠的其實是『跨廠商互審』這招！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep06-maity/audio/09_shorts_hook.wav",
+      "durationSec": 11.67,
+      "startSec": 280.192,
+      "endSec": 291.862,
+      "sceneEndSec": 292.212
+    },
+    {
+      "id": "10_shorts_ab",
+      "scene": "shorts_ab",
+      "gapAfter": 0.4,
+      "text": "直接實測！同段 Gemini 寫的結帳 API，叫 Gemini 自審抓出三個洞包含 NaN 數值漏洞；換丟給 Claude 六點八秒一口氣揪出六個洞，多抓到重複兌換跟狀態碼暴力枚舉！兩家互補直接湊齊七個地雷！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep06-maity/audio/10_shorts_ab.wav",
+      "durationSec": 16.2,
+      "startSec": 292.212,
+      "endSec": 308.412,
+      "sceneEndSec": 308.812
+    },
+    {
+      "id": "11_shorts_cta",
+      "scene": "shorts_cta",
+      "gapAfter": 0.45,
+      "text": "以後不管寫扣還是寫企劃，初稿換另一家 AI 挑錯就對了！完整五分鐘 Maity 驗貨跟實測對比，點下方關聯影片直接看！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep06-maity/audio/11_shorts_cta.wav",
+      "durationSec": 8.5,
+      "startSec": 308.812,
+      "endSec": 317.312,
+      "sceneEndSec": 317.762
+    }
+  ]
+}

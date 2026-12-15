@@ -1,0 +1,38 @@
+{
+  "totalDurationSec": 38.12,
+  "segments": [
+    {
+      "id": "09_shorts_hook",
+      "scene": "shorts_hook",
+      "gapAfter": 0.35,
+      "text": "GitHub 寫著 AI 團隊 24 小時自己寫出六十萬行程式、零回滾！拆開這套開源軟體工廠 Maity，最狠的其實是『跨廠商互審』這招！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep06-maity/audio/09_shorts_hook.wav",
+      "durationSec": 11.67,
+      "startSec": 0.2,
+      "endSec": 11.87,
+      "sceneEndSec": 12.22
+    },
+    {
+      "id": "10_shorts_ab",
+      "scene": "shorts_ab",
+      "gapAfter": 0.4,
+      "text": "直接實測！同段 Gemini 寫的結帳 API，叫 Gemini 自審抓出三個洞包含 NaN 數值漏洞；換丟給 Claude 六點八秒一口氣揪出六個洞，多抓到重複兌換跟狀態碼暴力枚舉！兩家互補直接湊齊七個地雷！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep06-maity/audio/10_shorts_ab.wav",
+      "durationSec": 16.2,
+      "startSec": 12.22,
+      "endSec": 28.42,
+      "sceneEndSec": 28.82
+    },
+    {
+      "id": "11_shorts_cta",
+      "scene": "shorts_cta",
+      "gapAfter": 0.45,
+      "text": "以後不管寫扣還是寫企劃，初稿換另一家 AI 挑錯就對了！完整五分鐘 Maity 驗貨跟實測對比，點下方關聯影片直接看！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep06-maity/audio/11_shorts_cta.wav",
+      "durationSec": 8.5,
+      "startSec": 28.82,
+      "endSec": 37.32,
+      "sceneEndSec": 38.12
+    }
+  ]
+}

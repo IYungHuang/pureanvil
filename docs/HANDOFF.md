@@ -31,6 +31,10 @@
 | **EP.03《REDDOOR》** | 9:16 Shorts | `mr-cA9ik-MQ` | https://youtu.be/mr-cA9ik-MQ | https://studio.youtube.com/video/mr-cA9ik-MQ/edit |
 | **EP.04《nanocodec》** | 16:9 長片 | `OZNMRxE7JjY` | https://youtu.be/OZNMRxE7JjY | https://studio.youtube.com/video/OZNMRxE7JjY/edit |
 | **EP.04《nanocodec》** | 9:16 Shorts | `aohgci4w_Uc` | https://youtu.be/aohgci4w_Uc | https://studio.youtube.com/video/aohgci4w_Uc/edit |
+| **EP.05《SPIN CYCLE》** | 16:9 長片 | `-Efsb9hASso` | https://youtu.be/-Efsb9hASso | https://studio.youtube.com/video/-Efsb9hASso/edit |
+| **EP.05《SPIN CYCLE》** | 9:16 Shorts | `XcQGVoSWNLM` | https://youtu.be/XcQGVoSWNLM | https://studio.youtube.com/video/XcQGVoSWNLM/edit |
+| **EP.06《Maity》** | 16:9 長片 | `6AehT8Mv420` | https://youtu.be/6AehT8Mv420 | https://studio.youtube.com/video/6AehT8Mv420/edit |
+| **EP.06《Maity》** | 9:16 Shorts | `I-TbSLofX8s` | https://youtu.be/I-TbSLofX8s | https://studio.youtube.com/video/I-TbSLofX8s/edit |
 | **EP.09《Arcay》** | 16:9 長片 | `bfzS3dIfI4g` | https://youtu.be/bfzS3dIfI4g | https://studio.youtube.com/video/bfzS3dIfI4g/edit |
 | **EP.09《Arcay》** | 9:16 Shorts | `xX6Qz2gRCjc` | https://youtu.be/xX6Qz2gRCjc | https://studio.youtube.com/video/xX6Qz2gRCjc/edit |
 | **EP.10《ONE MORE HOUR》** | 16:9 長片 | `vfNe6u2E9KM` | https://youtu.be/vfNe6u2E9KM | https://studio.youtube.com/video/vfNe6u2E9KM/edit |
@@ -46,6 +50,8 @@
 - **EP.02《Orikata》**：`docs/threads/threads-03-orikata.md`（首樓可附本機 `orikata_dragon_demo.mp4`）
 - **EP.03《REDDOOR》**：`docs/threads/threads-02-reddoor.md`
 - **EP.04《nanocodec》**：`docs/threads/threads-04-nanocodec.md`（已補真實長片連結，影片公開後可直接發）
+- **EP.05《SPIN CYCLE》**：`docs/threads/threads-05-spin-cycle.md`（已補真實長片連結 `https://youtu.be/-Efsb9hASso`，影片公開後可直接發）
+- **EP.06《Maity》**：`docs/threads/threads-06-maity.md`（已補真實長片連結 `https://youtu.be/6AehT8Mv420`，影片公開後可直接發）
 - **EP.09《Arcay》**：`docs/threads/threads-09-arcay.md`
 - **EP.10《ONE MORE HOUR》**：`docs/threads/threads-10-one-more-hour.md`（還沒發；文中「不到一週」「18 萬」「兩千出頭」是 2026-12-13 的狀態，發文前再核一次）
 
@@ -70,10 +76,11 @@
 | 集數 | 類型 | A/B 題目 | 已備好 | 使用者要準備 |
 | :--- | :--- | :--- | :--- | :--- |
 | **EP.04《nanocodec》**（原《Sonular》擱置） | App | 自動優化評分護欄：`dcpu or 0.0` 寬鬆缺值 vs 嚴格 fail-fast 同次雙量測 | **已完成並上傳不公開（2026-12-14）**：長片 `OZNMRxE7JjY`、Shorts `aohgci4w_Uc`、雙封面、發布包、Threads 串文全數就緒 | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
-| **EP.05《SPIN CYCLE》** | Video | 洗衣店鏡頭：硬塞動態 vs 靜圖慢推 | 腳本＋11 段切段、配音稿、素材 prompt（`episodes/ep05-spin-cycle/`） | 配音、1 支 A 組影片、2 張 B 組靜圖、原片連結或錄影 |
-| **EP.06《Never Ask A Fish for More》** | Video | 三鏡頭：不鎖服裝 vs 黃雨衣＋天氣遞進 | 僅腳本 | 配音、A/B 各 3 鏡、原片連結或錄影 |
-| **EP.07《The Unknown Sender》** | Video | 驚悚橋段：正臉長鏡頭 vs 切視角＋斷音 | 僅腳本 | 配音、A/B 影片、原片連結或錄影 |
-| **EP.08《Maity》** | App | 挑錯：同模型自審 vs 跨廠商審查 | 僅腳本 | 配音（A/B 可由 Claude 協助跑，需兩家模型） |
+| **EP.05《SPIN CYCLE》** | Video | 洗衣店鏡頭：硬塞動態 vs 靜圖慢推 | **已完成並上傳不公開（2026-12-14）**：長片 `-Efsb9hASso`、Shorts `XcQGVoSWNLM`、雙封面、發布包、Threads 串文全數就緒 | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
+| **EP.06《Maity》**（由原 EP.08 調至 EP.06） | App | 挑錯：同模型自審 vs 跨廠商審查 | **已完成並上傳不公開（2026-12-15，2.1 CRT 升級版）**：長片 `6AehT8Mv420`（已套封面 A）、Shorts `I-TbSLofX8s`、雙封面、發布包、`docs/threads/threads-06-maity.md` 全數就緒（含鐵砧三指標紅黃綠燈、淺景深微柔焦、熔爐火花史萊姆與進度條跟跑） | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
+| **EP.07《The Unknown Sender》** | Video | 驚悚橋段：正臉長鏡頭 vs 切視角＋斷音 | ✅ 原作已核對在線（[YouTube](https://www.youtube.com/watch?v=vv5A3qsuIcY)，`10:18` 含拆解，334 觀看，12/01 發布，Flova AI ＋ Seedance 2.5 吻合）；僅舊腳本 | 實跑 A/B、改口語、配音、A/B 影片、原片片段錄影 |
+| **EP.08《Wrapped for Claude Code》**（2026-12-14 定案頂替） | App | 隱私傳值與本機掃描：`#cc=` URL Fragment ＋ `--dry-run` 實測 | ✅ 原作已核對在線（[GitHub](https://github.com/DogukanK/wrapped-for-claude) MIT / Go 1.24 + Vanilla JS、[Live Demo](https://wrapped.kurnaz.dev/?demo)）；含 AES-256-GCM 端對端手機短連結與 `cleanupPeriodDays` 30 天限制 | 新寫腳本（2.0 CRT）、實跑 `npx wrapped-for-claude --dry-run`、錄音 |
+| **EP.11《AETHER》**（2026-12-14 預定） | App | 單人平行多開 Claude Code 治理與 4K 參考圖實測 | ✅ 原作已核對在線（[earthactivity.com](https://earthactivity.com)、[YouTube 預告](https://www.youtube.com/watch?v=sxjTzpx0woM) 2 天 16,324 觀看）；⚠️ 注意 Pixel Earth／3D Seafloor／1800–2200 天象儀為 Pro 付費功能（$5.99/月），免費版含 Live Earth／Aurora／Tsunami | EP.05–08 補完後啟動 |
 
 **2026-12-13 查證與新題材進度：**
 - **EP.04《Sonular》已擱置**：查證確認 `https://github.com/BenDS1984/sonular` 回傳 404、`https://sonular.app` DNS 查無紀錄（已下線），無法實錄與驗證（僅 Faust 官網條目與 `@Ben84Belgium` 短片仍在；另確認其底層其實是 Faust → Wasm AudioWorklet，非舊腳本所寫的純 Web Audio）。
@@ -84,8 +91,8 @@
   4. **Video 備選**：**`These Sunglasses Show the Other You (Still Here)`**（VanishingFilm，[YouTube](https://www.youtube.com/watch?v=OXXIxGFdg2k)，110s）— Soul 2.0 ＋ Seedream 5 Pro ＋ Happy Wan 影音同源，墨鏡冷暖色差敘事。
 
 **下次從這裡開始：**
-1. **EP.04《nanocodec》已全部完工並上傳不公開（2026-12-14）**：剩下 YouTube Studio 收尾（Shorts 關聯影片指回 `OZNMRxE7JjY`、貼置頂留言、封面 B 進測試與比較）後切公開並發 `docs/threads/threads-04-nanocodec.md`。
-2. **下一集啟動 EP.05《SPIN CYCLE》**（並順便核對 EP.05–08 原作來源狀態；EP.05 已備好切段配音稿與素材 prompt，採 2.0 CRT 風格）。
+1. **EP.06《Maity》已全部完工並上傳不公開（2026-12-15，2.1 CRT 首秀）**：長片 `6AehT8Mv420`（已套封面 A）、Shorts `I-TbSLofX8s`、雙封面、發布包、`docs/threads/threads-06-maity.md` 全數就緒；2.1 像素角色庫（18 種頭像表情＋熔爐史萊姆框頂寵物＋21 組粗像素動作＋進度條跟跑＋淺景深微柔焦）已全面固化進 `pureanvil-video-producer` skill。
+2. **下一集啟動 EP.07《The Unknown Sender》**（Video，2.1 CRT 風格）：先核對原作連結與 A/B 實測，準備 Round 1 配音清單。
 
 ### 開拍前必做
 1. **腳本裡的 A/B「結果」是實測前就寫好的**，例如 EP.08「十秒內抓出競態漏洞」、EP.04「圖表直接白畫面」。要先真的跑，再依實際結果改口播；結果不如預期也照實寫。EP.10 就是這樣改的。

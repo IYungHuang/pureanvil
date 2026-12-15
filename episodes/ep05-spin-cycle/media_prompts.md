@@ -30,8 +30,9 @@ Korean indie cinema still frame, 35mm film grain, matching cool teal fluorescent
 
 ---
 
-## 二、選配素材（有放更豐富）
-- **原片參考片段或截圖**：如果你有找到 Taehyun Yun 原片《SPIN CYCLE》的 YouTube 連結或截 10 秒片段（`spincycle_clip.mp4`）或劇照（`spincycle_hero.png`），可一併丟進 `media_drop/`（或直接貼 YouTube 網址給我分析）。
+## 二、原片素材（建議提供，讓開場與拆解畫面更真實）
+- **已驗證原作連結**：https://www.youtube.com/watch?v=1Or4pQe76PE （`SPIN CYCLE | 스핀 사이클 — AI short film (2026)`，Taehyun Yun / `@Unknown-dl8rs`，片長 3:26）
+- **建議錄製／截圖**：從原片錄一段 10–15 秒乾淨畫面（避開播放器控制列），命名為 `spincycle_clip.mp4` 丟進 `media_drop/`（或截 1–2 張關鍵靜圖 `spincycle_hero.png`）。
 - **封面 B 背景底圖（選配）**：可自訂 `thumb_b_bg.png`（16:9）；若不提供，我會直接用 `ab_b_still1.png` 加上冷色影展調光製作對比封面。
 
 ---

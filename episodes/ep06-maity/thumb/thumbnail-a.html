@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:#080b12;font-family:'Noto Sans TC','PingFang TC',sans-serif;color:#fff;position:relative}
+.bg{position:absolute;inset:0;background:url('maity_live.png') center/cover no-repeat;filter:brightness(.22) contrast(1.15)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:48px 48px}
+.top-bar{position:absolute;top:46px;left:64px;right:64px;display:flex;justify-content:space-between;align-items:center}
+.brand{background:#ff6a00;color:#0b0e15;font-size:34px;font-weight:900;padding:10px 26px;letter-spacing:.12em}
+.badge{background:rgba(15,23,42,.92);border:3px solid #ffd000;color:#ffd000;font-size:32px;font-weight:900;padding:10px 26px}
+.hero{position:absolute;top:155px;left:64px;right:64px;text-align:center}
+.hero h1{font-size:126px;font-weight:900;line-height:1.08;text-shadow:0 12px 32px rgba(0,0,0,.95);letter-spacing:.02em}
+.hero h1 .hot{color:#ffd000}
+.split{position:absolute;top:470px;left:64px;right:64px;bottom:64px;display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.box{background:rgba(11,14,21,.94);border:5px solid;padding:34px 38px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 24px 60px rgba(0,0,0,.85)}
+.box.a{border-color:#38bdf8}
+.box.b{border-color:#10b981;background:rgba(6,45,35,.94)}
+.hdr{display:flex;justify-content:space-between;align-items:center}
+.vendor{font-size:40px;font-weight:900}
+.a .vendor{color:#38bdf8}
+.b .vendor{color:#34d399}
+.time{font-size:30px;font-weight:900;padding:8px 18px;background:#1e293b;color:#f8fafc}
+.big-num{font-size:112px;font-weight:900;line-height:1;margin:10px 0}
+.a .big-num{color:#e0f2fe}
+.b .big-num{color:#ffd000}
+.note{font-size:34px;font-weight:800;color:#e2e8f0;line-height:1.35}
+.pill{display:inline-block;margin-top:12px;padding:8px 18px;font-size:28px;font-weight:900;background:#ff6a00;color:#0b0e15}
+.a .pill{background:#38bdf8}
+</style></head>
+<body>
+<div class="bg"></div><div class="grid"></div>
+<div class="top-bar">
+  <div class="brand">PUREANVIL // EP.06 實測</div>
+  <div class="badge">GEMINI 4 NEON vs CLAUDE OPUS</div>
+</div>
+<div class="hero">
+  <h1>AI 互審真有用？<span class="hot">實測揪 7 洞</span></h1>
+</div>
+<div class="split">
+  <div class="box a">
+    <div class="hdr"><div class="vendor">同廠 Gemini 自審</div><div class="time">20.6s</div></div>
+    <div class="big-num">抓 3 洞</div>
+    <div class="note">漏掉重複兌換與暴力枚舉<br><span class="pill">但獨家抓到 NaN 繞過</span></div>
+  </div>
+  <div class="box b">
+    <div class="hdr"><div class="vendor">跨廠 Claude 無情審</div><div class="time">6.8s</div></div>
+    <div class="big-num">抓 6 洞 ✅</div>
+    <div class="note">多揪 2 個高危資安地雷<br><span class="pill">兩家互補＝盲區歸零</span></div>
+  </div>
+</div>
+</body></html>

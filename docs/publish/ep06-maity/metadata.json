@@ -1,0 +1,24 @@
+{
+  "title": "AI 團隊 24/7 自寫 60 萬行程式、0 回滾？拆開開源軟體工廠《Maity》＋Gemini 4 Neon vs Claude Opus 跨廠互審實測",
+  "description": "GitHub 上寫著「AI 團隊 24 小時自己寫出 60 萬行程式碼、合併近 2,300 個 PR、0 次回滾」——任何寫過大型專案的工程師看到這三個數字，第一反應都不是崇拜，而是點開 Repo 驗貨。維也納開發者 Oliver Zehentleitner 開源的這套軟體工廠《Maity》，真的在 maity.team 上直播數十隻不同廠商的 Agent 一起寫扣。\n\n這集我們直接點開它的 Repo、組織圖與公開翻車紀錄（context/incidents.md）驗貨，用 PureAnvil 鐵砧三指標紅黃綠燈號體檢，再拿同級旗艦模型 Gemini 4 Neon vs Claude Opus（medium）實跑一輪「同廠自審 vs 跨廠商無情挑錯」A/B 實測：兩家竟然各自補齊了對方的盲區，合計揪出 7 個不重複地雷！\n\n⏱️ 章節時間軸\n00:00 Hook：AI 24/7 自寫 60 萬行、0 回滾？\n00:27 這集看什麼：開 Repo 驗貨＋旗艦跨廠實測\n00:54 做對的兩件治理：Lotse 跨廠商審查＋人類決策收件匣\n01:21 公開翻車紀錄：把 AI 當精力旺盛的實習生管\n01:46 實話時間：60 萬行含水量、算力帳單與維運門檻\n02:17 鐵砧三指標紅黃綠燈號體檢（🟡 / 🟢 / 🟡）\n02:53 現場 A/B 實測｜A 組：Gemini 4 Neon 同廠自審（20.6s 抓 3 洞）\n03:22 B 組：Claude Opus 跨廠商無情挑錯（6.8s 揪 6 洞）\n03:57 明天帶走的 3 招護欄 ＋ 不寫程式也能抄的雙 AI 公式\n\n📋 不寫程式也能直接抄（企劃書、提案簡報、合約皆適用）：\n「雙 AI 互相抓錯白話公式：\n1. 先用 A 模型產出初稿\n2. 貼給另一家不同廠商的 B 模型，下令：『別誇獎，只准挑出三個會讓主管打槍的邏輯漏洞。』」\n\n📌 資料與畫面來源\n• 原作：《Maity》，作者 Oliver Zehentleitner（GitHub oliver-zehentleitner / HN ozehentleitner，MIT）：https://github.com/oliver-zehentleitner/maity\n• 實機與頁面截圖：2026-12-14 擷取自官方 GitHub Repo、Show HN 原串（https://news.ycombinator.com/item?id=50759243）、公開即時看板與組織圖（https://maity.team/oliver-zehentleitner/maity）及 context/incidents.md\n• 數據來源：截至錄影（2026-12-14），Repo 73 Stars、3,126 Commits，即時看板顯示 24 agents online，數字仍會動態變動\n• A/B 實測：PureAnvil 本機實跑（Gemini 4 Neon 生成 45 行 Express coupon_api.js → Group A Gemini 4 Neon 自審 20.57s 抓 3 洞 vs Group B Claude Opus medium 無情跨審 6.79s 抓 6 洞，合計 7 個不重複漏洞），完整程式碼與原始輸出公開於 GitHub\n\n🔗 相關連結\n• Maity GitHub Repo：https://github.com/oliver-zehentleitner/maity\n• Maity 公開即時看板：https://maity.team/oliver-zehentleitner/maity\n• Maity 公開翻車紀錄（incidents.md）：https://github.com/oliver-zehentleitner/maity/blob/main/context/incidents.md\n• 本集 A/B 實測原始碼與結果：https://github.com/IYungHuang/pureanvil/tree/main/episodes/ep06-maity/ab\n• 訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI\n• 追蹤 Threads（更多 AI 實測筆記）：https://www.threads.com/@pureanvilai\n\n#PureAnvil #純AI實測室 #Maity #AIAgent #CodeReview #Gemini #Claude #VibeCoding #AI實測",
+  "tags": [
+    "PureAnvil",
+    "純AI實測室",
+    "Maity",
+    "AI Agent",
+    "多Agent",
+    "跨廠商審查",
+    "Code Review",
+    "Gemini 4 Neon",
+    "Claude Opus",
+    "Vibe Coding",
+    "AI寫程式",
+    "軟體工廠",
+    "A/B測試",
+    "AI實測",
+    "開源工具"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-TW",
+  "privacyStatus": "unlisted"
+}

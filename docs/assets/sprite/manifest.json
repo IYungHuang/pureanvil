@@ -49,6 +49,126 @@
       "smash/smash_04.png",
       "smash/smash_05.png",
       "smash/smash_06.png"
+    ],
+    "inspect": [
+      "inspect/inspect_01.png",
+      "inspect/inspect_02.png",
+      "inspect/inspect_03.png",
+      "inspect/inspect_04.png",
+      "inspect/inspect_05.png",
+      "inspect/inspect_06.png"
+    ],
+    "panic": [
+      "panic/panic_01.png",
+      "panic/panic_02.png",
+      "panic/panic_03.png",
+      "panic/panic_04.png",
+      "panic/panic_05.png",
+      "panic/panic_06.png"
+    ],
+    "cheer": [
+      "cheer/cheer_01.png",
+      "cheer/cheer_02.png",
+      "cheer/cheer_03.png",
+      "cheer/cheer_04.png",
+      "cheer/cheer_05.png",
+      "cheer/cheer_06.png"
+    ],
+    "sit_coffee": [
+      "sit_coffee/sit_coffee_01.png",
+      "sit_coffee/sit_coffee_02.png",
+      "sit_coffee/sit_coffee_03.png",
+      "sit_coffee/sit_coffee_04.png",
+      "sit_coffee/sit_coffee_05.png",
+      "sit_coffee/sit_coffee_06.png"
+    ],
+    "slime_hop": [
+      "slime_hop/slime_hop_01.png",
+      "slime_hop/slime_hop_02.png",
+      "slime_hop/slime_hop_03.png",
+      "slime_hop/slime_hop_04.png",
+      "slime_hop/slime_hop_05.png",
+      "slime_hop/slime_hop_06.png"
+    ],
+    "slime_dash": [
+      "slime_dash/slime_dash_01.png",
+      "slime_dash/slime_dash_02.png",
+      "slime_dash/slime_dash_03.png",
+      "slime_dash/slime_dash_04.png",
+      "slime_dash/slime_dash_05.png",
+      "slime_dash/slime_dash_06.png"
+    ],
+    "slime_celebrate": [
+      "slime_celebrate/slime_celebrate_01.png",
+      "slime_celebrate/slime_celebrate_02.png",
+      "slime_celebrate/slime_celebrate_03.png",
+      "slime_celebrate/slime_celebrate_04.png",
+      "slime_celebrate/slime_celebrate_05.png",
+      "slime_celebrate/slime_celebrate_06.png"
+    ],
+    "idle_breathe": [
+      "idle_breathe/idle_breathe_01.png",
+      "idle_breathe/idle_breathe_02.png",
+      "idle_breathe/idle_breathe_03.png",
+      "idle_breathe/idle_breathe_04.png",
+      "idle_breathe/idle_breathe_05.png",
+      "idle_breathe/idle_breathe_06.png"
+    ],
+    "nap": [
+      "nap/nap_01.png",
+      "nap/nap_02.png",
+      "nap/nap_03.png",
+      "nap/nap_04.png",
+      "nap/nap_05.png",
+      "nap/nap_06.png"
+    ],
+    "slime_idle": [
+      "slime_idle/slime_idle_01.png",
+      "slime_idle/slime_idle_02.png",
+      "slime_idle/slime_idle_03.png",
+      "slime_idle/slime_idle_04.png",
+      "slime_idle/slime_idle_05.png",
+      "slime_idle/slime_idle_06.png"
+    ],
+    "slime_nap": [
+      "slime_nap/slime_nap_01.png",
+      "slime_nap/slime_nap_02.png",
+      "slime_nap/slime_nap_03.png",
+      "slime_nap/slime_nap_04.png",
+      "slime_nap/slime_nap_05.png",
+      "slime_nap/slime_nap_06.png"
+    ],
+    "slime_red_idle": [
+      "slime_red_idle/slime_red_idle_01.png",
+      "slime_red_idle/slime_red_idle_02.png",
+      "slime_red_idle/slime_red_idle_03.png",
+      "slime_red_idle/slime_red_idle_04.png",
+      "slime_red_idle/slime_red_idle_05.png",
+      "slime_red_idle/slime_red_idle_06.png"
+    ],
+    "slime_red_nap": [
+      "slime_red_nap/slime_red_nap_01.png",
+      "slime_red_nap/slime_red_nap_02.png",
+      "slime_red_nap/slime_red_nap_03.png",
+      "slime_red_nap/slime_red_nap_04.png",
+      "slime_red_nap/slime_red_nap_05.png",
+      "slime_red_nap/slime_red_nap_06.png"
+    ],
+    "slime_green_idle": [
+      "slime_green_idle/slime_green_idle_01.png",
+      "slime_green_idle/slime_green_idle_02.png",
+      "slime_green_idle/slime_green_idle_03.png",
+      "slime_green_idle/slime_green_idle_04.png",
+      "slime_green_idle/slime_green_idle_05.png",
+      "slime_green_idle/slime_green_idle_06.png"
+    ],
+    "slime_green_nap": [
+      "slime_green_nap/slime_green_nap_01.png",
+      "slime_green_nap/slime_green_nap_02.png",
+      "slime_green_nap/slime_green_nap_03.png",
+      "slime_green_nap/slime_green_nap_04.png",
+      "slime_green_nap/slime_green_nap_05.png",
+      "slime_green_nap/slime_green_nap_06.png"
     ]
   }
 }

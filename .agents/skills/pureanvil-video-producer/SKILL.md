@@ -101,9 +101,13 @@ python3 .agents/skills/pureanvil-video-producer/scripts/asr_check.py <workdir>
 ### Stage 3｜組裝 HTML 視覺說明組件舞台
 1. 讀取 [references/ui-components-guide.md](./references/ui-components-guide.md) 與 `<workdir>/timeline.json` 的真實秒數，建立舞台 HTML（引用 [resources/pureanvil-stage.css](./resources/pureanvil-stage.css)），於 Peer Review / 現實代價段落嵌入 `.pa-anvil-audit`（鐵砧三指標體檢卡：`🔴 純抽卡 / 🟡 半可控 / 🟢 可複用`），並於技術護欄／片尾總結嵌入 `.pa-analogy-pill`（白話類比膠囊）與 `.pa-prompt-recipe`（白話萬用咒語卡），照顧非工程師觀眾。
 2. 舞台必須實作 `window.setTime = async function(t)`：所有動畫、字卡點亮、程式碼 Diff、終端機紅綠燈與底部字幕皆須為 **`t` 的純函數（Deterministic）**，嚴禁依賴 `setInterval` 或即時 CSS transition，確保逐幀截圖 100% 精準。
-3. **安全區鐵律**：
-   - `9:16 Shorts (1080×1920)`：字幕置於 `bottom: 350px`，核心組件置於 `top: 170px .. 1420px`（避開 Shorts 底部標題／關聯影片列與右側按讚列）。
-   - `16:9 YouTube (1920×1080)`：字幕置於 `bottom: 34px`，主舞台置於 `top: 116px .. 932px`。
+3. **安全區與視覺降噪鐵律（固化，每集必做）**：
+   - **單眼淺景深微霧化＋底部字幕漸層（防字疊字、又保留臨場感）**：只要畫面有前景卡片（講解卡、鐵砧三指標卡、A/B 實測卡、程式碼／終端機卡），底圖若是網頁、Repo 或程式碼，**一律強制在卡片下方自動啟用淺景深微柔焦遮罩（`backdrop-filter: blur(3px) saturate(0.85)` ＋ `linear-gradient(to bottom, rgba(8,12,20,0.48) 0%, rgba(8,12,20,0.46) 72%, rgba(6,9,15,0.90) 100%)`）**——既保留真實網頁／看板的輪廓層次（不糊成黑塊），又讓觀眾視線 100% 聚焦前景卡片與底部字幕；無卡片的「全螢幕純展示段落」則關閉遮罩保持底圖銳利。
+   - **2.1 像素主理人＋熔爐火花史萊姆（預設常駐）**：
+     - Comms Box 頭像必須依口播情緒主動切換 18 款表情（尤其善用 2.1 新增的 `glasses_glint` 推眼鏡破案、`facepalm` 扶額吐槽、`sip_coffee` 淡定看 A 組翻車、`alert_red` 紅光警報、`laugh` 大笑、`thumbs_up` 片尾比讚），禁止整集只停在 `idle/talk`。
+     - **🔥 熔爐火花史萊姆**（`R.slimeCompanion` 與 `R.slimeProgress`，`crt-components.js` 預設雙軌啟用）：Comms Box 框頂史萊姆隨紅黃綠燈變色彈跳；同時粗像素史萊姆沿底部／頂部熔岩進度條從 `0% → 100%` 一路跟跑（`slime_hop` / `slime_dash` / `slime_celebrate`）；需要橫向過場或重點場景時，善用 `docs/assets/sprite/` 內 21 組粗像素動作（鐵匠：`inspect / panic / cheer / sit_coffee / idle_breathe / nap`；三色史萊姆：`slime_hop / slime_dash / slime_celebrate` ＋ 橘/紅/綠三色各自的 `idle` 與 `nap`）。
+   - `9:16 Shorts (1080×1920)`：字幕置於 `bottom: 350px`，核心組件置於 `top: 420px .. 1420px`（上方避開右上角 `top: 120px` 的 Comms Box，下方避開 Shorts 標題與關聯影片列）。
+   - `16:9 YouTube (1920×1080)`：字幕置於 `bottom: 34px`，主舞台卡片置於 `top: 100px .. 900px`、`left: 64px .. 1580px`（右側保留給 Comms Box 與框頂史萊姆）。
 
 ### Stage 4｜逐幀渲染與雙版本混音（支援 Flow Music BGM）
 使用 [scripts/render_engine.mjs](./scripts/render_engine.mjs) 進行渲染與混音：

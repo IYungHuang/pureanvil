@@ -1,0 +1,16 @@
+{
+  "title": "AI 自寫 60 萬行程式 0 回滾？Gemini vs Claude 跨廠互審實測！ #shorts",
+  "description": "拆開 24/7 AI 軟體工廠《Maity》，最狠的不是行數，是強制「跨廠商互審」！同段 Gemini 4 Neon 寫的結帳 API，叫 Gemini 自審抓 3 洞（含 NaN 繞過），換丟給 Claude Opus 6.8 秒一口氣揪出 6 洞（多抓重複兌換＋404/410/409 暴力枚舉），兩家互補湊齊 7 個地雷！\n完整 5 分鐘 Maity 驗貨＋鐵砧三指標體檢 👉 https://youtu.be/6AehT8Mv420\n\n📌 原作：《Maity》Oliver Zehentleitner（MIT）：https://github.com/oliver-zehentleitner/maity ｜ A/B 為 PureAnvil 本機實跑（Gemini 4 Neon vs Claude Opus medium）\n訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI ｜ Threads：https://www.threads.com/@pureanvilai\n\n#Shorts #PureAnvil #Maity #AIAgent #CodeReview #AI實測",
+  "tags": [
+    "Shorts",
+    "PureAnvil",
+    "純AI實測室",
+    "Maity",
+    "AI Agent",
+    "Code Review",
+    "AI實測"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-TW",
+  "privacyStatus": "unlisted"
+}

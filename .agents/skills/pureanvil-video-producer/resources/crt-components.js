@@ -248,4 +248,121 @@
       if (commsState) commsState.textContent = '■ SIGNAL END';
     });
   };
+
+  // 9. Forge Spark Slime companion (perched on top of Comms Box, reacts to moods or explicit cues)
+  const SLIME_STATES = ['idle', 'bounce', 'green_pass', 'amber_think', 'red_alert', 'sleep'];
+  R.slimeCompanion = ({ stage, scene, el, A, preload, comms, vertical }) => {
+    if (scene.slime === false) return null;
+    const cues = Array.isArray(scene.slime) ? scene.slime : [];
+    const moods = scene.moods || [];
+    SLIME_STATES.forEach((s) => preload(`${A}/slime/${s}.png`));
+    const wrap = el('div', 'crt-slime-wrap', stage);
+    Object.assign(wrap.style, vertical ? {
+      position: 'absolute',
+      right: '248px',
+      top: '258px',
+      width: '96px',
+      height: '96px',
+      zIndex: '72',
+      pointerEvents: 'none',
+      display: 'flex',
+      alignItems: 'flex-end',
+      justifyContent: 'center',
+      transformOrigin: '50% 100%',
+    } : {
+      position: 'absolute',
+      right: '98px',
+      bottom: '404px',
+      width: '104px',
+      height: '104px',
+      zIndex: '72',
+      pointerEvents: 'none',
+      display: 'flex',
+      alignItems: 'flex-end',
+      justifyContent: 'center',
+      transformOrigin: '50% 100%',
+    });
+    const img = el('img', 'crt-slime-img', wrap);
+    Object.assign(img.style, {
+      maxWidth: '100%',
+      maxHeight: '100%',
+      imageRendering: 'pixelated',
+      filter: 'drop-shadow(0 6px 10px rgba(0,0,0,0.65))',
+    });
+    const moodToSlime = (m) => {
+      if (m === 'shock' || m === 'alert_red') return 'red_alert';
+      if (m === 'hype' || m === 'laugh' || m === 'thumbs_up' || m === 'stamp') return 'green_pass';
+      if (m === 'sus' || m === 'think' || m === 'think_up' || m === 'facepalm' || m === 'glasses_glint') return 'amber_think';
+      if (m === 'sip_coffee') return 'sleep';
+      return null;
+    };
+    return (t) => {
+      const hidden = comms && (comms.classList.contains('powered-off') || comms.style.display === 'none');
+      wrap.style.display = hidden ? 'none' : 'flex';
+      if (hidden) return;
+      let st = null;
+      for (const c of cues) if (c.t <= t && (c.d == null || t < c.t + c.d)) st = c.state;
+      if (!st) {
+        let m = null;
+        for (const e of moods) if (e.t <= t && (e.d == null || t < e.t + e.d)) m = e.mood;
+        st = moodToSlime(m) || (Math.floor(t * 1.2) % 5 === 0 ? 'bounce' : 'idle');
+      }
+      const src = `${A}/slime/${st}.png`;
+      if (img.getAttribute('src') !== src) img.src = src;
+      // Deterministic gentle squish/hop animation
+      const hop = st === 'bounce' || st === 'green_pass' ? Math.abs(Math.sin(t * 9.5)) * 12 : 0;
+      const shake = st === 'red_alert' ? Math.sin(t * 42) * 3 : 0;
+      const sx = 1 + Math.sin(t * 4.5) * 0.04;
+      const sy = 1 - Math.sin(t * 4.5) * 0.04;
+      wrap.style.transform = `translate(${shake.toFixed(1)}px, ${(-hop).toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+    };
+  };
+
+  // 10. Chunky 8-bit Slime Progress Runner (hops along the timeline progress bar 0% -> 100%)
+  R.slimeProgress = ({ stage, scene, el, A, preload, pad, vertical, clamp }) => {
+    if (scene.slimeProgress === false) return null;
+    const dur = scene.progressTotal || scene.duration || 1;
+    const offset = scene.progressOffset || 0;
+    const moods = scene.moods || [];
+    const acts = ['slime_hop', 'slime_dash', 'slime_celebrate'];
+    acts.forEach((a) => { for (let i = 1; i <= 6; i++) preload(`${A}/sprite/${a}/${a}_${pad(i)}.png`); });
+
+    const track = el('div', 'crt-slime-track', stage);
+    Object.assign(track.style, vertical ? {
+      position: 'absolute', left: '28px', right: '28px', top: '96px', height: '4px',
+      background: 'rgba(148,163,184,0.22)', zIndex: '65', pointerEvents: 'none',
+    } : {
+      position: 'absolute', left: '0', right: '0', bottom: '8px', height: '5px',
+      background: 'rgba(148,163,184,0.24)', zIndex: '82', pointerEvents: 'none',
+    });
+    const fill = el('div', 'crt-slime-fill', track);
+    Object.assign(fill.style, {
+      position: 'absolute', left: '0', top: '0', bottom: '0', width: '0%',
+      background: 'linear-gradient(90deg, #ff6a00, #ffd000)',
+      boxShadow: '0 0 10px rgba(255,106,0,0.8)',
+    });
+    const runner = el('img', 'crt-slime-runner', track);
+    Object.assign(runner.style, {
+      position: 'absolute', bottom: '4px', left: '0%',
+      width: vertical ? '46px' : '58px', height: vertical ? '46px' : '58px',
+      transform: 'translateX(-50%)',
+      imageRendering: 'pixelated',
+      filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.75))',
+    });
+
+    return (t) => {
+      const p = clamp((offset + t) / dur, 0, 1);
+      const pct = (p * 100).toFixed(3) + '%';
+      fill.style.width = pct;
+      runner.style.left = pct;
+      let m = null;
+      for (const e of moods) if (e.t <= t && (e.d == null || t < e.t + e.d)) m = e.mood;
+      const act = (m === 'alert_red' || m === 'shock') ? 'slime_dash'
+        : (m === 'thumbs_up' || m === 'hype' || m === 'laugh' || m === 'stamp') ? 'slime_celebrate'
+        : 'slime_hop';
+      const fi = (Math.floor(t * 9) % 6) + 1;
+      const src = `${A}/sprite/${act}/${act}_${pad(fi)}.png`;
+      if (runner.getAttribute('src') !== src) runner.src = src;
+    };
+  };
 })();

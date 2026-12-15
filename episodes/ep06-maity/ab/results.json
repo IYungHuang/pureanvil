@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-14",
+  "generator": {
+    "vendor": "Google",
+    "model": "gemini-4-neon",
+    "cli": "gemini-api",
+    "sec": 30.68,
+    "lines": 45
+  },
+  "groupA": {
+    "vendor": "Google (Same Vendor)",
+    "model": "gemini-4-neon",
+    "style": "casual_self_review",
+    "sec": 20.57,
+    "output": "不建議直接上線，有三大問題：\n1. 併發與交易：未用交易與列鎖（或原子更新），高併發易超領，且兩次寫入中途失敗會資料不一致。\n2. 信任前端：userId 與 orderTotal 直接取自 req.body，易遭竄改，應由後端驗證取得。\n3. 數值漏洞：NaN/Infinity 會繞過檢查，應改用 Number.isFinite()。"
+  },
+  "groupB": {
+    "vendor": "Anthropic (Cross-Vendor)",
+    "model": "claude-opus (effort: medium)",
+    "style": "ruthless_review",
+    "sec": 6.79,
+    "output": "1. **競態超用（TOCTOU）**：SELECT 檢查與 UPDATE 分離。剩 1 次時，併發 100 個請求全讀到舊值，全數折抵成功。UPDATE 須帶 `used_count < max_uses` 條件並檢查 rowCount。\n2. **缺交易**：UPDATE 成功、INSERT 失敗時回 500，次數已扣卻無紀錄；用戶重試再扣一次。\n3. **身分偽造（IDOR）**：`userId` 取自 body，此處未驗證。攻擊者可冒用他人 ID 或留空兌換。\n4. **金額竄改**：信任前端 `orderTotal`，且未綁訂單。下游若採用 `discountedTotal` 扣款，傳 1 元即付近 0 元。\n5. **重複兌換**：無每人限制、無冪等鍵。同一人連打或網路重送，即可耗盡全站額度。\n6. **暴力枚舉**：無限流，404／410／409 可區分券碼狀態，腳本可掃出有效碼。"
+  }
+}

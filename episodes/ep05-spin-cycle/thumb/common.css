@@ -1,0 +1,30 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; background: var(--crt-bg); position: relative;
+  font-family: var(--font-sans); color: var(--crt-ink); }
+.shot { position: absolute; top: 0; bottom: 0; overflow: hidden; }
+.shot img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(1.25) contrast(1.08); }
+.scan { position: absolute; inset: 0; z-index: 30; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 2px, transparent 2px 5px); }
+.vig { position: absolute; inset: 0; z-index: 31; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.7) 100%); }
+.hud { position: absolute; top: 34px; left: 40px; z-index: 40; font-family: var(--font-mono); font-size: 30px; font-weight: 800;
+  letter-spacing: 0.08em; padding: 8px 18px; background: rgba(11,13,18,0.9); border: 2px solid var(--crt-line); border-left: 8px solid var(--crt-forge); }
+.hud b { color: var(--crt-amber); }
+.ret { position: absolute; z-index: 20; border: 6px solid var(--crt-red); box-shadow: 0 0 0 3px rgba(0,0,0,0.6), 0 0 30px rgba(239,68,68,0.5); }
+.ret.y { border-color: var(--crt-yellow); box-shadow: 0 0 0 3px rgba(0,0,0,0.6), 0 0 30px rgba(253,224,71,0.5); }
+.ret.g { border-color: var(--crt-green); box-shadow: 0 0 0 3px rgba(0,0,0,0.6), 0 0 30px rgba(34,197,94,0.5); }
+.tag { position: absolute; z-index: 25; font-family: var(--font-mono); font-weight: 900; line-height: 1.05;
+  padding: 14px 24px; background: rgba(11,13,18,0.94); border: 4px solid var(--crt-red); box-shadow: 8px 8px 0 rgba(0,0,0,0.85); }
+.tag .k { font-size: 30px; letter-spacing: 0.08em; color: var(--crt-muted); }
+.tag .v { font-size: 104px; color: var(--crt-red); letter-spacing: -0.02em; }
+.tag.y { border-color: var(--crt-yellow); } .tag.y .v { color: var(--crt-yellow); }
+.tag.g { border-color: var(--crt-green); } .tag.g .v { color: var(--crt-green); }
+.host { position: absolute; z-index: 35; right: 40px; bottom: 30px; width: 340px; height: 340px;
+  border: 6px solid var(--crt-red); background: var(--crt-panel); box-shadow: 10px 10px 0 rgba(0,0,0,0.85); image-rendering: pixelated; }
+.host.g { border-color: var(--crt-amber); }
+.host img { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+.head { position: absolute; z-index: 34; font-weight: 900; line-height: 1.0; letter-spacing: -0.01em;
+  color: var(--crt-yellow); -webkit-text-stroke: 5px #05070A; paint-order: stroke fill;
+  text-shadow: 10px 10px 0 #05070A, 0 0 40px rgba(0,0,0,0.9); }
+.head .w { color: #fff; }
+.head .o { color: var(--crt-forge); }

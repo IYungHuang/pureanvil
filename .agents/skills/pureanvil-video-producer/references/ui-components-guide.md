@@ -60,7 +60,12 @@ PureAnvil 影片中的所有動態圖卡、程式碼編輯器、終端機紅綠�
 
 ### 11. 鐵砧三指標體檢卡（`.pa-anvil-audit` ＋ 紅黃綠燈號膠囊）
 - **用途**：專用於 Peer Review / 現實代價段落，對作品做反 One-Shot 抽卡誠實評級（**重現度 / 可控度 / 長久度**）。
-- **寫法與互動**：外框 `.pa-anvil-audit` 含標題 `.pa-audit-title` 與三列 `.pa-audit-row`（各自包含 `.pa-audit-metric`、`.pa-audit-note` 與右側燈號膠囊 `.pa-light-pill`：`.pa-light-red` `🔴 純抽卡`、`.pa-light-amber` `🟡 半可控`、`.pa-light-green` `🟢 可複用`）。在 `window.setTime(t)` 中依口播節奏逐列加上 `.lit` 點亮，置於 16:9（`top: 114px .. bottom: 138px`）或 9:16（`top: 170px .. 1420px`）安全區內。
+- **寫法與互動**：外框 `.pa-anvil-audit` 含標題 `.pa-audit-title` 與三列 `.pa-audit-row`（各自包含 `.pa-audit-metric`、`.pa-audit-note` 與右側燈號膠囊 `.pa-light-pill`：`.pa-light-red` `🔴 純抽卡`、`.pa-light-amber` `🟡 半可控`、`.pa-light-green` `🟢 可複用`）。在 `window.setTime(t)` 中依口播節奏逐列加上 `.lit` 點亮，置於 16:9（`top: 114px .. bottom: 138px`）或 9:16（`top: 420px .. 1420px`）安全區內。
+
+### 12. 視覺焦點防護（背景毛玻璃遮罩）＋ 2.1 像素角色／熔爐史萊姆系統
+- **背景淺景深微柔焦鐵律**：當前景出現任何講解卡、程式碼對比或體檢卡時，若底圖為網頁／GitHub／終端機等高文字密度畫面，**必須在卡片層下方自動開啟淺景深微霧化＋底部字幕漸層遮罩**（`backdrop-filter: blur(3px) saturate(0.85)` ＋ 上半 48% 壓暗、底部字幕區漸層至 90% 深黑），保留真實背景輪廓同時消除文字干擾；無前景卡片的全螢幕原片／實機展示時則自動關閉遮罩。
+- **Comms Box 18 種表情輪替**：依場景切換 `glasses_glint`（抓洞破案）、`facepalm`（算力帳單／翻車）、`sip_coffee`（看 A 組抽卡）、`alert_red`（高危漏洞／🔴）、`laugh`（幽默反轉）、`thumbs_up`（🟢／CTA）等，消除單調感。
+- **熔爐火花史萊姆＆進度條跟跑**：`R.slimeCompanion`（Comms Box 框頂）與 `R.slimeProgress`（底部／頂部熔岩進度條 0%→100% 跟跑）於 2.0/2.1 CRT 舞台預設啟用；全身橫向 8-bit 動作庫（`docs/assets/sprite/`，共 21 組 × 6 幀）含鐵匠（`walk/run/jump/dodge/slide/smash/inspect/panic/cheer/sit_coffee/idle_breathe/nap`）與三色粗像素史萊姆（`slime_hop/slime_dash/slime_celebrate` ＋ 橘/紅/綠三色各自的 `idle` 與 `nap`），依段落劇本自然出場。
 
 ---
 

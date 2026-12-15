@@ -1,0 +1,16 @@
+{
+  "title": "掃你整年 Claude Code 對話真的不偷傳？Chrome 隱私實測！ #shorts",
+  "description": "一行 npx 指令就能做 Claude Code 年度回顧！架本機伺服器拿真實 Chrome 實測：一般問號 ?cc= 直接把 216 bytes 全洩進伺服器日誌；改成井字號 #cc= 外洩 0 bytes，瀏覽器照樣畫出完整年度卡片！（提醒：Claude Code 預設 30 天會清檔喔！）\n完整 5 分鐘隱私實測＋365 天日誌避雷教學 👉 https://youtu.be/4F21lKkzZXw\n\n📌 原作：《Wrapped for Claude》DogukanK（MIT）：https://github.com/DogukanK/wrapped-for-claude ｜ A/B 為 PureAnvil 本機 Chrome 實測\n訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI ｜ Threads：https://www.threads.com/@pureanvilai\n\n#Shorts #PureAnvil #ClaudeCode #WrappedForClaude #資訊安全 #AI實測",
+  "tags": [
+    "Shorts",
+    "PureAnvil",
+    "純AI實測室",
+    "Claude Code",
+    "Wrapped for Claude",
+    "資訊安全",
+    "AI實測"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-TW",
+  "privacyStatus": "unlisted"
+}

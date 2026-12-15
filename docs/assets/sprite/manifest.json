@@ -169,6 +169,22 @@
       "slime_green_nap/slime_green_nap_04.png",
       "slime_green_nap/slime_green_nap_05.png",
       "slime_green_nap/slime_green_nap_06.png"
+    ],
+    "slime_yellow_idle": [
+      "slime_yellow_idle/slime_yellow_idle_01.png",
+      "slime_yellow_idle/slime_yellow_idle_02.png",
+      "slime_yellow_idle/slime_yellow_idle_03.png",
+      "slime_yellow_idle/slime_yellow_idle_04.png",
+      "slime_yellow_idle/slime_yellow_idle_05.png",
+      "slime_yellow_idle/slime_yellow_idle_06.png"
+    ],
+    "slime_yellow_nap": [
+      "slime_yellow_nap/slime_yellow_nap_01.png",
+      "slime_yellow_nap/slime_yellow_nap_02.png",
+      "slime_yellow_nap/slime_yellow_nap_03.png",
+      "slime_yellow_nap/slime_yellow_nap_04.png",
+      "slime_yellow_nap/slime_yellow_nap_05.png",
+      "slime_yellow_nap/slime_yellow_nap_06.png"
     ]
   }
 }

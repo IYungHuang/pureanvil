@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-15",
+  "payloadChars": 216,
+  "sampleSummary": {
+    "year": 2026,
+    "sessions": 412,
+    "prompts": 6890,
+    "apiValueUsd": 1842.5,
+    "topTool": "Bash",
+    "streakDays": 37,
+    "cleanupPeriodDays": 30,
+    "note": "SYNTHETIC_DEMO_DATA_NO_REAL_LOGS"
+  },
+  "groupA_queryString": {
+    "urlPattern": "/wrapped?cc=<216 chars>",
+    "serverLog": {
+      "rawRequestUrl": "/wrapped?cc=eyJ5ZWFyIjoyMDI2LCJzZXNzaW9ucyI6NDEyLCJwcm9tcHRzIjo2ODkwLCJhcGlWYWx1ZVVzZCI6MTg0Mi41LCJ0b3BUb29sIjoiQmFzaCIsInN0cmVha0RheXMiOjM3LCJjbGVhbnVwUGVyaW9kRGF5cyI6MzAsIm5vdGUiOiJTWU5USEVUSUNfREVNT19EQVRBX05PX1JFQUxfTE9HUyJ9",
+      "urlBytesReceivedByServer": 228,
+      "containsPayload": true,
+      "leakedPayloadBytes": 216
+    },
+    "clientCheck": {
+      "browserReadBytes": 216,
+      "urlAfterReplaceState": "http://127.0.0.1:64600/wrapped?cc=eyJ5ZWFyIjoyMDI2LCJzZXNzaW9ucyI6NDEyLCJwcm9tcHRzIjo2ODkwLCJhcGlWYWx1ZVVzZCI6MTg0Mi41LCJ0b3BUb29sIjoiQmFzaCIsInN0cmVha0RheXMiOjM3LCJjbGVhbnVwUGVyaW9kRGF5cyI6MzAsIm5vdGUiOiJTWU5USEVUSUNfREVNT19EQVRBX05PX1JFQUxfTE9HUyJ9",
+      "parsedSessions": 412
+    }
+  },
+  "groupB_urlFragment": {
+    "urlPattern": "/wrapped#cc=<216 chars>",
+    "serverLog": {
+      "rawRequestUrl": "/wrapped",
+      "urlBytesReceivedByServer": 8,
+      "containsPayload": false,
+      "leakedPayloadBytes": 0
+    },
+    "clientCheck": {
+      "browserReadBytes": 216,
+      "urlAfterReplaceState": "http://127.0.0.1:64600/wrapped",
+      "parsedSessions": 412
+    }
+  }
+}

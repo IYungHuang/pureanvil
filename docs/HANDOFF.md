@@ -35,6 +35,8 @@
 | **EP.05《SPIN CYCLE》** | 9:16 Shorts | `XcQGVoSWNLM` | https://youtu.be/XcQGVoSWNLM | https://studio.youtube.com/video/XcQGVoSWNLM/edit |
 | **EP.06《Maity》** | 16:9 長片 | `6AehT8Mv420` | https://youtu.be/6AehT8Mv420 | https://studio.youtube.com/video/6AehT8Mv420/edit |
 | **EP.06《Maity》** | 9:16 Shorts | `I-TbSLofX8s` | https://youtu.be/I-TbSLofX8s | https://studio.youtube.com/video/I-TbSLofX8s/edit |
+| **EP.08《Wrapped for Claude Code》** | 16:9 長片 | `4F21lKkzZXw` | https://youtu.be/4F21lKkzZXw | https://studio.youtube.com/video/4F21lKkzZXw/edit |
+| **EP.08《Wrapped for Claude Code》** | 9:16 Shorts | `fOVlqR5dokA` | https://youtu.be/fOVlqR5dokA | https://studio.youtube.com/video/fOVlqR5dokA/edit |
 | **EP.09《Arcay》** | 16:9 長片 | `bfzS3dIfI4g` | https://youtu.be/bfzS3dIfI4g | https://studio.youtube.com/video/bfzS3dIfI4g/edit |
 | **EP.09《Arcay》** | 9:16 Shorts | `xX6Qz2gRCjc` | https://youtu.be/xX6Qz2gRCjc | https://studio.youtube.com/video/xX6Qz2gRCjc/edit |
 | **EP.10《ONE MORE HOUR》** | 16:9 長片 | `vfNe6u2E9KM` | https://youtu.be/vfNe6u2E9KM | https://studio.youtube.com/video/vfNe6u2E9KM/edit |
@@ -52,6 +54,7 @@
 - **EP.04《nanocodec》**：`docs/threads/threads-04-nanocodec.md`（已補真實長片連結，影片公開後可直接發）
 - **EP.05《SPIN CYCLE》**：`docs/threads/threads-05-spin-cycle.md`（已補真實長片連結 `https://youtu.be/-Efsb9hASso`，影片公開後可直接發）
 - **EP.06《Maity》**：`docs/threads/threads-06-maity.md`（已補真實長片連結 `https://youtu.be/6AehT8Mv420`，影片公開後可直接發）
+- **EP.08《Wrapped for Claude Code》**：`docs/threads/threads-08-wrapped-claude.md`（已補真實長片連結 `https://youtu.be/4F21lKkzZXw`，影片公開後可直接發）
 - **EP.09《Arcay》**：`docs/threads/threads-09-arcay.md`
 - **EP.10《ONE MORE HOUR》**：`docs/threads/threads-10-one-more-hour.md`（還沒發；文中「不到一週」「18 萬」「兩千出頭」是 2026-12-13 的狀態，發文前再核一次）
 
@@ -79,7 +82,7 @@
 | **EP.05《SPIN CYCLE》** | Video | 洗衣店鏡頭：硬塞動態 vs 靜圖慢推 | **已完成並上傳不公開（2026-12-14）**：長片 `-Efsb9hASso`、Shorts `XcQGVoSWNLM`、雙封面、發布包、Threads 串文全數就緒 | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
 | **EP.06《Maity》**（由原 EP.08 調至 EP.06） | App | 挑錯：同模型自審 vs 跨廠商審查 | **已完成並上傳不公開（2026-12-15，2.1 CRT 升級版）**：長片 `6AehT8Mv420`（已套封面 A）、Shorts `I-TbSLofX8s`、雙封面、發布包、`docs/threads/threads-06-maity.md` 全數就緒（含鐵砧三指標紅黃綠燈、淺景深微柔焦、熔爐火花史萊姆與進度條跟跑） | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
 | **EP.07《The Unknown Sender》** | Video | 驚悚橋段：正臉長鏡頭 vs 切視角＋斷音 | ✅ 原作已核對在線（[YouTube](https://www.youtube.com/watch?v=vv5A3qsuIcY)，`10:18` 含拆解，334 觀看，12/01 發布，Flova AI ＋ Seedance 2.5 吻合）；僅舊腳本 | 實跑 A/B、改口語、配音、A/B 影片、原片片段錄影 |
-| **EP.08《Wrapped for Claude Code》**（2026-12-14 定案頂替） | App | 隱私傳值與本機掃描：`#cc=` URL Fragment ＋ `--dry-run` 實測 | ✅ 原作已核對在線（[GitHub](https://github.com/DogukanK/wrapped-for-claude) MIT / Go 1.24 + Vanilla JS、[Live Demo](https://wrapped.kurnaz.dev/?demo)）；含 AES-256-GCM 端對端手機短連結與 `cleanupPeriodDays` 30 天限制 | 新寫腳本（2.0 CRT）、實跑 `npx wrapped-for-claude --dry-run`、錄音 |
+| **EP.08《Wrapped for Claude Code》**（2026-12-14 定案頂替） | App | 隱私傳值與本機掃描：`#cc=` URL Fragment ＋ `--dry-run` 實測 | **已完成並上傳不公開（2026-12-15，2.1 CRT 6 幕粗像素小劇場首秀）**：長片 `4F21lKkzZXw`（已套封面 A）、Shorts `fOVlqR5dokA`、雙封面、發布包、`docs/threads/threads-08-wrapped-claude.md` 全數就緒 | Studio 收尾（關聯影片、置頂留言、封面 B 測試）後切公開 |
 | **EP.11《AETHER》**（2026-12-14 預定） | App | 單人平行多開 Claude Code 治理與 4K 參考圖實測 | ✅ 原作已核對在線（[earthactivity.com](https://earthactivity.com)、[YouTube 預告](https://www.youtube.com/watch?v=sxjTzpx0woM) 2 天 16,324 觀看）；⚠️ 注意 Pixel Earth／3D Seafloor／1800–2200 天象儀為 Pro 付費功能（$5.99/月），免費版含 Live Earth／Aurora／Tsunami | EP.05–08 補完後啟動 |
 
 **2026-12-13 查證與新題材進度：**
@@ -91,8 +94,8 @@
   4. **Video 備選**：**`These Sunglasses Show the Other You (Still Here)`**（VanishingFilm，[YouTube](https://www.youtube.com/watch?v=OXXIxGFdg2k)，110s）— Soul 2.0 ＋ Seedream 5 Pro ＋ Happy Wan 影音同源，墨鏡冷暖色差敘事。
 
 **下次從這裡開始：**
-1. **EP.06《Maity》已全部完工並上傳不公開（2026-12-15，2.1 CRT 首秀）**：長片 `6AehT8Mv420`（已套封面 A）、Shorts `I-TbSLofX8s`、雙封面、發布包、`docs/threads/threads-06-maity.md` 全數就緒；2.1 像素角色庫（18 種頭像表情＋熔爐史萊姆框頂寵物＋21 組粗像素動作＋進度條跟跑＋淺景深微柔焦）已全面固化進 `pureanvil-video-producer` skill。
-2. **下一集啟動 EP.07《The Unknown Sender》**（Video，2.1 CRT 風格）：先核對原作連結與 A/B 實測，準備 Round 1 配音清單。
+1. **EP.08《Wrapped for Claude Code》已全部完工並上傳不公開（2026-12-15，2.1 CRT 6 幕粗像素小劇場首秀）**：長片 `4F21lKkzZXw`（已套封面 A）、Shorts `fOVlqR5dokA`、雙封面、發布包、`docs/threads/threads-08-wrapped-claude.md` 與 `episodes/ep08-wrapped-claude/ab` 全數就緒並推上 GitHub。
+2. **最後一集補完 1–10：EP.07《The Unknown Sender》**（Video，2.1 CRT 風格）：先核對原作片段與實跑驚悚橋段 A/B，準備 Round 1 配音清單；接著啟動 **EP.11《AETHER》**。
 
 ### 開拍前必做
 1. **腳本裡的 A/B「結果」是實測前就寫好的**，例如 EP.08「十秒內抓出競態漏洞」、EP.04「圖表直接白畫面」。要先真的跑，再依實際結果改口播；結果不如預期也照實寫。EP.10 就是這樣改的。

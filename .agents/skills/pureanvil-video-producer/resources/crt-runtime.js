@@ -25,7 +25,7 @@
    ========================================================================== */
 (function () {
   const MOODS = ['idle', 'talk', 'hype', 'sus', 'shock', 'stamp', 'think', 'blink', 'talk2', 'think_up', 'blink_up', 'talk2_up', 'glasses_glint', 'facepalm', 'sip_coffee', 'alert_red', 'laugh', 'thumbs_up'];
-  const ACTIONS = ['walk', 'run', 'jump', 'dodge', 'slide', 'smash', 'inspect', 'panic', 'cheer', 'sit_coffee', 'idle_breathe', 'nap', 'slime_hop', 'slime_dash', 'slime_celebrate', 'slime_idle', 'slime_nap', 'slime_red_idle', 'slime_red_nap', 'slime_green_idle', 'slime_green_nap'];
+  const ACTIONS = ['walk', 'run', 'jump', 'dodge', 'slide', 'smash', 'inspect', 'panic', 'cheer', 'sit_coffee', 'idle_breathe', 'nap', 'slime_hop', 'slime_dash', 'slime_celebrate', 'slime_idle', 'slime_nap', 'slime_red_idle', 'slime_red_nap', 'slime_green_idle', 'slime_green_nap', 'slime_yellow_idle', 'slime_yellow_nap'];
   const NOISE_DUR = 0.2;
   const OFF_DUR = 0.35;   // CRT power-off / power-on animation length
   const RUN_IN = 0.9;     // runner timing before stamp lands

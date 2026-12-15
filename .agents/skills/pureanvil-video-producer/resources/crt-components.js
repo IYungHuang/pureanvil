@@ -365,4 +365,53 @@
       if (runner.getAttribute('src') !== src) runner.src = src;
     };
   };
+
+  // 11. Chunky 8-bit Stage Actors (blacksmith + 3-color slimes acting across cards/margins)
+  // Entry: { t, d, action, x?, y, fromX?, toX?, moveDur?, size=130, fps=8, flipX=false, z=68 }
+  R.actors = ({ stage, scene, el, A, preload, pad, inWin, clamp, ease }) => {
+    const items = scene.actors || [];
+    if (!items.length) return null;
+    const seen = new Set();
+    items.forEach((a) => {
+      if (!seen.has(a.action)) {
+        seen.add(a.action);
+        for (let i = 1; i <= 6; i++) preload(`${A}/sprite/${a.action}/${a.action}_${pad(i)}.png`);
+      }
+    });
+    const nodes = items.map((a) => {
+      const img = el('img', 'crt-actor', stage);
+      const sz = a.size ?? 130;
+      Object.assign(img.style, {
+        position: 'absolute',
+        width: sz + 'px',
+        height: sz + 'px',
+        left: (a.x ?? a.fromX ?? 0) + 'px',
+        top: (a.y - sz) + 'px',
+        zIndex: String(a.z ?? 68),
+        pointerEvents: 'none',
+        imageRendering: 'pixelated',
+        filter: 'drop-shadow(0 6px 10px rgba(0,0,0,0.72))',
+        display: 'none',
+        transformOrigin: '50% 100%',
+      });
+      return { a, img, sz };
+    });
+    return (t) => nodes.forEach(({ a, img, sz }) => {
+      const on = inWin(t, a);
+      img.style.display = on ? 'block' : 'none';
+      if (!on) return;
+      const local = t - a.t;
+      let cx = a.x ?? a.fromX ?? 0;
+      if (a.fromX != null && a.toX != null) {
+        const md = a.moveDur ?? a.d;
+        const p = clamp(local / Math.max(0.01, md), 0, 1);
+        cx = a.fromX + (a.toX - a.fromX) * (a.ease ? ease(p) : p);
+      }
+      img.style.left = Math.round(cx - sz / 2) + 'px';
+      img.style.transform = a.flipX ? 'scaleX(-1)' : 'none';
+      const fi = (Math.floor(local * (a.fps ?? 8)) % 6) + 1;
+      const src = `${A}/sprite/${a.action}/${a.action}_${pad(fi)}.png`;
+      if (img.getAttribute('src') !== src) img.src = src;
+    });
+  };
 })();

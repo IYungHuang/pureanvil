@@ -1,14 +1,13 @@
 {
   "title": "AI 召喚「幽靈大提琴」！90 行 Python 安檢門 7 錯變 0 錯 #shorts",
-  "description": "叫 AI 寫 8 分鐘交響樂導聆時間軸，它竟然在 360.9 秒之後連續 6 次召喚早就退場的大提琴跟低音提琴回來拉琴！\n本機 Claude Code A/B 實測：一句話盲抽 → 7 個錯誤（高潮慢 35.5 秒、章節漂 61.6 秒、自造不存在的 tuba 座位）；套上語意排練記號＋座位白名單＋休止紅線安檢門 → 0 錯誤，360.9 秒準時熄燈。\n完整長片拆解＋實測程式碼 👉（長片上傳後補連結）\n\n📌 免費玩《Annotated Listening》：https://tamersalama.github.io/annotated-listening/antar/ ｜ A/B 實測檔：https://github.com/IYungHuang/pureanvil/tree/main/episodes/ep12-annotated-listening/ab\n訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI ｜ Threads：https://www.threads.com/@pureanvilai\n\n#Shorts #PureAnvil #ClaudeCode #AnnotatedListening #AI實測 #VibeCoding #交響樂",
+  "description": "叫 AI 寫 8 分鐘交響樂導聆時間軸，它竟然在 360.9 秒之後連續 6 次召喚早就退場的大提琴跟低音提琴回來拉琴！\n本機 Claude Code A/B 實測：一句話盲抽 → 7 個錯誤（高潮慢 35.5 秒、章節漂 61.6 秒、自造不存在的 tuba 座位）；套上語意排練記號＋座位白名單＋休止紅線安檢門 → 0 錯誤，360.9 秒準時熄燈。\n完整長片拆解＋實測程式碼 👉 https://youtu.be/7AgVYm4dVV0\n\n📌 資料與畫面來源\n• 網站與程式碼畫面：錄自 tamersalama.github.io/annotated-listening/antar/ 與開源 repo github.com/tamersalama/annotated-listening（作者 Tamer Salama，GitHub @tamersalama）\n• 曲目：Rimsky-Korsakov《Antar》第四樂章（公版曲目），導聆文案與座位圖為原作自製\n• A/B 實測：PureAnvil 以本機 Claude Code CLI 自行生成並用自建 build_check.py 驗證，非原作內容\n\n🔗 相關連結\n• 免費玩《Annotated Listening》：https://tamersalama.github.io/annotated-listening/antar/\n• 本集 A/B 實測檔：https://github.com/IYungHuang/pureanvil/tree/main/episodes/ep12-annotated-listening/ab\n• 訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI\n• 追蹤 Threads：https://www.threads.com/@pureanvilai\n\n#Shorts #PureAnvil #純AI實測室 #ClaudeCode #AnnotatedListening #AI實測 #VibeCoding",
   "tags": [
     "Shorts",
     "PureAnvil",
     "Claude Code",
     "Annotated Listening",
     "AI實測",
-    "Vibe Coding",
-    "交響樂"
+    "Vibe Coding"
   ],
   "categoryId": "28",
   "defaultLanguage": "zh-TW",

@@ -1,5 +1,9 @@
 # EP.12《Annotated Listening》YouTube ＋ Threads 發布包（Publish Pack）
 
+- **長片 Video ID**：`7AgVYm4dVV0` → https://youtu.be/7AgVYm4dVV0 （Studio：https://studio.youtube.com/video/7AgVYm4dVV0/edit）
+- **Shorts Video ID**：`sjqBKn1Cyzw` → https://youtu.be/sjqBKn1Cyzw （Studio：https://studio.youtube.com/video/sjqBKn1Cyzw/edit）
+- **上傳狀態**：2026-12-16 已上傳完成，兩支皆 `unlisted`，封面（含 Shorts 9:16）已同步設定
+
 - **頻道**：`@PureAnvilAI`（YouTube）／ `@pureanvilai`（Threads）
 - **長片成片**：`docs/assets/videos/youtube-12-annotated-listening-full-final.mp4`
 - **長片成片（無口播／BGM 保留）**：`docs/assets/videos/youtube-12-annotated-listening-full-no-vo.mp4`
@@ -29,24 +33,25 @@
 好奇問大家：你平常叫 AI 做時間軸或簡報，遇過最離譜的「幽靈幻覺」是什麼？留言聊聊 👇
 ```
 
-## 上傳指令
+## 上傳指令（已完成，供日後重跑參考）
 ```bash
 # 長片（預設 unlisted，上傳後到 Studio 切公開）
-node .agents/skills/pureanvil-publisher/scripts/upload_youtube.mjs \
+node scripts/upload_youtube.mjs \
+  --meta docs/publish/ep12-annotated-listening/metadata.json \
   --video docs/assets/videos/youtube-12-annotated-listening-full-final.mp4 \
-  --metadata docs/publish/ep12-annotated-listening/metadata.json \
   --thumbnail docs/assets/thumbnails/ep12-annotated-listening-thumbnail-a.jpg \
   --dry-run
 
 # Shorts
-node .agents/skills/pureanvil-publisher/scripts/upload_youtube.mjs \
+node scripts/upload_youtube.mjs \
+  --meta docs/publish/ep12-annotated-listening/shorts_metadata.json \
   --video docs/assets/videos/shorts-12-annotated-listening-final.mp4 \
-  --metadata docs/publish/ep12-annotated-listening/shorts_metadata.json \
   --thumbnail docs/assets/thumbnails/shorts-12-annotated-listening-thumbnail.jpg \
   --dry-run
 ```
 
-## 上傳後待補
-1. `shorts_metadata.json` 說明文內「完整 5 分鐘拆解 👉（長片上傳後補連結）」補上真實 `https://youtu.be/xxxx`。
-2. `docs/threads/threads-12-annotated-listening.md` 兩處 `（待補 YouTube 連結）` 補上長片連結。
-3. `docs/backlog.md` EP.12 狀態改為「已發布」並記錄觀看／留言數據。
+## 上傳後收尾（API 未開放，需進 Studio 手動）
+1. 長片若要做封面 A/B：把 `ep12-annotated-listening-thumbnail-b.jpg` 補進「測試與比較」。
+2. Shorts 編輯頁把「關聯影片（Related Video）」指回長片 `7AgVYm4dVV0`。
+3. 貼上上面置頂留言，確認無誤後把兩支從 `unlisted` 切公開。
+4. `docs/backlog.md` EP.12 狀態改為「已發布」並記錄觀看／留言數據。

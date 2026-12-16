@@ -5,7 +5,7 @@
 - **GitHub**：https://github.com/tamersalama/annotated-listening
 - **敘事原型**：`F. 拆案驗證體`
 - **潤稿狀態**：已通過 `pureanvil-editorial` 終審
-- **YouTube 長片連結**：`（待上傳後補上真實連結）`
+- **YouTube 長片連結**：`https://youtu.be/7AgVYm4dVV0`
 
 ---
 
@@ -52,7 +52,7 @@
 3. **分步驗收**：叫它交件前先逐條核對紅線，有違規直接重改。
 
 完整 5 分鐘開箱、程式碼拆解跟本機 Claude Code A/B 實測畫面都放在 YouTube 長片裡了（留言放原站跟 GitHub 連結）👇
-`（待補 YouTube 連結）`
+`https://youtu.be/7AgVYm4dVV0`
 
 ---
 

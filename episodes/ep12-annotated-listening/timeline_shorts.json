@@ -1,0 +1,38 @@
+{
+  "totalDurationSec": 56.21,
+  "segments": [
+    {
+      "id": "10_shorts_hook",
+      "scene": "shorts_hook",
+      "gapAfter": 0.35,
+      "text": "聽交響樂老是分不清現在誰在吹？這個用 Claude Opus 五點五做出來的免費網頁，影片一播右邊座位圖就即時亮金燈！但最硬核的其實是背後不到九十行的 Python 安檢門，專門抓 AI 亂編樂器！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep12-annotated-listening/audio/10_shorts_hook.wav",
+      "durationSec": 16,
+      "startSec": 0.2,
+      "endSec": 16.2,
+      "sceneEndSec": 16.55
+    },
+    {
+      "id": "11_shorts_ab",
+      "scene": "shorts_ab",
+      "gapAfter": 0.4,
+      "text": "現場拿本機 Claude Code 跑 A B 實測：左邊盲抽直接爆出七個錯誤——高潮猜慢三十五秒、章節漂掉六十一秒、還六次召喚早就退場的幽靈大提琴回來拉琴，連座位名都拼錯啞火！右邊套上語意排練記號、合法座位白名單跟退場紅線安檢門，同顆模型直接零錯誤綠燈過關，三百六十點九秒準時熄燈！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep12-annotated-listening/audio/11_shorts_ab.wav",
+      "durationSec": 24.56,
+      "startSec": 16.55,
+      "endSec": 41.11,
+      "sceneEndSec": 41.51
+    },
+    {
+      "id": "12_shorts_cta",
+      "scene": "shorts_cta",
+      "gapAfter": 0.45,
+      "text": "不寫程式也能抄這招：用 AI 做簡報或報表前，先鎖名詞表、寫死禁止紅線、最後逐條驗收，幻覺直接砍半！完整開箱跟實測程式碼點左下角關聯長片，訂閱 PureAnvil！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep12-annotated-listening/audio/12_shorts_cta.wav",
+      "durationSec": 14,
+      "startSec": 41.51,
+      "endSec": 55.51,
+      "sceneEndSec": 56.21
+    }
+  ]
+}

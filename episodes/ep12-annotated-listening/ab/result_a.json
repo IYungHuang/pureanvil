@@ -1,0 +1,302 @@
+{
+  "mode": "raw",
+  "cueCount": 6,
+  "chapterCount": 2,
+  "errorCount": 7,
+  "errors": [
+    "c03 (381.0s): 'cellos' named after N2 tacet al fine (360.9s)",
+    "c03 (381.0s): 'basses' named after N2 tacet al fine (360.9s)",
+    "c03: unknown seat 'tuba' (SVG cannot light up)",
+    "c04 (412.0s): 'cellos' named after N2 tacet al fine (360.9s)",
+    "c04 (412.0s): 'basses' named after N2 tacet al fine (360.9s)",
+    "c06 (470.0s): 'cellos' named after N2 tacet al fine (360.9s)",
+    "c06 (470.0s): 'basses' named after N2 tacet al fine (360.9s)"
+  ],
+  "passed": false,
+  "cues": [
+    {
+      "id": "c01",
+      "start": 326.0,
+      "end": 352.0,
+      "caption": "The love theme swells: strings carry Antar's passion upward in long, ardent phrases",
+      "seats": [
+        "violins1",
+        "violins2",
+        "violas",
+        "cellos",
+        "horns"
+      ],
+      "instruments": [
+        {
+          "name": "First violins",
+          "role": "Lead the love melody",
+          "seats": [
+            "violins1"
+          ]
+        },
+        {
+          "name": "Second violins",
+          "role": "Doubling and inner harmony",
+          "seats": [
+            "violins2"
+          ]
+        },
+        {
+          "name": "Violas and cellos",
+          "role": "Warm countermelody below",
+          "seats": [
+            "violas",
+            "cellos"
+          ]
+        },
+        {
+          "name": "Horns",
+          "role": "Sustained harmonic glow",
+          "seats": [
+            "horns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c02",
+      "start": 352.0,
+      "end": 381.0,
+      "caption": "Woodwinds answer in turn, an exchange like two voices speaking of love",
+      "seats": [
+        "flutes",
+        "oboes",
+        "clarinets",
+        "violins1",
+        "violins2",
+        "violas"
+      ],
+      "instruments": [
+        {
+          "name": "Flute",
+          "role": "Answers the string phrase",
+          "seats": [
+            "flutes"
+          ]
+        },
+        {
+          "name": "Oboe",
+          "role": "Plaintive, Eastern-colored reply",
+          "seats": [
+            "oboes"
+          ]
+        },
+        {
+          "name": "Clarinet",
+          "role": "Rounds off the dialogue",
+          "seats": [
+            "clarinets"
+          ]
+        },
+        {
+          "name": "Strings",
+          "role": "Soft tremolo carpet",
+          "seats": [
+            "violins1",
+            "violins2",
+            "violas"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c03",
+      "start": 381.0,
+      "end": 412.0,
+      "caption": "The climax of passion: full orchestra, brass and timpani at the peak",
+      "seats": [
+        "violins1",
+        "violins2",
+        "violas",
+        "cellos",
+        "basses",
+        "trumpets",
+        "trombones",
+        "tuba",
+        "horns",
+        "timpani"
+      ],
+      "instruments": [
+        {
+          "name": "Full strings",
+          "role": "Love theme at full voice",
+          "seats": [
+            "violins1",
+            "violins2",
+            "violas",
+            "cellos",
+            "basses"
+          ]
+        },
+        {
+          "name": "Trumpets and trombones",
+          "role": "Brass reinforce the climax",
+          "seats": [
+            "trumpets",
+            "trombones",
+            "tuba"
+          ]
+        },
+        {
+          "name": "Horns",
+          "role": "Heroic Antar motif",
+          "seats": [
+            "horns"
+          ]
+        },
+        {
+          "name": "Timpani",
+          "role": "Rolls drive the peak",
+          "seats": [
+            "timpani"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c04",
+      "start": 412.0,
+      "end": 440.0,
+      "caption": "The fire fades; Antar's theme returns, quieter and tired, in the low strings",
+      "seats": [
+        "violas",
+        "cellos",
+        "bassoons",
+        "basses"
+      ],
+      "instruments": [
+        {
+          "name": "Violas",
+          "role": "Antar's theme, subdued",
+          "seats": [
+            "violas"
+          ]
+        },
+        {
+          "name": "Cellos",
+          "role": "Darkened echo of the theme",
+          "seats": [
+            "cellos"
+          ]
+        },
+        {
+          "name": "Bassoons",
+          "role": "Low, somber support",
+          "seats": [
+            "bassoons"
+          ]
+        },
+        {
+          "name": "Double basses",
+          "role": "Quiet pedal underneath",
+          "seats": [
+            "basses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c05",
+      "start": 440.0,
+      "end": 470.0,
+      "caption": "The last kiss: harp and flute shimmer as Antar dies in Gul-Nazar's arms",
+      "seats": [
+        "harp",
+        "flutes",
+        "violins1",
+        "violins2",
+        "horns"
+      ],
+      "instruments": [
+        {
+          "name": "Harp",
+          "role": "Gentle arpeggios, the fairy's world",
+          "seats": [
+            "harp"
+          ]
+        },
+        {
+          "name": "Flute",
+          "role": "Gul-Nazar's fragile melody",
+          "seats": [
+            "flutes"
+          ]
+        },
+        {
+          "name": "Muted violins",
+          "role": "Hushed, high sustain",
+          "seats": [
+            "violins1",
+            "violins2"
+          ]
+        },
+        {
+          "name": "Horns",
+          "role": "Distant soft chord",
+          "seats": [
+            "horns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "start": 470.0,
+      "end": 495.0,
+      "caption": "The final fade: a last soft chord and silence. Antar's story is over",
+      "seats": [
+        "violins1",
+        "violins2",
+        "violas",
+        "cellos",
+        "basses",
+        "harp",
+        "clarinets"
+      ],
+      "instruments": [
+        {
+          "name": "Strings",
+          "role": "Final chord dying to pianissimo",
+          "seats": [
+            "violins1",
+            "violins2",
+            "violas",
+            "cellos",
+            "basses"
+          ]
+        },
+        {
+          "name": "Harp",
+          "role": "Last soft touches",
+          "seats": [
+            "harp"
+          ]
+        },
+        {
+          "name": "Clarinet",
+          "role": "Last wisp of the theme",
+          "seats": [
+            "clarinets"
+          ]
+        }
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "title": "Passion",
+      "start": 326.0,
+      "end": 412.0
+    },
+    {
+      "title": "The last kiss",
+      "start": 412.0,
+      "end": 495.0
+    }
+  ]
+}

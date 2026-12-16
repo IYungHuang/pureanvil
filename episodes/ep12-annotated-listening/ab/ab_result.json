@@ -1,0 +1,22 @@
+{
+  "model": "Claude Code (local CLI 2.1.347)",
+  "task": "Generate final 6 listening cues (M to end, 326.2s-495.2s) and 2 chapters for Rimsky-Korsakov Antar Mvt. IV",
+  "group_a": {
+    "method": "One-shot raw seconds without score-map.json or build.py guardrail",
+    "errorCount": 7,
+    "passed": false,
+    "climaxDriftSeconds": 35.5,
+    "chapterStartDriftSeconds": 61.6,
+    "ghostLowStringsViolations": 6,
+    "unknownSeats": ["tuba"]
+  },
+  "group_b": {
+    "method": "Semantic score marks (score-map.json) + SVG data-seat whitelist + N2 tacet al fine hard rule (build_check.py)",
+    "errorCount": 0,
+    "passed": true,
+    "climaxDriftSeconds": 0.0,
+    "chapterStartDriftSeconds": 0.0,
+    "ghostLowStringsViolations": 0,
+    "unknownSeats": []
+  }
+}

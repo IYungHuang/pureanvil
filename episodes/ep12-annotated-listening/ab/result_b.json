@@ -1,0 +1,223 @@
+{
+  "mode": "marks",
+  "cueCount": 6,
+  "chapterCount": 2,
+  "errorCount": 0,
+  "errors": [],
+  "passed": true,
+  "cues": [
+    {
+      "id": "c01",
+      "start": 326.2,
+      "end": 345.5,
+      "caption": "",
+      "seats": [
+        "violins1",
+        "violins2",
+        "violas",
+        "flutes",
+        "oboes",
+        "clarinets",
+        "horns"
+      ],
+      "instruments": [
+        {
+          "name": "Strings",
+          "seats": [
+            "violins1",
+            "violins2",
+            "violas"
+          ]
+        },
+        {
+          "name": "Woodwinds",
+          "seats": [
+            "flutes",
+            "oboes",
+            "clarinets"
+          ]
+        },
+        {
+          "name": "Horns",
+          "seats": [
+            "horns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c02",
+      "start": 345.5,
+      "end": 350.4,
+      "caption": "",
+      "seats": [
+        "all"
+      ],
+      "instruments": [
+        {
+          "name": "Tutti",
+          "seats": [
+            "all"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c03",
+      "start": 350.4,
+      "end": 363.5,
+      "caption": "",
+      "seats": [
+        "violins1",
+        "violins2",
+        "violas",
+        "clarinets",
+        "bassoons",
+        "horns"
+      ],
+      "instruments": [
+        {
+          "name": "Upper strings",
+          "seats": [
+            "violins1",
+            "violins2",
+            "violas"
+          ]
+        },
+        {
+          "name": "Woodwinds",
+          "seats": [
+            "clarinets",
+            "bassoons"
+          ]
+        },
+        {
+          "name": "Horns",
+          "seats": [
+            "horns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c04",
+      "start": 363.5,
+      "end": 380.1,
+      "caption": "",
+      "seats": [
+        "oboes",
+        "harp",
+        "violas"
+      ],
+      "instruments": [
+        {
+          "name": "Cor anglais",
+          "seats": [
+            "oboes"
+          ]
+        },
+        {
+          "name": "Harp",
+          "seats": [
+            "harp"
+          ]
+        },
+        {
+          "name": "Violas",
+          "seats": [
+            "violas"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c05",
+      "start": 380.1,
+      "end": 441.8,
+      "caption": "",
+      "seats": [
+        "violins1",
+        "violins2",
+        "flutes",
+        "clarinets",
+        "horns"
+      ],
+      "instruments": [
+        {
+          "name": "Violins",
+          "seats": [
+            "violins1",
+            "violins2"
+          ]
+        },
+        {
+          "name": "Flutes & clarinets",
+          "seats": [
+            "flutes",
+            "clarinets"
+          ]
+        },
+        {
+          "name": "Horns",
+          "seats": [
+            "horns"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "start": 441.8,
+      "end": 495.2,
+      "caption": "",
+      "seats": [
+        "harp",
+        "violins1",
+        "violins2",
+        "violas",
+        "timpani",
+        "flutes"
+      ],
+      "instruments": [
+        {
+          "name": "Harp",
+          "seats": [
+            "harp"
+          ]
+        },
+        {
+          "name": "High strings",
+          "seats": [
+            "violins1",
+            "violins2",
+            "violas"
+          ]
+        },
+        {
+          "name": "Tam-tam",
+          "seats": [
+            "timpani"
+          ]
+        },
+        {
+          "name": "Flutes",
+          "seats": [
+            "flutes"
+          ]
+        }
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "title": "Passion",
+      "start": 294.3,
+      "end": 350.4
+    },
+    {
+      "title": "The last kiss",
+      "start": 350.4,
+      "end": 495.2
+    }
+  ]
+}

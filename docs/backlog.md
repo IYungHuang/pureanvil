@@ -31,6 +31,10 @@
 | 2026-12-14 | **AETHER** | App | `u/Glass_Bullfrog_4299`（YT `Earth Activity`） | 單人多開 Claude Code Session 半年打造 3D 即時行星觀測站（接 USGS / NOAA / NASA 實時資料）；明確停止條件 ＋ 分流模型 ＋ 4K/8K 參考圖 | **EP.11 定案**（單人平行多開 Claude Code 治理心法） | 全套成片、雙封面、發布包、Threads 串文與本機 Claude Code A/B 實測完成（2.1 落地小劇場＋正式頭像打鐵訂閱片尾）；長片＋Shorts 已上傳不公開（2026-12-15）：長片 https://youtu.be/tuLcKJCB8vo ／ Shorts https://youtu.be/sEOBPKIIhfw | [threads](threads/threads-11-aether.md) / [yt](youtube/youtube-11-aether.md) / [shorts](shorts/shorts-11-aether.md) |
 | 2026-12-14 | **DEEP** | Video | Massimo Cambiaghi（Higgsfield Talent Contest） | Higgsfield Cinema Studio 串 6 模型（Seedance / Seedream / Kling / Nano Banana Pro / Soul），7 分鐘異星深淵科幻片 | 多模型聯軍分工 ／ 影片類候選 | 收錄備選（Curious Refuge 2026-12-11） | — |
 | 2026-12-14 | **LAST SIGNAL** | Video | Pietro Malegori ＋ `bymanu.ai`（Higgsfield） | 單一場景瞭望塔＋單一主角＋每晚 9 點通聯儀式感，6.5 分鐘末日獨角戲 | 單景降維策略 ／ 影片類候選 | 收錄備選（Curious Refuge 2026-12-10） | — |
+| 2026-12-16 | **Annotated Listening《Antar》** | App | Tamer Salama（HN `tamersalama` / GitHub `@tamersalama`） | Claude Opus 5.5 ＋ DeepSeek ＋ T3 Code；純靜態網頁＋YouTube IFrame API 樂團座位即時亮燈；`build.py` 搭 `ffmpeg` 偵測總譜翻頁內插時間軸（±2s），並以確定性規則檢查（如 `LOW_STRINGS_TACET_FROM`）攔截 LLM 幻覺 | 確定性護欄防 LLM 幻覺 ／ **EP.12 定案**（2.1 CRT ＋ 真實 Claude Code A/B 實測） | 已查證＋本機 Claude Code A/B 實測完成（Group A 7 錯 vs Group B 0 錯）＋三平台腳本過終審（長片原型 A、Threads 原型 F） | [threads](threads/threads-12-annotated-listening.md) / [yt](youtube/youtube-12-annotated-listening.md) / [shorts](shorts/shorts-12-annotated-listening.md) |
+| 2026-12-16 | **Lasso** | App | `cherryeater29`（HN） | 整站程式、開放地理資料集清理驗證與「Why there?」科普卡全由 Claude 生成；單頁 HTML（~726KB）＋ D3.js ＋ TopoJSON 預先算出全球最佳解，支援 3D 地球儀每日套索解謎（零後端、部署 Cloudflare Pages） | AI 預計算靜態題庫 ＋ 互動遊戲 ／ App 候選 | 收錄備選（2026-12-16 已驗證 [Live Demo](https://lasso.earth/) / [Show HN](https://news.ycombinator.com/item?id=50904236)） | — |
+| 2026-12-16 | **EXIT** | Video | Ehab Ahmed Tawfik（YT `Ehab Tawfik Stories` / Higgsfield `@ehabatawfik`） | Higgsfield RUN:TIME 參賽 89 秒無對白短片；逃生指示牌 2D 綠小人變 3D 發光實體牽受困者與小貓逃離火場，天然避開人臉崩壞與 Lip-sync 並用綠光做視覺引導（子模型需登入專案頁查核） | 跨次元符號主角 ＋ 無對白默片結構 ／ Video 候選 | 收錄備選（2026-12-16 已驗證 [YouTube](https://www.youtube.com/watch?v=K985D8--Osw) / [Higgsfield](https://higgsfield.ai/@ehabatawfik/projects/@id__3b37ccab-83be-4331-8fb9-be49bc852423)） | — |
+| 2026-12-16 | **STILL LIFE せいぶつ** | Video | Allan Ripley（YT `Midnight Monkeys \| Allan Ripley` / Higgsfield `@allan_ripley`） | Higgsfield RUN:TIME 參賽 95 秒 16mm 手繪日語動畫，全公開 7 模型分工：GPT Image 2 ＋ Seedream 5.5 ＋ Nano Banana 3（靜幀）→ HappyWan ＋ Seedance 2.5（動態）→ Seed Audio 1.5（日語旁白）＋ Suno（配樂）；將 AI 有機質變轉化為「少年植物化」敘事 | 7 模型分工 ＋ 缺陷轉敘事 ／ Video 候選 | 收錄備選（2026-12-16 已驗證 [YouTube](https://www.youtube.com/watch?v=PzST8FcUbio) / [Higgsfield](https://higgsfield.ai/@allan_ripley/projects/@id__8e9d54a4-d31b-427d-81ca-1da6a457f3c6)） | — |
 
 ---
 
@@ -55,3 +59,7 @@
 | Akzhol (`Akzhol made it`) | Locker | YouTube | 待查證 | — |
 | Anthony Frangous (`@afrangous`) | FUSHEKI | IG / TikTok / YouTube | 待查證 | 正籌備 Chapter 2，適合早期互動 |
 | Bernardo Cribben (`cribbinsb` / `bernandocribben`) | nanocodec | Show HN / GitHub | 待留言 | 英文技術提問已備妥於 `threads-04-nanocodec.md`（同次雙量測後是否遇過更隱蔽的 reward misspecification） |
+| Tamer Salama (`tamersalama`) | Annotated Listening《Antar》 | Show HN / GitHub | 待留言 | 2026-12-16 黃金互動窗口；英文提問已備妥（`build.py` 的 `LOW_STRINGS_TACET_FROM` 護欄、單頁內 rubato/ritardando 節奏變化處理、Claude/DeepSeek/T3 Code 人工介入比例） |
+| `cherryeater29` | Lasso | Show HN | 待觀察 | 個人開發者（HN karma 4），適合問 Claude 預計算最佳解與開放資料清洗流程 |
+| Ehab Ahmed Tawfik (`@ehabatawfik`) | EXIT | YouTube / Higgsfield / IG | 待觀察 | Higgsfield RUN:TIME 參賽者，可進一步詢問底層子模型配方 |
+| Allan Ripley (`@allan_ripley`) | STILL LIFE せいぶつ | YouTube / Higgsfield | 待觀察 | 全公開 7 模型分工管線，適合詢問 HappyWan vs Seedance 2.5 的鏡頭拆法 |

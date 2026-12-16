@@ -25,3 +25,6 @@ episodes/*/_bak/
 
 # Raw source assets dropped in per episode (generated stills, recordings); kept locally
 episodes/*/media_drop/
+
+# Generated thumbnail HTML (base64-inlined, regenerable from render.mjs)
+episodes/*/thumb/*.html

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1440px; height: 900px; overflow: hidden;
+    background: #0b0d14; color: #eef0f5;
+    font-family: 'Noto Sans TC', 'PingFang TC', -apple-system, sans-serif;
+    padding: 26px 36px; display: flex; flex-direction: column; gap: 18px;
+  }
+  .hdr {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    border-bottom: 2px solid rgba(16,185,129,0.5); padding-bottom: 14px;
+  }
+  .badge {
+    background: #059669; color: #fff; font-size: 20px; font-weight: 900;
+    padding: 7px 16px; border-radius: 6px; letter-spacing: 0.04em; white-space: nowrap;
+  }
+  .title { font-size: 26px; font-weight: 900; color: #6ee7b7; white-space: nowrap; }
+  .stat { font-family: 'SF Mono', Menlo, monospace; font-size: 20px; color: #34d399; font-weight: 700; white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; flex: 1; min-height: 0; }
+  .panel {
+    background: #11141c; border: 2px solid rgba(16,185,129,0.45); border-radius: 14px;
+    padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; min-height: 0;
+  }
+  .panel h2 { font-size: 20px; color: #6ee7b7; letter-spacing: 0.04em; display: flex; justify-content: space-between; }
+  .seat-wrap { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; min-height: 0; }
+  svg { width: 100%; max-height: 310px; }
+  .seat .shape { fill: #1a1e28; stroke: #0b0d14; stroke-width: 1.8; }
+  .seat text { fill: #7a8296; font-size: 7.5px; font-weight: 600; text-anchor: middle; }
+  .seat.active .shape { fill: #223a63; }
+  .seat.active text { fill: #eef0f5; }
+  .seat.lead .shape { fill: #f2b544; }
+  .seat.lead text { fill: #1a1203; font-weight: 900; }
+  .seat.tacet .shape { fill: #0d1017; stroke: #10b981; stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .seat.tacet text { fill: #34d399; }
+  .ok-tag {
+    position: absolute; bottom: 8px; right: 10px;
+    background: rgba(5,150,105,0.92); border: 2px solid #6ee7b7;
+    padding: 8px 14px; border-radius: 8px; font-size: 18px; font-weight: 900; color: #fff;
+  }
+  .map-tag {
+    position: absolute; top: 4px; left: 10px;
+    background: rgba(242,181,68,0.16); border: 2px solid #f2b544;
+    padding: 6px 12px; border-radius: 8px; font-size: 16px; font-weight: 800; color: #fde047;
+  }
+  .drift-box {
+    background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.4);
+    border-radius: 10px; padding: 12px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .drift-item .k { font-size: 14px; color: #94a3b8; }
+  .drift-item .v { font-size: 21px; font-weight: 900; color: #34d399; font-family: 'SF Mono', Menlo, monospace; margin-top: 2px; white-space: nowrap; }
+  .log {
+    font-family: 'SF Mono', Menlo, monospace; font-size: 16px; line-height: 1.6;
+    background: #07080d; border: 1px solid rgba(16,185,129,0.35); border-radius: 10px;
+    padding: 16px 18px; flex: 1; overflow: hidden; color: #a7f3d0;
+  }
+  .log .cmd { color: #94a3b8; margin-bottom: 10px; }
+  .log .ok { margin-bottom: 8px; padding-left: 10px; border-left: 3px solid #10b981; }
+  .log .ok b { color: #fff; }
+  .log .summary { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(16,185,129,0.3); color: #34d399; font-weight: 900; font-size: 19px; }
+</style>
+</head>
+<body>
+  <div class="hdr">
+    <div class="badge">GROUP B // 90 行安檢門＋語意記號</div>
+    <div class="title">同顆 Claude Code：零錯誤過關＋準時熄滅低音弦樂</div>
+    <div class="stat">ERROR_COUNT: 0 ✅</div>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h2><span>樂團座位圖 @ N3 (363.5s)</span><span style="color:#34d399">tacet al fine 合規！</span></h2>
+      <div class="seat-wrap">
+        <div class="map-tag">✨ Cor anglais ➔ oboes ｜ Tam-tam ➔ timpani</div>
+        <svg viewBox="0 28 360 190">
+          <g class="seat active"><path class="shape" d="M 48.0 202.6 L 6.0 202.2 A 174 174 0 0 1 15.9 146.2 L 55.5 160.2 A 132 132 0 0 0 48.0 202.6 Z"/><text x="29.3" y="179.8">Harp</text></g>
+          <g class="seat"><path class="shape" d="M 56.4 157.6 L 17.1 142.8 A 174 174 0 0 1 81.2 60.8 L 105.0 95.3 A 132 132 0 0 0 56.4 157.6 Z"/><text x="59.4" y="112.2">Percussion</text></g>
+          <g class="seat"><path class="shape" d="M 107.3 93.8 L 84.2 58.7 A 174 174 0 0 1 136.1 35.6 L 146.7 76.3 A 132 132 0 0 0 107.3 93.8 Z"/><text x="117.8" y="66.6">Timpani</text></g>
+          <g class="seat"><path class="shape" d="M 149.4 75.6 L 139.7 34.7 A 174 174 0 0 1 208.4 32.3 L 201.6 73.8 A 132 132 0 0 0 149.4 75.6 Z"/><text x="174.7" y="53.5">Trumpets</text></g>
+          <g class="seat"><path class="shape" d="M 204.3 74.3 L 212.0 33.0 A 174 174 0 0 1 275.8 58.7 L 252.7 93.8 A 132 132 0 0 0 204.3 74.3 Z"/><text x="237.3" y="60.9">Trom-</text><text x="237.3" y="68.5">bones</text></g>
+          <g class="seat"><path class="shape" d="M 255.0 95.3 L 278.8 60.8 A 174 174 0 0 1 326.6 110.3 L 291.2 132.9 A 132 132 0 0 0 255.0 95.3 Z"/><text x="290.1" y="100.1">Tuba</text></g>
+          <g class="seat tacet"><path class="shape" d="M 265.4 151.9 L 328.5 113.3 A 174 174 0 0 1 354.0 202.2 L 280.0 203.0 A 100 100 0 0 0 265.4 151.9 Z"/><text x="311.7" y="168.6">TACET ✓</text></g>
+          <g class="seat"><path class="shape" d="M 128.4 119.5 L 112.8 93.9 A 129 129 0 0 1 247.2 93.9 L 231.6 119.5 A 99 99 0 0 0 128.4 119.5 Z"/><text x="180.0" y="92.4">French horns</text></g>
+          <g class="seat"><path class="shape" d="M 146.0 203.6 L 51.0 202.6 A 129 129 0 0 1 66.5 142.6 L 150.1 187.8 A 34 34 0 0 0 146.0 203.6 Z"/><text x="101.1" y="182.4">First</text><text x="101.1" y="190.0">violins</text></g>
+          <g class="seat"><path class="shape" d="M 150.4 187.2 L 67.8 140.3 A 129 129 0 0 1 110.5 95.3 L 161.7 175.4 A 34 34 0 0 0 150.4 187.2 Z"/><text x="120.9" y="146.7">Second</text><text x="120.9" y="154.3">violins</text></g>
+          <g class="seat active"><path class="shape" d="M 198.3 175.4 L 249.5 95.3 A 129 129 0 0 1 288.7 134.5 L 208.6 185.7 A 34 34 0 0 0 198.3 175.4 Z"/><text x="237.6" y="148.8">Violas</text></g>
+          <g class="seat tacet"><path class="shape" d="M 209.0 186.3 L 262.8 153.5 A 97 97 0 0 1 277.0 203.0 L 214.0 203.6 A 34 34 0 0 0 209.0 186.3 Z"/><text x="243.0" y="188.3">TACET ✓</text></g>
+          <g class="seat"><path class="shape" d="M 145.6 147.7 L 129.5 121.2 A 97 97 0 0 1 179.0 107.0 L 179.3 138.0 A 66 66 0 0 0 145.6 147.7 Z"/><text x="157.5" y="128.1">Clarinets</text></g>
+          <g class="seat"><path class="shape" d="M 180.7 138.0 L 181.0 107.0 A 97 97 0 0 1 230.5 121.2 L 214.4 147.7 A 66 66 0 0 0 180.7 138.0 Z"/><text x="202.5" y="128.1">Bassoons</text></g>
+          <g class="seat"><path class="shape" d="M 162.3 175.0 L 146.7 149.4 A 64 64 0 0 1 179.3 140.0 L 179.6 170.0 A 34 34 0 0 0 162.3 175.0 Z"/><text x="166.5" y="159.3">Flutes</text></g>
+          <g class="seat lead"><path class="shape" d="M 180.4 170.0 L 180.7 140.0 A 64 64 0 0 1 213.3 149.4 L 197.7 175.0 A 34 34 0 0 0 180.4 170.0 Z"/><text x="193.5" y="159.3">Oboes ★</text></g>
+        </svg>
+        <div class="ok-tag">✅ 360.9s 準時熄滅低音弦樂（0 次違規）</div>
+      </div>
+      <div class="drift-box">
+        <div class="drift-item"><div class="k">6 段時間軸誤差</div><div class="v">0.0s (M ➔ end 無縫)</div></div>
+        <div class="drift-item"><div class="k">合法座位命中率</div><div class="v">100% (14 席白名單)</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2><span>build_check.py 驗證結果</span><span style="color:#34d399">PASSED</span></h2>
+      <div class="log">
+        <div class="cmd">$ python3 build_check.py marks group_b.json</div>
+        <div class="ok"><b>[✓] Score marks:</b> M(326.2) → M.ff(345.5) → N(350.4) → N3(363.5) → O(380.1) → P(441.8) → end(495.2)</div>
+        <div class="ok"><b>[✓] Chapters:</b> Passion (294.3–350.4s) + The last kiss (350.4–495.2s) — 0 gaps</div>
+        <div class="ok"><b>[✓] KNOWN_SEATS:</b> 100% valid HTML data-seat IDs</div>
+        <div class="ok"><b>[✓] LOW_STRINGS_TACET_FROM (360.9s):</b> 0 ghost cellos / basses</div>
+        <div class="summary">✅ OK: 6 cues, 2 chapters, 0 errors (passed: true)</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

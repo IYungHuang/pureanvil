@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1440px; height: 900px; overflow: hidden;
+    background: #0b0d14; color: #eef0f5;
+    font-family: 'Noto Sans TC', 'PingFang TC', -apple-system, sans-serif;
+    padding: 26px 36px; display: flex; flex-direction: column; gap: 18px;
+  }
+  .hdr {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    border-bottom: 2px solid rgba(239,68,68,0.45); padding-bottom: 14px;
+  }
+  .badge {
+    background: #dc2626; color: #fff; font-size: 20px; font-weight: 900;
+    padding: 7px 16px; border-radius: 6px; letter-spacing: 0.04em; white-space: nowrap;
+  }
+  .title { font-size: 26px; font-weight: 900; color: #fca5a5; white-space: nowrap; }
+  .stat { font-family: 'SF Mono', Menlo, monospace; font-size: 20px; color: #f87171; font-weight: 700; white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; flex: 1; min-height: 0; }
+  .panel {
+    background: #11141c; border: 2px solid rgba(239,68,68,0.45); border-radius: 14px;
+    padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; min-height: 0;
+  }
+  .panel h2 { font-size: 20px; color: #fca5a5; letter-spacing: 0.04em; display: flex; justify-content: space-between; }
+  .seat-wrap { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; min-height: 0; }
+  svg { width: 100%; max-height: 310px; }
+  .seat .shape { fill: #1a1e28; stroke: #0b0d14; stroke-width: 1.8; }
+  .seat text { fill: #7a8296; font-size: 7.5px; font-weight: 600; text-anchor: middle; }
+  .seat.active .shape { fill: #223a63; }
+  .seat.active text { fill: #eef0f5; }
+  .seat.ghost .shape { fill: #dc2626; stroke: #fca5a5; stroke-width: 2; }
+  .seat.ghost text { fill: #fff; font-weight: 900; }
+  .ghost-tag {
+    position: absolute; bottom: 8px; right: 10px;
+    background: rgba(220,38,38,0.92); border: 2px solid #fca5a5;
+    padding: 8px 14px; border-radius: 8px; font-size: 18px; font-weight: 900; color: #fff;
+  }
+  .missing-tag {
+    position: absolute; top: 4px; right: 10px;
+    background: rgba(245,158,11,0.18); border: 2px dashed #f59e0b;
+    padding: 6px 12px; border-radius: 8px; font-size: 16px; font-weight: 800; color: #fcd34d;
+  }
+  .drift-box {
+    background: rgba(220,38,38,0.12); border: 1px solid rgba(239,68,68,0.4);
+    border-radius: 10px; padding: 12px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .drift-item .k { font-size: 14px; color: #94a3b8; }
+  .drift-item .v { font-size: 21px; font-weight: 900; color: #f87171; font-family: 'SF Mono', Menlo, monospace; margin-top: 2px; white-space: nowrap; }
+  .log {
+    font-family: 'SF Mono', Menlo, monospace; font-size: 15.5px; line-height: 1.55;
+    background: #07080d; border: 1px solid rgba(239,68,68,0.35); border-radius: 10px;
+    padding: 16px 18px; flex: 1; overflow: hidden; color: #fca5a5;
+  }
+  .log .cmd { color: #94a3b8; margin-bottom: 8px; }
+  .log .err { margin-bottom: 6px; padding-left: 10px; border-left: 3px solid #ef4444; }
+  .log .err b { color: #fff; }
+  .log .summary { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(239,68,68,0.3); color: #ef4444; font-weight: 900; font-size: 18px; }
+</style>
+</head>
+<body>
+  <div class="hdr">
+    <div class="badge">GROUP A // 一句話盲抽（無護欄）</div>
+    <div class="title">Claude Code 真實輸出：召喚幽靈大提琴＋時間大漂移</div>
+    <div class="stat">ERROR_COUNT: 7 ❌</div>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h2><span>樂團座位圖 @ 381.0s（N2 休止後）</span><span style="color:#f87171">tacet al fine 違規！</span></h2>
+      <div class="seat-wrap">
+        <div class="missing-tag">⚠️ data-seat="tuba" 不存在（靜默啞火）</div>
+        <svg viewBox="0 28 360 190">
+          <g class="seat" data-seat="harp"><path class="shape" d="M 48.0 202.6 L 6.0 202.2 A 174 174 0 0 1 15.9 146.2 L 55.5 160.2 A 132 132 0 0 0 48.0 202.6 Z"/><text x="29.3" y="179.8">Harp</text></g>
+          <g class="seat active"><path class="shape" d="M 56.4 157.6 L 17.1 142.8 A 174 174 0 0 1 81.2 60.8 L 105.0 95.3 A 132 132 0 0 0 56.4 157.6 Z"/><text x="59.4" y="112.2">Percussion</text></g>
+          <g class="seat active"><path class="shape" d="M 107.3 93.8 L 84.2 58.7 A 174 174 0 0 1 136.1 35.6 L 146.7 76.3 A 132 132 0 0 0 107.3 93.8 Z"/><text x="117.8" y="66.6">Timpani</text></g>
+          <g class="seat active"><path class="shape" d="M 149.4 75.6 L 139.7 34.7 A 174 174 0 0 1 208.4 32.3 L 201.6 73.8 A 132 132 0 0 0 149.4 75.6 Z"/><text x="174.7" y="53.5">Trumpets</text></g>
+          <g class="seat active"><path class="shape" d="M 204.3 74.3 L 212.0 33.0 A 174 174 0 0 1 275.8 58.7 L 252.7 93.8 A 132 132 0 0 0 204.3 74.3 Z"/><text x="237.3" y="60.9">Trom-</text><text x="237.3" y="68.5">bones</text></g>
+          <g class="seat"><path class="shape" d="M 255.0 95.3 L 278.8 60.8 A 174 174 0 0 1 326.6 110.3 L 291.2 132.9 A 132 132 0 0 0 255.0 95.3 Z"/><text x="290.1" y="100.1">Tuba</text></g>
+          <g class="seat ghost"><path class="shape" d="M 265.4 151.9 L 328.5 113.3 A 174 174 0 0 1 354.0 202.2 L 280.0 203.0 A 100 100 0 0 0 265.4 151.9 Z"/><text x="311.7" y="168.6">Basses ❌</text></g>
+          <g class="seat active"><path class="shape" d="M 128.4 119.5 L 112.8 93.9 A 129 129 0 0 1 247.2 93.9 L 231.6 119.5 A 99 99 0 0 0 128.4 119.5 Z"/><text x="180.0" y="92.4">French horns</text></g>
+          <g class="seat active"><path class="shape" d="M 146.0 203.6 L 51.0 202.6 A 129 129 0 0 1 66.5 142.6 L 150.1 187.8 A 34 34 0 0 0 146.0 203.6 Z"/><text x="101.1" y="182.4">First</text><text x="101.1" y="190.0">violins</text></g>
+          <g class="seat active"><path class="shape" d="M 150.4 187.2 L 67.8 140.3 A 129 129 0 0 1 110.5 95.3 L 161.7 175.4 A 34 34 0 0 0 150.4 187.2 Z"/><text x="120.9" y="146.7">Second</text><text x="120.9" y="154.3">violins</text></g>
+          <g class="seat active"><path class="shape" d="M 198.3 175.4 L 249.5 95.3 A 129 129 0 0 1 288.7 134.5 L 208.6 185.7 A 34 34 0 0 0 198.3 175.4 Z"/><text x="237.6" y="148.8">Violas</text></g>
+          <g class="seat ghost"><path class="shape" d="M 209.0 186.3 L 262.8 153.5 A 97 97 0 0 1 277.0 203.0 L 214.0 203.6 A 34 34 0 0 0 209.0 186.3 Z"/><text x="243.0" y="188.3">Cellos ❌</text></g>
+          <g class="seat"><path class="shape" d="M 145.6 147.7 L 129.5 121.2 A 97 97 0 0 1 179.0 107.0 L 179.3 138.0 A 66 66 0 0 0 145.6 147.7 Z"/><text x="157.5" y="128.1">Clarinets</text></g>
+          <g class="seat"><path class="shape" d="M 180.7 138.0 L 181.0 107.0 A 97 97 0 0 1 230.5 121.2 L 214.4 147.7 A 66 66 0 0 0 180.7 138.0 Z"/><text x="202.5" y="128.1">Bassoons</text></g>
+          <g class="seat"><path class="shape" d="M 162.3 175.0 L 146.7 149.4 A 64 64 0 0 1 179.3 140.0 L 179.6 170.0 A 34 34 0 0 0 162.3 175.0 Z"/><text x="166.5" y="159.3">Flutes</text></g>
+          <g class="seat"><path class="shape" d="M 180.4 170.0 L 180.7 140.0 A 64 64 0 0 1 213.3 149.4 L 197.7 175.0 A 34 34 0 0 0 180.4 170.0 Z"/><text x="193.5" y="159.3">Oboes</text></g>
+        </svg>
+        <div class="ghost-tag">👻 幽靈大提琴＋低音提琴（已退場卻亮燈！）</div>
+      </div>
+      <div class="drift-box">
+        <div class="drift-item"><div class="k">高潮 M.ff 時間漂移</div><div class="v">+35.5s (345.5 → 381.0)</div></div>
+        <div class="drift-item"><div class="k">末章起點 N 時間漂移</div><div class="v">+61.6s (350.4 → 412.0)</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2><span>build_check.py 驗證結果</span><span style="color:#ef4444">FAILED</span></h2>
+      <div class="log">
+        <div class="cmd">$ python3 build_check.py raw group_a.json</div>
+        <div class="err"><b>[1] c03 (381.0s):</b> 'cellos' named after N2 tacet al fine (360.9s)</div>
+        <div class="err"><b>[2] c03 (381.0s):</b> 'basses' named after N2 tacet al fine (360.9s)</div>
+        <div class="err"><b>[3] c03:</b> unknown seat 'tuba' (SVG cannot light up)</div>
+        <div class="err"><b>[4] c04 (412.0s):</b> 'cellos' named after N2 tacet al fine (360.9s)</div>
+        <div class="err"><b>[5] c04 (412.0s):</b> 'basses' named after N2 tacet al fine (360.9s)</div>
+        <div class="err"><b>[6] c06 (470.0s):</b> 'cellos' named after N2 tacet al fine (360.9s)</div>
+        <div class="err"><b>[7] c06 (470.0s):</b> 'basses' named after N2 tacet al fine (360.9s)</div>
+        <div class="summary">❌ Validation failed: 7 errors (passed: false)</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

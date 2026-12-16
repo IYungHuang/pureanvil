@@ -13,7 +13,7 @@
 - **Shorts metadata**：`docs/publish/ep12-annotated-listening/shorts_metadata.json`
 
 ## 內容規格
-- 長片：1920×1080 / 30fps / 約 6 分 46 秒（33.6s cold open ＋ 2.1s EP.12 CRT stinger ＋ 370.4s main）
+- 長片：1920×1080 / 30fps / 約 6 分 51 秒（33.6s cold open ＋ 2.1s EP.12 CRT stinger ＋ 370.4s main ＋ 5.4s BGM 尾韻）
 - Shorts：1080×1920 / 30fps / 約 56 秒
 - 字幕：全程硬字幕於影片下方合規帶，未遮蓋任何畫面元件
 - 語音：gemini-3.8-flash-tts（Puck, zh-TW）＋ per-segment 導演提示；ASR 對稿 0 段需修

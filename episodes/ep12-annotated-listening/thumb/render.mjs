@@ -49,8 +49,8 @@ body{width:1920px;height:1080px;overflow:hidden;background:#05080f;font-family:'
 const htmlB = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{width:1920px;height:1080px;overflow:hidden;background:#05080f;font-family:'Noto Sans TC','PingFang TC',sans-serif;position:relative}
-.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(0.55) contrast(1.1)}
-.grad{position:absolute;inset:0;background:linear-gradient(105deg,rgba(5,8,15,0.95) 0%,rgba(5,8,15,0.72) 56%,rgba(5,8,15,0.18) 100%)}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(0.78) contrast(1.08) saturate(1.1)}
+.grad{position:absolute;inset:0;background:linear-gradient(100deg,rgba(5,8,15,0.97) 0%,rgba(5,8,15,0.86) 42%,rgba(5,8,15,0.34) 74%,rgba(5,8,15,0.06) 100%)}
 .wrap{position:relative;z-index:5;padding:86px 96px;display:flex;flex-direction:column;justify-content:space-between;height:100%}
 .kicker{display:inline-block;background:#f2b544;color:#05080f;font-size:38px;font-weight:900;padding:12px 28px;letter-spacing:0.06em;align-self:flex-start}
 .big{font-size:102px;font-weight:900;line-height:1.16;color:#fff;text-shadow:0 10px 30px rgba(0,0,0,0.9)}
@@ -58,6 +58,7 @@ body{width:1920px;height:1080px;overflow:hidden;background:#05080f;font-family:'
 .pills{display:flex;gap:20px;margin-top:16px}
 .pill{background:rgba(8,13,24,0.92);border:4px solid #f2b544;color:#e2e8f0;font-size:34px;font-weight:900;padding:15px 26px}
 .audit{position:absolute;right:72px;bottom:72px;background:rgba(5,8,15,0.94);border:4px solid #10b981;padding:24px 36px;font-size:48px;font-weight:900;color:#fff;z-index:6}
+.epbadge{position:absolute;right:72px;top:86px;background:#ff6a00;color:#05080f;font-size:34px;font-weight:900;padding:12px 26px;z-index:6}
 </style></head><body>
 <img class="bg" src="${b64(live)}">
 <div class="grad"></div>
@@ -71,6 +72,7 @@ body{width:1920px;height:1080px;overflow:hidden;background:#05080f;font-family:'
   </div>
 </div>
 <div class="audit">鐵砧體檢 🟢🟢🟡</div>
+<div class="epbadge">EP.12 實測</div>
 </body></html>`;
 
 const htmlShorts = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><style>

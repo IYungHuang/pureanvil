@@ -85,6 +85,9 @@ description: >-
   執行 `node .agents/skills/pureanvil-video-producer/scripts/prep_voice_pack.mjs <workdir> --manual`，產出分段文字與 **Google AI Studio Speech (`Puck` 音色)** 複製清單；待使用者將下載的 `.wav` 放入 `<workdir>/audio_raw/` 後，執行 `--measure` 自動裁切首尾空白並輸出 `<workdir>/timeline.json`。
 - **模式 B（CLI API 自動模式）**：
   執行 `node .agents/skills/pureanvil-video-producer/scripts/prep_voice_pack.mjs <workdir> --api`，自動呼叫 `gemini-api tts`（模型 `gemini-3.8-flash-tts`、音色 `Puck`、`zh-TW`）並直接產出 `<workdir>/timeline.json`。
+- **聲線規範（2026-12-17 頻道主定案）**：
+  - 平常輕鬆的實測／Peer Review 集數**一律維持 `Puck`（輕快有朝氣）**，不得改用 `Charon`。
+  - `Charon`（沉穩克制聲線）僅為「頻道初衷」宗旨特輯（EP.13、EP.14）刻意採用的特例，除非使用者明確指定，否則不套用到一般集數。
 - 同時執行 `node .agents/skills/pureanvil-video-producer/scripts/generate_sfx.mjs <workdir>/sfx` 備妥免版權音效。
 
 ### Stage 2.5｜口播語音辨識比對（必做，渲染前）

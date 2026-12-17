@@ -1,51 +1,51 @@
 {
   "voice": "Puck",
   "model": "gemini-3.8-flash-tts",
-  "totalDurationSec": 47.02,
+  "totalDurationSec": 88.15,
   "segments": [
     {
       "id": "10_shorts_hook",
       "scene": "hook",
-      "gapAfter": 0.3,
-      "text": "原片是 X 上 bobolv 的作品。我拿它的首幀圖當起點，同一個影片模型：左邊，一段話、不給參考圖，換了一個人。右邊，首幀圖加近六千字規格，還是同一個人。",
+      "gapAfter": 0.25,
+      "text": "整天看別人吹 AI「一次生成」有多神？說穿了，那根本是在耍猴戲。你看到的永遠是抽卡抽到 SSR 的那一張；他沒告訴你背後抽爛了幾十次，也沒告訴你客戶只要改一個小地方，整個東西就得打掉重練。",
       "wavPath": "/Users/appgongyong/pureanvil/episodes/ep13-one-liner-myth/shorts_work/audio/10_shorts_hook.wav",
-      "durationSec": 11.8,
+      "durationSec": 18.19,
       "startSec": 0.2,
-      "endSec": 12,
-      "sceneEndSec": 12.3
+      "endSec": 18.39,
+      "sceneEndSec": 18.64
     },
     {
-      "id": "11_shorts_ab",
-      "scene": "ablation",
-      "gapAfter": 0.3,
-      "text": "我一次拔一段規格，看它在守什麼。拔掉鎖痣那句，側臉的痣不見。拔掉負面詞，臉頰上多出一顆痣。拔掉逐秒表演，兩秒就轉成側臉。每一段，都守著一個地方。",
-      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep13-one-liner-myth/shorts_work/audio/11_shorts_ab.wav",
-      "durationSec": 12.53,
-      "startSec": 12.3,
-      "endSec": 24.83,
-      "sceneEndSec": 25.13
+      "id": "11_shorts_floor",
+      "scene": "floor_rule",
+      "gapAfter": 0.25,
+      "text": "真正對你有用的 AI，從來不是偶爾爆發的九十五分，而是每一次都能穩穩守住及格線——產出只能大於等於標準，絕對不能小於。像我實測同一支九秒特寫：一段話直接換臉，拔掉一條規則就多一顆痣或節奏大亂，背後撐住下限的，是將近六千字的規格。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep13-one-liner-myth/shorts_work/audio/11_shorts_floor.wav",
+      "durationSec": 24.63,
+      "startSec": 18.64,
+      "endSec": 43.27,
+      "sceneEndSec": 43.52
     },
     {
-      "id": "12_shorts_racing",
-      "scene": "racing",
-      "gapAfter": 0.3,
-      "text": "寫程式也一樣。我的賽車遊戲，第一版約三千行，能跑。之後每次翻車，我就寫成一條規則，十二點二十七分，連座艙踩的坑也寫回去。",
-      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep13-one-liner-myth/shorts_work/audio/12_shorts_racing.wav",
-      "durationSec": 9.5,
-      "startSec": 25.13,
-      "endSec": 34.63,
-      "sceneEndSec": 34.93
+      "id": "12_shorts_proof",
+      "scene": "proof",
+      "gapAfter": 0.25,
+      "text": "寫程式也一樣。我的三D賽車第一版能跑但到處翻車，靠的不是換更貴的模型祈禱，而是把每次踩坑寫成規則、鎖死驗收護欄。決定 AI 能不能上產線的，不是膜拜最新最貴的模型，是你對流程的管理、約束與控制。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep13-one-liner-myth/shorts_work/audio/12_shorts_proof.wav",
+      "durationSec": 22.63,
+      "startSec": 43.52,
+      "endSec": 66.15,
+      "sceneEndSec": 66.4
     },
     {
-      "id": "13_shorts_cta",
-      "scene": "cta",
-      "gapAfter": 0.5,
-      "text": "日常用 ChatGPT 也能抄：先貼範例、再寫不要清單、最後逐條驗收。翻車了，就把那條補回去。完整拆解在長片，你上次叫 AI 重來，是哪裡不對？留言告訴我。",
-      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep13-one-liner-myth/shorts_work/audio/13_shorts_cta.wav",
-      "durationSec": 11.24,
-      "startSec": 34.93,
-      "endSec": 46.17,
-      "sceneEndSec": 46.67
+      "id": "13_shorts_nomad",
+      "scene": "nomad",
+      "gapAfter": 0.25,
+      "text": "當你手上有這套控制權，你就能成為自由的「模型遊牧民族」，哪裡穩定、哪裡划算就往哪裡去，甚至用便宜的小模型跑出商業級交付。這個頻道不放煙火、不賣焦慮，只聊怎麼把 AI 真正管進你的工作流裡。完整拆解在長片，點進去看。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep13-one-liner-myth/shorts_work/audio/13_shorts_nomad.wav",
+      "durationSec": 21.15,
+      "startSec": 66.4,
+      "endSec": 87.55,
+      "sceneEndSec": 87.8
     }
   ]
 }

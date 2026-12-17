@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><title>EP.07 main</title>
+<link rel="stylesheet" href="/skill-res/crt-lab.css">
+<link rel="stylesheet" href="ep07_overlays.css">
+<style>.crt-comms.powered-off{display:none}</style></head>
+<body>
+<div class="crt-stage" id="stage"></div>
+<script src="/skill-res/crt-components.js"></script>
+<script src="ep07_overlays.js"></script>
+<script src="/skill-res/crt-runtime.js"></script>
+<script src="subs_align.js"></script>
+<script src="ep07_scene.js"></script>
+<script>
+Promise.all([
+  fetch('timeline.json').then(r => r.json()),
+  fetch('amp_main.json').then(r => r.json()),
+  fetch('pauses.json').then(r => r.json()),
+  fetch('chartimes.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))
+]).then(([tl, amp, pauses, ct]) => {
+  const cut = tl.segments.find((s) => s.id.startsWith('02_')).startSec;
+  window.PART = { from: cut, to: tl.longEndSec };
+  window.PAUSES = pauses; window.CHARTIMES = ct; window.SPOKEN = {};
+  CRT.mount(document.getElementById('stage'), buildScene(tl, amp));
+});
+</script>
+</body>
+</html>

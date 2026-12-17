@@ -1,0 +1,38 @@
+{
+  "totalDurationSec": 38.38,
+  "segments": [
+    {
+      "id": "10_shorts_hook",
+      "scene": "shorts_hook",
+      "gapAfter": 0.35,
+      "text": "一個人多開 Claude Code 半年，竟然搓出接滿 USGS 地震跟 NOAA 極光的免費即時地球觀測站！關鍵不是模型，是這三招治理心法！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep11-aether/audio/10_shorts_hook.wav",
+      "durationSec": 10.33,
+      "startSec": 0.2,
+      "endSec": 10.53,
+      "sceneEndSec": 10.88
+    },
+    {
+      "id": "11_shorts_ab",
+      "scene": "shorts_ab",
+      "gapAfter": 0.4,
+      "text": "本機 Claude Code 真實 A B 實測！上面一句話盲抽做地震儀表板，正中央地球直接變一片黑洞還偷塞假資料；下面加上資料契約、視覺錨點跟停止條件，一次生出兩百二十五筆即時全球震央地圖！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep11-aether/audio/11_shorts_ab.wav",
+      "durationSec": 17.47,
+      "startSec": 10.88,
+      "endSec": 28.35,
+      "sceneEndSec": 28.75
+    },
+    {
+      "id": "12_shorts_cta",
+      "scene": "shorts_cta",
+      "gapAfter": 0.45,
+      "text": "鎖真實資料、給視覺錨點、寫明停止條件！完整五分鐘拆解跟實測網頁點下方關聯影片！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep11-aether/audio/12_shorts_cta.wav",
+      "durationSec": 8.93,
+      "startSec": 28.75,
+      "endSec": 37.68,
+      "sceneEndSec": 38.38
+    }
+  ]
+}

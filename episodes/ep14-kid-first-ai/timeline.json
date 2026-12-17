@@ -1,0 +1,73 @@
+{
+  "voice": "Puck",
+  "model": "gemini-3.8-flash-tts",
+  "totalDurationSec": 115.644,
+  "segments": [
+    {
+      "id": "01_cold_open",
+      "scene": "cold_open",
+      "gapAfter": 0.45,
+      "text": "先說清楚：這支影片裡，孩子的手和螢幕上的畫面，都是我用 AI 生成的情境重演，不是真實紀錄。我想重演的是一個常見的畫面：孩子第一次用 AI 做一本寵物恐龍繪本，沒問幾次，就開始糾正它。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep14-kid-first-ai/audio/01_cold_open.wav",
+      "durationSec": 13.64,
+      "startSec": 0.2,
+      "endSec": 13.84,
+      "sceneEndSec": 14.29
+    },
+    {
+      "id": "02_preview",
+      "scene": "preview",
+      "gapAfter": 0.45,
+      "text": "這集有三個畫面。第一，工具有額度上限的時候，孩子怎麼停下來。第二，AI 把恐龍畫錯的時候，孩子怎麼說。第三，大人坐在旁邊，可以只做哪三件事。看到最後，有三句話可以直接帶走。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep14-kid-first-ai/audio/02_preview.wav",
+      "durationSec": 12.74,
+      "startSec": 14.29,
+      "endSec": 27.03,
+      "sceneEndSec": 27.48
+    },
+    {
+      "id": "03_limit",
+      "scene": "limit",
+      "gapAfter": 0.45,
+      "text": "第一個畫面。有些免費工具會設每日額度，用到上限，就請你明天再來。孩子停在剛要問到好玩的地方，轉身去看卡通。有些付費工具沒有這個停頓，他可以一路問下去。我不評價哪一種比較好，開源、免費的工具，我自己也每天在用。我只是想讓你看到，這個停頓，會讓起步的節奏不一樣。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep14-kid-first-ai/audio/03_limit.wav",
+      "durationSec": 21.079,
+      "startSec": 27.48,
+      "endSec": 48.559,
+      "sceneEndSec": 49.009
+    },
+    {
+      "id": "04_correct",
+      "scene": "correct",
+      "gapAfter": 0.45,
+      "text": "第二個畫面。AI 把恐龍的腳，畫多了。孩子數了一下，說：不對，恐龍只有四隻腳，你改回四隻，尾巴要粗一點。這句話很值得停下來看。他沒有說這張不好，也沒有關掉重來，他說清楚哪裡不對，要改成什麼。第二版出來，腳是四隻了，尾巴也粗了，但背上的刺不見了。他又問了一次。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep14-kid-first-ai/audio/04_correct.wav",
+      "durationSec": 21.905,
+      "startSec": 49.009,
+      "endSec": 70.914,
+      "sceneEndSec": 71.364
+    },
+    {
+      "id": "05_adult",
+      "scene": "adult",
+      "gapAfter": 0.45,
+      "text": "那大人呢？常見的做法有三種：只看不碰、全部交給孩子、坐在旁邊一起檢查。如果是第三種，其實只要做三件事。第一，開始前，請他先說清楚想要什麼，說不出來，就先畫在紙上。第二，AI 是助手，不是代寫，成品讓他自己選。第三，每一張圖，都讓他自己檢查一次。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep14-kid-first-ai/audio/05_adult.wav",
+      "durationSec": 21.72,
+      "startSec": 71.364,
+      "endSec": 93.084,
+      "sceneEndSec": 93.534
+    },
+    {
+      "id": "06_takeaway",
+      "scene": "takeaway",
+      "gapAfter": 0.45,
+      "text": "這三件事，跟上一支影片的三步，是同一回事：有範例、有邊界、有驗收，只是孩子版的說法比較短。最後老實說，剛剛的小手和每一個螢幕畫面，都是我約束 AI 生成的，要它穩定，也得一直調整。如果換成你家的孩子，他第一個會問 AI 什麼？留言告訴我，下一集我就拿它來做。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep14-kid-first-ai/audio/06_takeaway.wav",
+      "durationSec": 21.31,
+      "startSec": 93.534,
+      "endSec": 114.844,
+      "sceneEndSec": 115.294
+    }
+  ]
+}

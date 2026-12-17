@@ -1,0 +1,51 @@
+{
+  "voice": "Puck",
+  "model": "gemini-3.8-flash-tts",
+  "totalDurationSec": 40.247,
+  "segments": [
+    {
+      "id": "10_shorts_hook",
+      "scene": "hook",
+      "gapAfter": 0.3,
+      "text": "孩子第一次用 AI 做恐龍繪本，沒問幾次，就開始糾正它。先說清楚，這是情境重演，小手和螢幕畫面，都是 AI 生成。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep14-kid-first-ai/shorts_work/audio/10_shorts_hook.wav",
+      "durationSec": 9.687,
+      "startSec": 0.2,
+      "endSec": 9.887,
+      "sceneEndSec": 10.187
+    },
+    {
+      "id": "11_shorts_limit",
+      "scene": "limit",
+      "gapAfter": 0.3,
+      "text": "免費工具用到額度上限，會請他明天再來，他就去看卡通。付費工具沒有這個停頓，他可以一路問下去。我只是把差別放給你看。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep14-kid-first-ai/shorts_work/audio/11_shorts_limit.wav",
+      "durationSec": 9.37,
+      "startSec": 10.187,
+      "endSec": 19.557,
+      "sceneEndSec": 19.857
+    },
+    {
+      "id": "12_shorts_correct",
+      "scene": "correct",
+      "gapAfter": 0.3,
+      "text": "然後 AI 把恐龍畫出了好多隻腳。他說：不對，恐龍只有四隻腳，尾巴要粗一點。他沒有關掉重來，他說清楚哪裡不對、要改成什麼。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep14-kid-first-ai/shorts_work/audio/12_shorts_correct.wav",
+      "durationSec": 10.17,
+      "startSec": 19.857,
+      "endSec": 30.027,
+      "sceneEndSec": 30.327
+    },
+    {
+      "id": "13_shorts_cta",
+      "scene": "cta",
+      "gapAfter": 0.5,
+      "text": "旁邊的大人，只要三件事：先說清楚要什麼、成品自己選、每張自己檢查。你家孩子，第一個會問 AI 什麼？留言告訴我。",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/ep14-kid-first-ai/shorts_work/audio/13_shorts_cta.wav",
+      "durationSec": 9.07,
+      "startSec": 30.327,
+      "endSec": 39.397,
+      "sceneEndSec": 39.897
+    }
+  ]
+}

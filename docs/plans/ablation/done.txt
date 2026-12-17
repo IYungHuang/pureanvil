@@ -1,0 +1,5 @@
+A0-full exit 1
+A6-no-timeline exit 0
+A7-no-negative exit 0
+A1-one-liner exit 0
+A3-no-face-lock exit 0

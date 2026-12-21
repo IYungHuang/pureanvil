@@ -37,6 +37,8 @@
 | 2026-12-16 | **STILL LIFE せいぶつ** | Video | Allan Ripley（YT `Midnight Monkeys \| Allan Ripley` / Higgsfield `@allan_ripley`） | Higgsfield RUN:TIME 參賽 95 秒 16mm 手繪日語動畫，全公開 7 模型分工：GPT Image 2 ＋ Seedream 5.5 ＋ Nano Banana 3（靜幀）→ HappyWan ＋ Seedance 2.5（動態）→ Seed Audio 1.5（日語旁白）＋ Suno（配樂）；將 AI 有機質變轉化為「少年植物化」敘事 | 7 模型分工 ＋ 缺陷轉敘事 ／ Video 候選 | 收錄備選（2026-12-16 已驗證 [YouTube](https://www.youtube.com/watch?v=PzST8FcUbio) / [Higgsfield](https://higgsfield.ai/@allan_ripley/projects/@id__8e9d54a4-d31b-427d-81ca-1da6a457f3c6)） | — |
 | 2026-12-17 | **EP.13 頻道基調首發：別再被「AI 一次生成」耍猴戲**（自製） | 頻道初衷 | PureAnvil 自製（9 秒臉部特寫提示詞＋ablation ＋ 賽車 Skill 案例） | 反「一次生成」耍猴戲 → 下限鐵律 `只能 ≥ 標準` ＋ 自由的模型遊牧民族 ＋ ROI 負報酬對比 | 頻道初衷特輯 ／ EP.13 | 已上傳排程公開（2026-12-20 10:00｜`Charon` 特例｜播放清單：頻道初衷 `PLZC91J_Rf2x8`）：長片 https://youtu.be/im3dNXD12ao ／ Shorts https://youtu.be/upw16d4SUBg | [yt](youtube/youtube-13-one-liner-myth.md) / [shorts](shorts/shorts-13-one-liner-myth.md) / [plan](plans/first-two-videos-anti-preach-plan.md) |
 | 2026-12-17 | **EP.14 給家長的 AI 啟蒙：長出「AI 統御力」**（自製） | 頻道初衷 | PureAnvil 自製（恐龍繪本＋小手情境重演） | 補習費 vs AI 入場券 → 三層能力鄙視鏈 → 可能性 × 可校性 → 家長三原則與次世代模型遊牧民族 | 頻道初衷特輯 ／ EP.14 | 已上傳排程公開（2026-12-20 10:00｜`Charon` 特例｜播放清單：頻道初衷 `PLZC91J_Rf2x8`）：長片 https://youtu.be/V6VPSvyWDic ／ Shorts https://youtu.be/EXNf966LANg | [yt](youtube/youtube-14-kid-first-ai.md) / [shorts](shorts/shorts-14-kid-first-ai.md) / [plan](plans/first-two-videos-anti-preach-plan.md) |
+| 2026-12-21 | **The Wisdom Table（智慧圓桌）** | App | `pmandelstein`（Peter Mandelstein，HN / 80 歲非程式背景） | iPad 上與 Claude 口語對話打造；GitHub Pages 單檔靜態頁＋Cloudflare Worker（預設 `claude-haiku-5-5` 控成本、`?model=sonnet` 切 `claude-sonnet-4-6`，零資料庫）＋ 79 位人物多角色交叉對話三段收斂 | 非工程師低成本架構 ＋ 多角色 Prompt 編排 ／ App 候選 | 收錄備選（2026-12-21 已驗證 [Live Demo](https://wisdomtable.ai/) / [Show HN](https://news.ycombinator.com/item?id=50927560)） | — |
+| 2026-12-21 | **The Magic in All of Us** | Video | `Wytse Koetse`（YT `@wytsekoetse-filmmaker`） | `Claude Opus 5.5` ＋ `GPT-6.2 Sol` 分鏡 ＋ **Claude 經由 MCP 自動串接生圖生影** ＋ `Seedream 5.5`／`GPT Image 2.6` ＋ `Seedance 2.5` ＋ `Suno` 原創主題曲《One Thin Line》＋ `ElevenLabs` ＋ Adobe CC（5m26s） | MCP 驅動 Agentic 製片管線 ＋ 跨媒介配樂閉環 ／ Video 候選 | 收錄備選（2026-12-21 已驗證 [YouTube](https://www.youtube.com/watch?v=l75nt2ZcgL8)，12,023 觀看） | — |
 
 ---
 
@@ -65,3 +67,5 @@
 | `cherryeater29` | Lasso | Show HN | 待觀察 | 個人開發者（HN karma 4），適合問 Claude 預計算最佳解與開放資料清洗流程 |
 | Ehab Ahmed Tawfik (`@ehabatawfik`) | EXIT | YouTube / Higgsfield / IG | 待觀察 | Higgsfield RUN:TIME 參賽者，可進一步詢問底層子模型配方 |
 | Allan Ripley (`@allan_ripley`) | STILL LIFE せいぶつ | YouTube / Higgsfield | 待觀察 | 全公開 7 模型分工管線，適合詢問 HappyWan vs Seedance 2.5 的鏡頭拆法 |
+| `pmandelstein`（Peter Mandelstein） | The Wisdom Table（智慧圓桌） | Show HN | 待觀察 | 80 歲非程式背景，全程於 iPad 透過口語對話與 Claude 打造，低成本 Haiku/Sonnet 切換架構 |
+| Wytse Koetse (`@wytsekoetse-filmmaker`) | The Magic in All of Us | YouTube | 待觀察 | 公開 Claude + MCP 自動化串接生圖／生影工作流與 Suno 原創主題曲發行閉環 |

@@ -105,7 +105,17 @@ python3 .agents/skills/pureanvil-video-producer/scripts/asr_check.py <workdir>
 1. 讀取 [references/ui-components-guide.md](./references/ui-components-guide.md) 與 `<workdir>/timeline.json` 的真實秒數，建立舞台 HTML（引用 [resources/pureanvil-stage.css](./resources/pureanvil-stage.css)），於 Peer Review / 現實代價段落嵌入 `.pa-anvil-audit`（鐵砧三指標體檢卡：`🔴 純抽卡 / 🟡 半可控 / 🟢 可複用`），並於技術護欄／片尾總結嵌入 `.pa-analogy-pill`（白話類比膠囊）與 `.pa-prompt-recipe`（白話萬用咒語卡），照顧非工程師觀眾。
 2. 舞台必須實作 `window.setTime = async function(t)`：所有動畫、字卡點亮、程式碼 Diff、終端機紅綠燈與底部字幕皆須為 **`t` 的純函數（Deterministic）**，嚴禁依賴 `setInterval` 或即時 CSS transition，確保逐幀截圖 100% 精準。
 3. **安全區與視覺降噪鐵律（固化，每集必做）**：
-   - **單眼淺景深微霧化＋底部字幕漸層（防字疊字、又保留臨場感）**：只要畫面有前景卡片（講解卡、鐵砧三指標卡、A/B 實測卡、程式碼／終端機卡），底圖若是網頁、Repo 或程式碼，**一律強制在卡片下方自動啟用淺景深微柔焦遮罩（`backdrop-filter: blur(3px) saturate(0.85)` ＋ `linear-gradient(to bottom, rgba(8,12,20,0.48) 0%, rgba(8,12,20,0.46) 72%, rgba(6,9,15,0.90) 100%)`）**——既保留真實網頁／看板的輪廓層次（不糊成黑塊），又讓觀眾視線 100% 聚焦前景卡片與底部字幕；無卡片的「全螢幕純展示段落」則關閉遮罩保持底圖銳利。
+   - **單眼淺景深微霧化＋底部字幕漸層＋半透明毛玻璃卡片（2026-12-22 固化，防呆板、防蓋死背景）**：
+     - 只要畫面有前景卡片（講解卡、鐵砧三指標卡、A/B 實測卡、程式碼／終端機卡），外層暗幕（scrim）一律放輕為 **`linear-gradient(to bottom, rgba(6,10,18,0.28) 0%, rgba(6,10,18,0.22) 72%, rgba(5,8,15,0.86) 100%)` ＋ `backdrop-filter: blur(1.5px) saturate(1.0)`**。
+     - **禁止使用 94–95% 不透明黑底卡片蓋死背景**；前景卡片標準改為**半透明毛玻璃**：`background: rgba(8, 13, 24, 0.72); backdrop-filter: blur(8px);`（文字仍保持高對比清晰銳利，同時讓背景畫面清楚透出）。
+     - 無卡片的「全螢幕純展示／靜音試映段落」關閉遮罩保持底圖銳利。
+   - **動態背景與運鏡鐵律（2026-12-22 固化，避免呆板與反覆重製，每集必做）**：
+     1. **背景數量與切換節奏下限**：16:9 長片至少 **8–14 個**不同背景畫面／情境（每 **10–18 秒**切換一次），9:16 Shorts 至少 **5–6 個**不同背景（每 **6–10 秒**切換一次）；**嚴禁同一張靜態圖撐超過 20 秒**，重大段落切換搭配 `glitches: [{ t }]` 微雜訊轉場。
+        - **App／互動工具類**：實機開啟作品頁，抓取多種狀態、模式、圖表或控制面板截圖，並錄製 **2–3 段動態互動 B-roll 序列（`seq`）**。
+        - **影片類**：取得原片後先去頭尾、裁切黑邊與平台 UI／字幕條輸出 `1080p` 乾淨母帶，抽出 **10+ 張代表性關鍵幀**；若有物理破綻／鑑識證據（如計時器紅針反跳），直接依序排成背景對照，並嵌入真實原片靜音試映窗（`BGM 0%`）。
+     2. **`crt-runtime.js` `zoom` 語法防呆（必查）**：**嚴禁寫成陣列 `zoom: [1.01, 1.08]`**（runtime 只讀物件，陣列會讓 `from/to` 變 `undefined` 而在 `0.18s` 後凍結不動！）。一律使用物件格式：**`zoom: { from: 1.01, to: 1.09, at: 0, dur: <該鏡頭秒數>, focus: [fx, fy] }`**，讓每個鏡頭從頭到尾平滑推進；使用 `seq` 動態序列時須確認 `d <= (frameCount - 1) / seqFps`（runtime 不自動循環）。
+     3. **渲染前預檢（Pre-render Gate）**：啟動渲染前必查三項——(a) `media` 切換數達標；(b) 所有 `zoom` 皆為 `{ from, to, at, dur, focus }` 物件；(c) CSS 卡片底色透明度 `<= 0.75`。任一項未過不得開渲。
+     4. **異源片段拼接鐵律**：長片含靜音試映窗或不同來源影片時，**禁止 `concat -c:v copy -c:a copy`**（易觸發 AAC 解碼錯誤）；一律用 `filter_complex` 統一 `fps=30,scale=1920:1080:flags=lanczos,format=yuv420p,setsar=1` 與 `aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo` 後 `concat=n=K:v=1:a=1`。
    - **2.1 像素主理人＋熔爐火花史萊姆（預設常駐）**：
      - Comms Box 頭像必須依口播情緒主動切換 18 款表情（尤其善用 2.1 新增的 `glasses_glint` 推眼鏡破案、`facepalm` 扶額吐槽、`sip_coffee` 淡定看 A 組翻車、`alert_red` 紅光警報、`laugh` 大笑、`thumbs_up` 片尾比讚），禁止整集只停在 `idle/talk`。
      - **🔥 熔爐火花史萊姆**（`R.slimeCompanion` 與 `R.slimeProgress`，`crt-components.js` 預設雙軌啟用）：Comms Box 框頂史萊姆隨紅黃綠燈變色彈跳；同時粗像素史萊姆沿底部／頂部熔岩進度條從 `0% → 100%` 一路跟跑（`slime_hop` / `slime_dash` / `slime_celebrate`）。

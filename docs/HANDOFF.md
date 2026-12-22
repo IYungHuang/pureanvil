@@ -150,9 +150,9 @@
 
 | 建議順序 | 作品 | 分類 | 核心實測數據與亮點 | 報告路徑 |
 | :--- | :--- | :--- | :--- | :--- |
-| **EP.15（首推）** | **dreamcore** | App | **0 外部貼圖／3D 模型**；`dreamcore-ultra.html`（`1` 請求 / **`538.8 KB`**）vs `index.html`（`98` 請求 / `1,021.8 KB`），冷啟動快 `2.16 s`、畫質平均 RGB 誤差僅 **`2.81 / 255`**；已完成 4 房實機截圖；最大亮點為開源 `AGENTS.md` + `art/process.md` 盲測截圖工作流（禁形容詞、50% 疊圖） | `episodes/ep17-dreamcore/ab/RESULTS.md` |
-| **EP.16** | **Coffee Cup Navigation** | App | 線上 `<script id="engine">` 實測：市區開車 **`285°`（`0.102 mL`）vs `0°`（`3.455 mL`）差 `33.89×`**；簡化物理在走路場景**算錯 `90°`（指向最差角 `0°`）**且灑出量高估 `20×–50×`；奶泡阻尼（`zeta=0.06`）少灑 **99%+**；`await nap()` 主執行緒 **0 掉幀且比 Web Worker 快 `506.9 ms`** | `episodes/ep15-coffee-cup/ab/RESULTS.md` |
-| **EP.17** | **SYMPHONY OF THINGS** | Video | 同規格動態 MP4 vs MP4：固定 `1.0s` 硬切平均誤差 **`208.0 ms`** vs Python+FFmpeg 88 BPM 對拍 **`4.6 ms`（精準度提升 45.2×）**。⚠️ 本機 `yt-dlp 2026.03.03` 抓原片 `dNGt1uoe0js` 遇 `HTTP 403`，開拍前建議先更新 `yt-dlp` 或手動載原片補跑逐幀鑑識 | `episodes/ep16-symphony-of-things/ab/RESULTS.md` |
+| **EP.15（已完成待上傳）** | **dreamcore** | App | **全套成片、雙封面、Shorts 封面、三平台腳本已完成（2026-12-22，`Puck` API 配音）**：長片 `4m54s`（`youtube-15-dreamcore-full-final.mp4` / `-no-vo.mp4`）、Shorts `44.2s`（`shorts-15-dreamcore-final.mp4` / `-no-vo.mp4`）；實測報告與原始截圖位於 `episodes/ep17-dreamcore/ab/RESULTS.md` | `episodes/ep15-dreamcore/` |
+| **EP.16（已完成待檢視）** | **Coffee Cup Navigation** | App | **全套成片、雙封面、Shorts 封面、三平台腳本已完成（2026-12-22，`Puck` API 配音，ASR 零警示）**：長片 `4m20s`（`youtube-16-coffee-cup-full-final.mp4`）、Shorts `48.4s`（`shorts-16-coffee-cup-final.mp4`）；未上傳 YT | `episodes/ep16-coffee-cup-prod/` |
+| **EP.17（已完成待檢視）** | **SYMPHONY OF THINGS** | Video | **全套成片（含雙靜音試映窗）、雙封面、Shorts 封面、三平台腳本已完成（2026-12-22，`Puck` API 配音，ASR 零警示）**：長片 `3m53s`（`youtube-17-symphony-of-things-full-final.mp4`）、Shorts `42.1s`（`shorts-17-symphony-of-things-final.mp4`）；未上傳 YT | `episodes/ep17-symphony-prod/` |
 
 > **註**：實測目錄沿用建立當時的資料夾名（`ep17-dreamcore`、`ep15-coffee-cup`、`ep16-symphony-of-things`），明日拍板順序後再決定是否更名。
 
@@ -161,3 +161,13 @@
 2. **A/B 先行鐵律**：腳本只寫已經實測驗證的數字與畫面；影片類 A/B 嚴禁拿靜圖比動態影片。
 3. **憑證保護**：絕對不可 commit `.secrets/`、`.claude/` 或 `build_*.log`。
 4. **明日第一步**：確認 EP.15–17 拍攝順序（建議 `dreamcore` → `Coffee Cup Navigation` → `SYMPHONY OF THINGS`），即可直接進入 Round 1 腳本撰寫與錄音／配音階段。
+
+---
+
+## 六、2026-12-22 深夜最新決策（明日接手：20–30 分鐘雙旗艦合集）
+- **EP.15–EP.17 已全部完工並通過驗收**（皆未上傳 YouTube，完整報告見 [ep15-17-completion-report.md](reports/ep15-17-completion-report.md)）。
+- **明日新任務（已拍板採用「解法 B：全片重寫重配＋覆蓋舊字幕」）**：
+  1. **Video 類旗艦長片（約 22–26 分鐘）**：彙整既有 5 支 `*-no-vo.mp4`（EP.03 `REDDOOR`、EP.05 `SPIN CYCLE`、EP.07 `GREEN ROOM`、EP.10 `ONE MORE HOUR`、EP.17 `SYMPHONY OF THINGS`，原始總長 `23.5m`）。
+  2. **App 類旗艦長片（約 25–30 分鐘）**：從 10 支 `*-no-vo.mp4`（合計 `51.6m`）精選 5–6 集最強 A/B 實測（建議：`nanocodec`、`Maity`、`AETHER`、`Annotated Listening`、`dreamcore`、`Coffee Cup Navigation`）。
+  3. **技術重點（解法 B）**：原 `*-no-vo.mp4` 已燒錄舊字幕，須以**寬版深色字幕條遮罩覆蓋原字幕帶**（或重渲無字幕 HTML），再疊加全新 `Puck` API 配音與統一 2.1 CRT 章節卡。
+  4. **提醒**：正式呼叫 `gemini-api tts` 大量生成 20–30 分鐘新配音前，先確認分段腳本與 Tier 1 `10 RPM` 節流（每批 3 段＋冷卻 `18s`）。

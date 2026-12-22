@@ -1,0 +1,22 @@
+{
+  "title": "咖啡杯洞朝前多灑 33.89 倍？《Coffee Cup Navigation》109 KB 物理引擎實測，關掉 Worker 還更快！",
+  "description": "外帶滾燙熱美式走路或開車，杯蓋小洞到底該朝前、朝後，還是朝側邊？這集把 109 KB 單檔網頁模擬器《Coffee Cup Navigation》的 12 KB 純物理引擎整包抽進 Node.js 實測：市區開車朝正前方 0° 灑 3.455 mL，轉到側邊 285° 只灑 0.102 mL，差了 33.89 倍！\n更扯的是兩個反直覺實驗：刪掉高階模態與杯蓋阻尼後「簡化版」直接算反；關掉 Web Worker 硬跑主執行緒，靠 await nap() 照樣 0 卡頓還快了 506.9 ms！\n\n⏱️ 章節時間軸\n00:00 開場：杯蓋洞朝前 0° 多灑 33.89 倍\n00:33 導讀：109 KB 單檔 HTML，把 12 KB 物理引擎抽出來跑\n00:59 技術拆解：真實紙杯尺寸、貝索模態與拿鐵奶泡阻尼（-99.4%）\n01:38 翻車對照：刪掉 3 項物理後簡化版爆衝 50 倍還算反成 0°\n02:22 鐵砧三指標體檢（重現度／可控度／長久度）\n02:51 效能驚喜 A/B：關掉 Web Worker 主執行緒反而快 506.9 ms\n03:31 生活結論＋不寫程式也能抄的三步防翻車\n\n📋 不寫程式也能直接抄：\n「先鎖真實尺寸與單位，明確寫下不准省掉的阻力與邊界條件，最後拿真實數據跑前後對比驗收。」\n\n📌 資料與畫面來源\n• 原作：《Coffee Cup Navigation》作者 msuvakov（GitHub suvakov）\n• 實機畫面與動態 B-roll：錄自 suvakov.github.io/vibes/CoffeeCupNavigation/index.html\n• 物理與 Worker 效能數據：PureAnvil 直接抽取原始 engine 腳本於 Node.js 與 Chrome 實測（截至 2026-12）\n\n🔗 相關連結\n• 線上互動模擬器：https://suvakov.github.io/vibes/CoffeeCupNavigation/index.html\n• Show HN 原討論串：https://news.ycombinator.com/item?id=50952125\n• 訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI\n• 追蹤 Threads（更多 AI 實測筆記）：https://www.threads.com/@pureanvilai\n• PureAnvil 實測專案庫：https://github.com/IYungHuang/pureanvil\n\n#PureAnvil #純AI實測室 #CoffeeCupNavigation #物理模擬 #Claude #VibeCoding #WebWorker #ShowHN #AI實測",
+  "tags": [
+    "PureAnvil",
+    "純AI實測室",
+    "Coffee Cup Navigation",
+    "咖啡杯防灑",
+    "物理模擬",
+    "流體力學",
+    "Claude",
+    "Vibe Coding",
+    "Web Worker",
+    "JavaScript",
+    "Show HN",
+    "AI實測",
+    "A/B測試"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-TW",
+  "privacyStatus": "private"
+}

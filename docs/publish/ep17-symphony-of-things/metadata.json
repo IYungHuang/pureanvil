@@ -1,0 +1,24 @@
+{
+  "title": "只有 3 位訂閱者的 88 BPM AI 交響曲！《SYMPHONY OF THINGS》原片鑑識抓到計時器穿幫＋對拍 A/B 實測 45.2 倍",
+  "description": "一個頻道只有 3 位訂閱者的創作者，上傳了一支 71 秒、零人臉、零對白的 AI 短片《SYMPHONY OF THINGS（사물 교향곡）》——直接讓水龍頭、時鐘、瓦斯爐、烤麵包機與計時器等 11 個日常物件，奏出一首 88 BPM 交響曲！\n這集直接嵌入原片高潮靜音試映窗，抓出 50–52 秒廚房計時器「紅針反跳再瞬移歸零」的 AI 破綻，並用同一批素材跑同規格 Video-vs-Video A/B 實測：固定 1 秒硬切誤差 208.0 ms vs Python + FFmpeg 88 BPM 對拍 4.6 ms（精準度提升 45.2 倍）！\n\n⏱️ 章節時間軸\n00:00 開場：3 訂閱創作者的 88 BPM 物件交響曲\n00:27 原片高潮靜音試映窗（10s 原畫原音，BGM 0%）\n00:37 導讀：完整公開 100% AI 管線與鑑識預告\n01:06 技術拆解：去人物化＋Python 峰值偵測對拍\n01:38 靜音試映準備：A 組固定 1 秒硬切\n01:54 靜音試映 A（8.2s 原畫原音，BGM 0%）\n02:02 靜音試映準備：B 組 Python + FFmpeg 對拍\n02:17 靜音試映 B（11.3s 原畫原音，BGM 0%）\n02:28 數據裁決：208.0 ms vs 4.6 ms（提升 45.2 倍）\n02:56 原片逐幀鑑識（計時器 50–52s 穿幫）＋鐵砧三綠燈\n03:34 不寫程式也能抄的三步結構＋片尾 CTA\n\n📌 資料與畫面來源\n• 原作：《SYMPHONY OF THINGS（사물 교향곡）》創作者 이현렬（YouTube @hyeonryeol）\n• 原片引用：本片嵌入 10 秒原片高潮片段作技術評論與音畫節拍鑑識（50–52s 廚房計時器畫面），背景關鍵幀亦取自原片\n• A/B 實測：PureAnvil 使用相同 8 支程序化物件擬音素材與 88 BPM 底噪自行合成對照，非原作內容\n• 數據截至 2026 年 12 月\n\n🔗 相關連結\n• 原片 YouTube：https://www.youtube.com/watch?v=dNGt1uoe0js\n• 原作者頻道 @hyeonryeol：https://www.youtube.com/@hyeonryeol\n• 訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI\n• 追蹤 Threads（更多 AI 實測筆記）：https://www.threads.com/@pureanvilai\n• PureAnvil 實測專案庫：https://github.com/IYungHuang/pureanvil\n\n#PureAnvil #純AI實測室 #SymphonyOfThings #AI短片 #AI影片 #FFmpeg #Python #88BPM #AI實測",
+  "tags": [
+    "PureAnvil",
+    "純AI實測室",
+    "SYMPHONY OF THINGS",
+    "사물 교향곡",
+    "AI短片",
+    "AI影片",
+    "FFmpeg",
+    "Python",
+    "節拍對齊",
+    "88 BPM",
+    "Omni 1.2 Flash",
+    "Lyria 4",
+    "Nano Banana 3",
+    "AI實測",
+    "A/B測試"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-TW",
+  "privacyStatus": "private"
+}

@@ -1,0 +1,17 @@
+{
+  "title": "3 訂閱做出 88 BPM AI 交響曲？對拍實測誤差差 45.2 倍！ #shorts",
+  "description": "零人臉、零對白，《SYMPHONY OF THINGS》用 11 個日常物件奏出 88 BPM 交響曲！\n我們用同一批有隨機延遲的擬音素材實測：固定 1 秒硬切平均誤差 208.0 ms（歪半拍）vs Python + FFmpeg 對拍壓到 4.6 ms，精準度提升 45.2 倍！\n完整原片靜音試映 A/B ＋計時器 50–52s 破綻鑑識，請點關聯長片！\n\n📌 資料與畫面來源：《SYMPHONY OF THINGS》이현렬（@hyeonryeol）原片 https://www.youtube.com/watch?v=dNGt1uoe0js ；A/B 為 PureAnvil 自行實測\n訂閱 YouTube：https://www.youtube.com/@PureAnvilAI ｜ Threads：https://www.threads.com/@pureanvilai\n\n#Shorts #PureAnvil #SymphonyOfThings #AI短片 #FFmpeg #AI實測",
+  "tags": [
+    "Shorts",
+    "PureAnvil",
+    "純AI實測室",
+    "SYMPHONY OF THINGS",
+    "AI短片",
+    "FFmpeg",
+    "Python",
+    "AI實測"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-TW",
+  "privacyStatus": "private"
+}

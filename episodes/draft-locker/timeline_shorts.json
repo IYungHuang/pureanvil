@@ -1,0 +1,59 @@
+{
+  "note": "Shorts 初版時間表。依使用者決定，本次不產生配音；所有秒數都是估算（estimate），不是實際音檔秒數。",
+  "estimated": true,
+  "leadInSec": 0.2,
+  "estVoiceTotalSec": 44.15,
+  "estTotalDurationSec": 45.75,
+  "segments": [
+    {
+      "id": "18_shorts_hook",
+      "gapAfter": 0.3,
+      "text": "大約一千三百人訂閱的頻道，一部 AI 短片有四十八萬多次觀看，拿下 Higgsfield Talent Contest 觀眾票選獎，獎金五萬美元。這部片叫 Locker。",
+      "estimated": true,
+      "estDurationSec": 12.12,
+      "startSec": 0.2,
+      "endSec": 12.32,
+      "sceneEndSec": 12.62
+    },
+    {
+      "id": "19_shorts_rule",
+      "gapAfter": 0.3,
+      "text": "一個服務生發現置物櫃能實現願望，但只給放得進櫃子的東西，而且只維持一段時間。",
+      "estimated": true,
+      "estDurationSec": 7.97,
+      "startSec": 12.62,
+      "endSec": 20.59,
+      "sceneEndSec": 20.89
+    },
+    {
+      "id": "20_shorts_twist",
+      "gapAfter": 0.3,
+      "text": "願望越來越大，反轉卻是：走出櫃子的他，已經不是真的了，每九個小時都得再把自己許願出來。",
+      "estimated": true,
+      "estDurationSec": 8.86,
+      "startSec": 20.89,
+      "endSec": 29.75,
+      "sceneEndSec": 30.05
+    },
+    {
+      "id": "21_shorts_debate",
+      "gapAfter": 0.3,
+      "text": "留言區有人說，這不是動畫，只是 AI 的東西。但我覺得，AI 就像當年剛出現的電繪。",
+      "estimated": true,
+      "estDurationSec": 7.43,
+      "startSec": 30.05,
+      "endSec": 37.48,
+      "sceneEndSec": 37.78
+    },
+    {
+      "id": "22_shorts_cta",
+      "gapAfter": 0.2,
+      "text": "好作品的價值在作品本身，不在工具。你記得的是故事，還是工具？完整解析在長片。",
+      "estimated": true,
+      "estDurationSec": 7.77,
+      "startSec": 37.78,
+      "endSec": 45.55,
+      "sceneEndSec": 45.75
+    }
+  ]
+}

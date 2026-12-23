@@ -1,0 +1,159 @@
+{
+  "note": "長片 01–17、Shorts 18–22。依使用者決定不產生配音，只提供口說稿；estDurationSec 為估算秒數。",
+  "segments": [
+    {
+      "id": "01_cold_open",
+      "gapAfter": 0.35,
+      "text": "一個頻道，訂閱大約一千三百人。它上傳的 AI 短片《Locker》，到今天有四十八萬多次觀看，還在 Higgsfield Talent Contest 拿到觀眾票選的 Audience Choice，獎金五萬美元。我想知道：觀眾到底被這部片的什麼抓住了？",
+      "estimated": true,
+      "estDurationSec": 18.33
+    },
+    {
+      "id": "02_higgsfield_intro",
+      "gapAfter": 0.35,
+      "text": "先簡單介紹 Higgsfield。它是用 AI 做圖片和影片的創作平台，總部在舊金山，2025 年推出。代表工具 Cinema Studio，把攝影機、鏡頭、焦距這些拍電影的設定做成可調選項。平台也整合了三十多個其他公司的模型，Locker 標籤寫著 Seedance 2.5。",
+      "estimated": true,
+      "estDurationSec": 21.93
+    },
+    {
+      "id": "03_contest_rules",
+      "gapAfter": 0.35,
+      "text": "Talent Contest 就是 Higgsfield 辦的 AI 短片比賽。11 月 12 日開放，11 月 26 日截止，主題不限，要交三到七分鐘的短片，而且在 Higgsfield 的專屬比賽專案裡完成。",
+      "estimated": true,
+      "estDurationSec": 14.76
+    },
+    {
+      "id": "04_contest_prizes",
+      "gapAfter": 0.35,
+      "text": "總獎金一百萬美元，共二十個獎。評審選前三名和十五個類別獎，觀眾另外投出兩個 Audience Choice，各五萬美元。結果在 12 月 4 日公布。",
+      "estimated": true,
+      "estDurationSec": 12.55
+    },
+    {
+      "id": "05_winners",
+      "gapAfter": 0.45,
+      "text": "前三名是 ANTHROPY、Googly，和片名就叫《And first place and $200,000 goes to…》的作品。觀眾票選是 Locker 和 OUT OF CHARACTER。注意，Locker 拿的是觀眾投出來的獎，不是評審的名次。",
+      "estimated": true,
+      "estDurationSec": 15.15
+    },
+    {
+      "id": "06_rule",
+      "gapAfter": 0.35,
+      "text": "故事從一個累壞的餐廳服務生開始。他發現員工置物櫃能實現願望，可是要了一台禮車，櫃子沒給。他說：看來它只給放得進櫃子的東西。規則很簡單：放得進櫃子，而且只維持一段時間。",
+      "estimated": true,
+      "estDurationSec": 17.17
+    },
+    {
+      "id": "07_timer_escalate",
+      "gapAfter": 0.35,
+      "text": "他看著計時器算：11:04、8:04，九個小時。接著願望越來越大：漢堡、五萬美元小額鈔票、一個愛他的女孩。新聞說，一名汽車經銷商聲稱五萬美元憑空消失。他只回了一句：Oops。",
+      "estimated": true,
+      "estDurationSec": 16.98
+    },
+    {
+      "id": "08_mirror_double",
+      "gapAfter": 0.35,
+      "text": "中間有個鏡頭，他對著鏡子，鏡中的自己卻穿著不同的衣服。後來他許願要一個「第二個我」，畫面裡他和分身同時出現，分身幫他上兩班。",
+      "estimated": true,
+      "estDurationSec": 12.7
+    },
+    {
+      "id": "09_twist",
+      "gapAfter": 0.45,
+      "text": "反轉來了。他想找回真正的 Joan，對櫃子說：「I want Joan, the real one.」後來又說：「I want myself.」女孩告訴他：你走出櫃子的那一刻，就不再是真的了。你是櫃子做出來的東西，每九個小時，都得許願把自己叫出來。櫃子裡，看得到一個人被關著。",
+      "estimated": true,
+      "estDurationSec": 21.27
+    },
+    {
+      "id": "10_cycle",
+      "gapAfter": 0.45,
+      "text": "他問：每九個小時？永遠嗎？結尾，下一位女服務生在置物櫃裡發現一個袋子，說：「I want everything.」故事回到開頭。",
+      "estimated": true,
+      "estDurationSec": 10.28
+    },
+    {
+      "id": "11_why",
+      "gapAfter": 0.35,
+      "text": "為什麼觀眾選它？我的看法是，規則一眼就懂，願望一次比一次大，最後規則反過來套在主角身上。不懂 AI，也看得懂這個故事。",
+      "estimated": true,
+      "estDurationSec": 11.65
+    },
+    {
+      "id": "12_comments",
+      "gapAfter": 0.35,
+      "text": "但留言區吵的是另一件事。按讚最多的留言寫：「Its not animation just AI stuff」，兩百三十個讚。也有人寫：「the talent in question:」。另一邊則有人回：你覺得做這部片的人本身不是藝術家嗎？",
+      "estimated": true,
+      "estDurationSec": 16.42
+    },
+    {
+      "id": "13_stance",
+      "gapAfter": 0.35,
+      "text": "我的看法是，AI 現在很像電繪剛開始的時候。當時不少所謂的傳統手藝人排斥它，但現在呢？",
+      "estimated": true,
+      "estDurationSec": 8.46
+    },
+    {
+      "id": "14_value",
+      "gapAfter": 0.45,
+      "text": "AI 解放了一些禁錮，讓很多創意迸發，也把以往看似無法連結的領域連在一起。所以我用故事看 Locker，不看它是不是「真的」拍出來的。真正好的作品，除了真的剽竊，絕對不因過程或材料而減損價值。",
+      "estimated": true,
+      "estDurationSec": 18.34
+    },
+    {
+      "id": "15_anvil_steps",
+      "gapAfter": 0.35,
+      "text": "用鐵砧三指標看這部片，這次改看故事和公開資訊。重現度黃燈：作者說用 Seedance 2.5，生成過程我們無法重跑。可控度先不下判斷：作者說專案頁有提示詞，但我沒打開確認。長久度綠燈：規則清楚，畫面技術換代，點子還是成立。",
+      "estimated": true,
+      "estDurationSec": 21.25
+    },
+    {
+      "id": "16_three_steps",
+      "gapAfter": 0.35,
+      "text": "想寫讓人記住的短故事，可以照它走三步：先訂一條一眼就懂的規則；讓願望越來越大，每一步都付代價；最後讓同一條規則反過來套在主角身上。",
+      "estimated": true,
+      "estDurationSec": 13.55
+    },
+    {
+      "id": "17_closing",
+      "gapAfter": 0.2,
+      "text": "好作品的價值在作品本身，不在工具。你看完 Locker，記得的是它用 AI 做的，還是那個每九小時就要許願一次的人？",
+      "estimated": true,
+      "estDurationSec": 10.35
+    },
+    {
+      "id": "18_shorts_hook",
+      "gapAfter": 0.3,
+      "text": "大約一千三百人訂閱的頻道，一部 AI 短片有四十八萬多次觀看，拿下 Higgsfield Talent Contest 觀眾票選獎，獎金五萬美元。這部片叫 Locker。",
+      "estimated": true,
+      "estDurationSec": 12.12
+    },
+    {
+      "id": "19_shorts_rule",
+      "gapAfter": 0.3,
+      "text": "一個服務生發現置物櫃能實現願望，但只給放得進櫃子的東西，而且只維持一段時間。",
+      "estimated": true,
+      "estDurationSec": 7.97
+    },
+    {
+      "id": "20_shorts_twist",
+      "gapAfter": 0.3,
+      "text": "願望越來越大，反轉卻是：走出櫃子的他，已經不是真的了，每九個小時都得再把自己許願出來。",
+      "estimated": true,
+      "estDurationSec": 8.86
+    },
+    {
+      "id": "21_shorts_debate",
+      "gapAfter": 0.3,
+      "text": "留言區有人說，這不是動畫，只是 AI 的東西。但我覺得，AI 就像當年剛出現的電繪。",
+      "estimated": true,
+      "estDurationSec": 7.43
+    },
+    {
+      "id": "22_shorts_cta",
+      "gapAfter": 0.2,
+      "text": "好作品的價值在作品本身，不在工具。你記得的是故事，還是工具？完整解析在長片。",
+      "estimated": true,
+      "estDurationSec": 7.77
+    }
+  ]
+}

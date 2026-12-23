@@ -1,0 +1,20 @@
+{
+  "title": "85KB寫出夜市撈金魚！AI一次交卷 vs 給Claude挑錯10槍｜實測對決",
+  "description": "把「台灣夜市撈金魚」寫進 100KB 單一 HTML 檔，零圖片、零外連、不能用任何外部函式庫！為了 100% 公平，我們給兩組完全一樣的 7 條規格：A 組讓 Gemini 一次交卷（不驗收、不修改）；B 組加上真實有畫面 Chrome 機器裁判與 Claude 隔離看截圖零客套連開 10 槍，再修 1 輪。結果 A 組其實沒爛掉，但視覺破綻一秒現形；更爆笑的是 B 組修完衝上 119.2 FPS，卻偷偷超標 1.6KB 當場被機器裁判退件！\n\n⏱️ 章節時間軸\n00:00 冷開場｜100KB 極限挑戰與雙組對決\n00:25 公平賽制｜完全一樣的 7 條規格\n00:51 A 組一次交卷｜其實能玩，但藏了破綻\n01:17 Claude 連開 10 槍｜零客套截圖審查\n01:57 B 組修 1 輪｜爆改和紙網與 119.2 FPS\n02:28 爆笑轉折｜超標 1.6KB 被機器裁判攔下\n02:47 鐵砧三指標體檢\n03:11 不寫程式也能抄的三步驗收口訣\n03:37 下集預告｜EP.19 30KB 4D 神殿\n\n📋 不寫程式也能直接抄（ChatGPT / Claude / Gemini 皆適用）：\n1. 開工前先寫清楚「做到哪算完成」\n2. 換一家 AI 零客套挑錯：「不准誇獎，挑出 10 個最明顯的破綻」\n3. 改完一定要再驗一次硬數字（別信 AI 說「做好了！」）\n\n📌 資料與畫面來源\n• 本集為 PureAnvil 自製 A/B 實測，非拆解他人作品\n• 生成模型：Gemini（gemini-4-neon）同規格生成；Gate 2 截圖審查：本機 Claude（隔離於 /tmp 執行）\n• 畫面與數據：真實有畫面 Chrome 實機擷取與量測（A 組 70,750 B / 75.1 FPS / 2×404；B 組原版 104,087 B → 瘦身後 85,695 B / 119.2 FPS / 0×404）\n• 數據截至錄影當下（2026 年 12 月）\n\n🔗 相關連結\n• 訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI\n• 追蹤 Threads（更多 AI 實測筆記）：https://www.threads.com/@pureanvilai\n• PureAnvil 實測專案庫：https://github.com/IYungHuang/pureanvil\n\n#PureAnvil #純AI實測室 #Gemini #Claude #VibeCoding #AI實測 #撈金魚 #100KB",
+  "tags": [
+    "PureAnvil",
+    "純AI實測室",
+    "Gemini",
+    "Claude",
+    "AI實測",
+    "A/B測試",
+    "撈金魚",
+    "100KB",
+    "Vibe Coding",
+    "網頁遊戲",
+    "AI驗收"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-TW",
+  "privacyStatus": "private"
+}

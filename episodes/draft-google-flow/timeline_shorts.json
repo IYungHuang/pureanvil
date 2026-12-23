@@ -1,0 +1,48 @@
+{
+  "note": "Shorts 初版配音時間表，依 audio_raw 實際秒數計算。",
+  "leadInSec": 0.2,
+  "voiceTotalSec": 43.02,
+  "totalDurationSec": 44.82,
+  "segments": [
+    {
+      "id": "20_shorts_hook",
+      "gapAfter": 0.3,
+      "text": "哥德教堂裡，兜帽人物說：罪人，洗脱吧，我赦免你。下一段，剪影飄向星雲。再下一段，變成黑白監視器畫面。",
+      "wavPath": "audio_raw/20_shorts_hook.wav",
+      "durationSec": 11.21,
+      "startSec": 0.2,
+      "endSec": 11.41,
+      "sceneEndSec": 11.71
+    },
+    {
+      "id": "21_shorts_spiral",
+      "gapAfter": 0.3,
+      "text": "這些原本要靠工業級流程的影片，我用 Google Flow 先玩出小成果。成果讓我認得推鏡頭、時間碼這些名詞，看到時間碼會抖，就再試一次。",
+      "wavPath": "audio_raw/21_shorts_spiral.wav",
+      "durationSec": 11.58,
+      "startSec": 11.71,
+      "endSec": 23.29,
+      "sceneEndSec": 23.59
+    },
+    {
+      "id": "22_shorts_songs",
+      "gapAfter": 0.3,
+      "text": "音樂也一樣。我生成的四首歌，有日文、有韓文，也有兩首沒有歌詞。每做完一首，就多認得幾個說法，再換一種語言、換一種風格。",
+      "wavPath": "audio_raw/22_shorts_songs.wav",
+      "durationSec": 12.06,
+      "startSec": 23.59,
+      "endSec": 35.65,
+      "sceneEndSec": 35.95
+    },
+    {
+      "id": "23_shorts_cta",
+      "gapAfter": 0.4,
+      "text": "小成果、名詞、知識、嘗試錯誤，一圈一圈往上。你會先從哪一種風格開始？完整拆解在長片。",
+      "wavPath": "audio_raw/23_shorts_cta.wav",
+      "durationSec": 8.17,
+      "startSec": 35.95,
+      "endSec": 44.12,
+      "sceneEndSec": 44.52
+    }
+  ]
+}

@@ -101,3 +101,4 @@ node scripts/post_threads.mjs \
 上傳完成後，務必列出所有 **Video ID**、**YouTube Studio 編輯頁網址**（`https://studio.youtube.com/video/<id>/edit`）與觀看連結，並提醒使用者進 YouTube Studio 補做兩項 API 未開放的收尾動作：
 1. 若要進行 A/B 封面實測，將 `-thumbnail-b.jpg` 補傳入「測試與比較」。
 2. 在 Shorts 編輯頁將「**關聯影片（Related Video）**」指回對應長片，並貼上置頂留言後再切換公開。
+3. **長片片尾畫面（End Screen，API 未開放）**：對齊 `R.subOutro` 預設預留的最後 8–10 秒 3 槽安全區，建議放左「**最適合觀眾**」、中「**訂閱**」、右「**最新上傳**」（兩者皆全自動免逐集維護）；設好一支範本後，未來新集點「**從影片匯入**」即可 2 秒套用。

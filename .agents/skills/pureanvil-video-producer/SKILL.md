@@ -127,7 +127,7 @@ python3 .agents/skills/pureanvil-video-producer/scripts/asr_check.py <workdir>
        3. 實話時間／翻車災情／算力帳單：`panic` 抱頭逃跑 ＋ `slime_dash` 火球追趕橫越畫面；
        4. 鐵砧三指標紅黃綠燈：三色史萊姆直接站上卡片旁對應亮燈（`slime_idle` / `slime_celebrate` / `slime_red_idle`）；
        5. A/B 實測：A 組翻車時鐵匠坐卡片角落 `sit_coffee` 喝咖啡看戲，B 組勝出時 `cheer` 舉鎚跳躍 ＋ `slime_celebrate` 一起慶祝；
-       6. 片尾 CTA（`R.subOutro`，每集長片最後 5–6 秒必備）：Brutalist 2.1 雙線橘框訂閱卡，粗像素鐵匠 `run` ➔ `smash` 把未點亮的 `[ 🔔 訂閱 PureAnvil ]` 按鈕敲亮成熔岩橘 `[ ✅ 已訂閱 PureAnvil・下支實測見！]`，瞬間震屏冒火花，鐵匠轉 `cheer` 歡呼 ＋ 橘/綠雙史萊姆在按鈕兩側彈跳慶祝，右下角 Comms Box 同步比讚 `thumbs_up`！
+       6. 片尾 CTA（`R.subOutro`，建議長片最後留 **8–10 秒**配合 YouTube 片尾畫面）：16:9 預設啟用 **YouTube End Screen 安全區版型**（`endscreen !== false`；若舊集需原版中央卡片可設 `endscreen: false`）——上半部（`top: 64px`）精簡品牌條＋粗像素鐵匠 `run` ➔ `smash` 敲亮 `[ ✅ 已訂閱 PureAnvil・下支實測見！]` 與橘/綠雙史萊姆慶祝；下半部（`top: 430px`）預留 **3 個 YouTube Studio 原生可點槽位**（左 `600×338`「最適合觀眾」、中 `220×220`「訂閱圓鈕」、右 `600×338`「最新上傳」），嚴絲合縫不互遮。
    - `9:16 Shorts (1080×1920)`：字幕置於 `bottom: 350px`，核心組件置於 `top: 420px .. 1420px`（上方避開右上角 `top: 120px` 的 Comms Box，下方避開 Shorts 標題與關聯影片列）。
    - `16:9 YouTube (1920×1080)`：字幕置於 `bottom: 34px`，主舞台卡片置於 `top: 100px .. 900px`、`left: 64px .. 1580px`（右側保留給 Comms Box 與框頂史萊姆）。
 

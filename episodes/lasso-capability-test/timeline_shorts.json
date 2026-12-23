@@ -1,0 +1,35 @@
+{
+  "totalDurationSec": 53.81,
+  "segments": [
+    {
+      "id": "10_shorts_hook",
+      "gapAfter": 0.35,
+      "text": "一句話叫 AI 寫地球地理小遊戲，結果畫面直接全黑，還把全球火山冠軍算偏八千公里！但同樣用 AI 寫的 Lasso 卻穩塞一百九十四道題，到底差在哪？",
+      "wavPath": "audio_norm/10_shorts_hook.wav",
+      "durationSec": 13.88,
+      "startSec": 0.2,
+      "endSec": 14.08,
+      "sceneEndSec": 14.43
+    },
+    {
+      "id": "11_shorts_ab",
+      "gapAfter": 0.4,
+      "text": "我拿同一道火山題實測給你看。上面 Group A 盲抽，AI 硬背座標寫到截斷，只擠出一百六十一筆，宣稱爪哇四十六座，驗它自己資料竟然只有三座，連爆六錯。下面 Group B 照 Lasso 架構，改餵真實史密森尼資料加離線預計算，一次精準鎖定堪察加六十四座，零錯誤過關！",
+      "wavPath": "audio_norm/11_shorts_ab.wav",
+      "durationSec": 25.94,
+      "startSec": 14.43,
+      "endSec": 40.37,
+      "sceneEndSec": 40.77
+    },
+    {
+      "id": "12_shorts_cta",
+      "gapAfter": 0.45,
+      "text": "記住一件事：AI 負責寫工具，真實資料跟算術一定要交給程式預計算加驗證。你遇過 AI 算錯最離譜的數字是什麼？留言聊聊！",
+      "wavPath": "audio_norm/12_shorts_cta.wav",
+      "durationSec": 12.34,
+      "startSec": 40.77,
+      "endSec": 53.11,
+      "sceneEndSec": 53.81
+    }
+  ]
+}

@@ -1,0 +1,816 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volcano Lasso - Geographic Puzzle Game</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background: #070b12;
+    color: #e0e6ed;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", monospace, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  header {
+    width: 1280px;
+    padding: 14px 20px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #1a2638;
+  }
+  .title-group { display: flex; align-items: baseline; gap: 12px; }
+  h1 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    background: linear-gradient(90deg, #ff7b00, #ff2a00, #ffae00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: uppercase;
+  }
+  .subtitle { font-size: 13px; color: #889bb0; }
+  .hud-stats { display: flex; gap: 18px; align-items: center; }
+  .hud-badge {
+    background: #0f1724;
+    border: 1px solid #1e2c40;
+    border-radius: 6px;
+    padding: 6px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 90px;
+  }
+  .hud-badge .label { font-size: 10px; color: #768a9e; text-transform: uppercase; letter-spacing: 0.8px; }
+  .hud-badge .value { font-size: 18px; font-weight: 700; color: #00e5ff; font-family: monospace; }
+  .hud-badge.optimal .value { color: #ffb700; }
+  .hud-badge.pct .value { color: #00ff88; }
+
+  #game-wrapper {
+    position: relative;
+    width: 1280px;
+    height: 800px;
+    margin: 10px 0 16px;
+    border: 1px solid #1a2a40;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+    background: #090e17;
+  }
+  canvas {
+    display: block;
+    cursor: crosshair;
+    width: 1280px;
+    height: 800px;
+  }
+  #ui-overlay {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    pointer-events: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .panel {
+    background: rgba(10, 16, 26, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid #1c2e47;
+    border-radius: 8px;
+    padding: 12px 16px;
+    pointer-events: auto;
+    font-size: 12px;
+  }
+  #legend-panel { max-width: 380px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin: 4px 0; color: #a4b6c9; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dot.v-norm { background: #ff4800; box-shadow: 0 0 6px #ff4800; }
+  .dot.v-in { background: #00ffff; box-shadow: 0 0 8px #00ffff; }
+  .line-sample { width: 18px; height: 3px; display: inline-block; border-radius: 2px; }
+  .line-sample.opt { background: #ffb700; border: 1px dashed #ffb700; }
+  .line-sample.usr { background: #00e5ff; }
+
+  #controls-panel {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  button {
+    background: #142236;
+    color: #e0e8f0;
+    border: 1px solid #283e5e;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover {
+    background: #1d3352;
+    border-color: #00e5ff;
+    color: #00e5ff;
+  }
+  button.active {
+    background: #ffb700;
+    color: #000;
+    border-color: #ffb700;
+    font-weight: 700;
+  }
+
+  #result-toast {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(8, 14, 24, 0.95);
+    border: 1px solid #00e5ff;
+    box-shadow: 0 0 25px rgba(0, 229, 255, 0.3);
+    border-radius: 8px;
+    padding: 12px 24px;
+    text-align: center;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  #result-toast.hidden { opacity: 0; }
+  #toast-title { font-size: 16px; font-weight: 700; color: #00e5ff; margin-bottom: 4px; }
+  #toast-sub { font-size: 12px; color: #8fa6bd; }
+
+  #captured-panel {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 250px;
+    max-height: 280px;
+    background: rgba(9, 15, 25, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid #1c2e47;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 11px;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  #captured-panel h4 { font-size: 12px; margin-bottom: 6px; color: #00e5ff; display: flex; justify-content: space-between; }
+  #captured-list { overflow-y: auto; flex-grow: 1; padding-right: 4px; }
+  #captured-list::-webkit-scrollbar { width: 4px; }
+  #captured-list::-webkit-scrollbar-thumb { background: #223752; border-radius: 2px; }
+  .cap-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #121c2b; color: #b2c2d4; }
+  .cap-row:last-child { border: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-group">
+    <h1>Volcano Lasso</h1>
+    <span class="subtitle">500km Radius Holocene Volcano Hunt</span>
+  </div>
+  <div class="hud-stats">
+    <div class="hud-badge">
+      <span class="label">Your Lasso</span>
+      <span class="value" id="val-player">0</span>
+    </div>
+    <div class="hud-badge optimal">
+      <span class="label">Optimal (Global)</span>
+      <span class="value" id="val-optimal">46</span>
+    </div>
+    <div class="hud-badge pct">
+      <span class="label">Efficiency</span>
+      <span class="value" id="val-pct">0%</span>
+    </div>
+  </div>
+</header>
+
+<div id="game-wrapper">
+  <canvas id="mapCanvas" width="1280" height="800"></canvas>
+  <div id="result-toast">
+    <div id="toast-title">Lasso Cast</div>
+    <div id="toast-sub">Score evaluated using geodesic Haversine metric.</div>
+  </div>
+  <div id="captured-panel">
+    <h4><span>Captured in Lasso</span> <span id="captured-count">0</span></h4>
+    <div id="captured-list">
+      <div style="color:#607387; text-align:center; margin-top:20px;">Click anywhere to place your 500km lasso circle.</div>
+    </div>
+  </div>
+  <div id="ui-overlay">
+    <div class="panel" id="legend-panel">
+      <div style="font-weight:700; margin-bottom:4px; color:#dbe5f0;">Map Legend & Controls</div>
+      <div class="legend-item"><span class="dot v-norm"></span> Holocene Volcano (Erupted in last 12ka)</div>
+      <div class="legend-item"><span class="dot v-in"></span> Enclosed in 500km Lasso</div>
+      <div class="legend-item"><span class="line-sample usr"></span> Player Lasso (500km Geodesic Radius)</div>
+      <div class="legend-item"><span class="line-sample opt"></span> Optimal Circle (Java Arc, Indonesia)</div>
+    </div>
+    <div class="panel" id="controls-panel">
+      <button id="btn-toggle-optimal" class="active">Optimal: Shown</button>
+      <button id="btn-jump-optimal">Jump to Optimal</button>
+      <button id="btn-reset">Clear Lasso</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* --- 1. DATASET: Prominent Holocene Volcanoes [lat, lon, weight, name, country/region] --- */
+const VOLCANOES = [
+  // Sunda Arc / Java (Optimal cluster core)
+  [-6.10, 105.42, 1, "Krakatau", "Sunda Strait"],
+  [-6.77, 106.73, 1, "Salak", "West Java"],
+  [-6.78, 106.98, 1, "Gede-Pangrango", "West Java"],
+  [-7.16, 107.40, 1, "Patuha", "West Java"],
+  [-7.20, 107.63, 1, "Wayang-Windu", "West Java"],
+  [-7.32, 107.73, 1, "Papandayan", "West Java"],
+  [-7.14, 107.84, 1, "Guntur", "West Java"],
+  [-7.25, 108.06, 1, "Galunggung", "West Java"],
+  [-6.89, 108.40, 1, "Cereme", "West Java"],
+  [-7.24, 109.21, 1, "Slamet", "Central Java"],
+  [-7.20, 109.92, 1, "Dieng Volc Complex", "Central Java"],
+  [-7.30, 110.00, 1, "Sundoro", "Central Java"],
+  [-7.38, 110.07, 1, "Sumbing", "Central Java"],
+  [-7.18, 110.33, 1, "Ungaran", "Central Java"],
+  [-7.45, 110.43, 1, "Merbabu", "Central Java"],
+  [-7.54, 110.45, 1, "Merapi", "Central Java"],
+  [-7.63, 111.19, 1, "Lawu", "Central/East Java"],
+  [-7.81, 111.76, 1, "Wilis", "East Java"],
+  [-7.93, 112.31, 1, "Kelud", "East Java"],
+  [-7.76, 112.58, 1, "Arjuno-Welirang", "East Java"],
+  [-7.62, 112.63, 1, "Penanggungan", "East Java"],
+  [-7.94, 112.95, 1, "Bromo / Tengger Caldera", "East Java"],
+  [-8.11, 112.92, 1, "Semeru", "East Java"],
+  [-7.99, 113.34, 1, "Lamongan", "East Java"],
+  [-7.97, 113.57, 1, "Iyang-Argapura", "East Java"],
+  [-8.00, 114.05, 1, "Raung", "East Java"],
+  [-8.06, 114.24, 1, "Ijen", "East Java"],
+  [-7.87, 114.37, 1, "Baluran", "East Java"],
+  [-8.24, 115.38, 1, "Batur", "Bali"],
+  [-8.34, 115.51, 1, "Agung", "Bali"],
+  [-8.42, 116.46, 1, "Rinjani", "Lombok"],
+  [-8.25, 117.96, 1, "Tambora", "Sumbawa"],
+  [-8.53, 117.70, 1, "Sangeang Api", "Sumbawa"],
+  [-5.47, 104.62, 1, "Tanggamus", "South Sumatra"],
+  [-5.12, 104.55, 1, "Suoh", "South Sumatra"],
+  [-4.90, 104.28, 1, "Hulubelu", "South Sumatra"],
+  [-4.02, 103.35, 1, "Dempo", "Sumatra"],
+  [-3.38, 102.62, 1, "Bukit Daun", "Sumatra"],
+  [-3.25, 102.50, 1, "Kaba", "Sumatra"],
+  [-8.33, 118.87, 1, "Sangeang", "Lesser Sunda"],
+  [-8.58, 119.80, 1, "Wai Sano", "Flores"],
+  [-8.68, 120.87, 1, "Inielika", "Flores"],
+  [-8.76, 120.95, 1, "Inierie", "Flores"],
+  [-8.81, 121.28, 1, "Ebulobo", "Flores"],
+  [-8.77, 121.82, 1, "Kelimutu", "Flores"],
+  [-8.57, 122.47, 1, "Egon", "Flores"],
+
+  // Kamchatka / Kurils
+  [56.65, 161.36, 1, "Shiveluch", "Kamchatka"],
+  [56.06, 160.64, 1, "Klyuchevskoy", "Kamchatka"],
+  [55.98, 160.59, 1, "Bezymianny", "Kamchatka"],
+  [55.85, 160.32, 1, "Tolbachik", "Kamchatka"],
+  [55.30, 159.98, 1, "Kizimen", "Kamchatka"],
+  [54.53, 159.02, 1, "Bakening", "Kamchatka"],
+  [54.05, 159.45, 1, "Zhupanovsky", "Kamchatka"],
+  [53.26, 158.84, 1, "Koryaksky", "Kamchatka"],
+  [53.31, 158.83, 1, "Avachinsky", "Kamchatka"],
+  [52.56, 158.03, 1, "Gorely", "Kamchatka"],
+  [52.45, 157.80, 1, "Mutnovsky", "Kamchatka"],
+  [51.81, 157.53, 1, "Opala", "Kamchatka"],
+  [51.52, 156.98, 1, "Ksudach", "Kamchatka"],
+  [51.35, 156.88, 1, "Ilyinsky", "Kamchatka"],
+  [51.18, 156.75, 1, "Kambalny", "Kamchatka"],
+  [50.68, 156.01, 1, "Alaid", "Kuril Islands"],
+  [50.38, 155.60, 1, "Ebeko", "Kuril Islands"],
+  [48.97, 154.40, 1, "Sarychev Peak", "Kuril Islands"],
+
+  // Japan
+  [43.66, 144.44, 1, "Atosanupuri", "Hokkaido"],
+  [43.42, 142.69, 1, "Tokachidake", "Hokkaido"],
+  [42.54, 140.84, 1, "Usu", "Hokkaido"],
+  [40.66, 140.50, 1, "Iwaki", "Honshu"],
+  [39.85, 141.00, 1, "Iwate", "Honshu"],
+  [37.60, 139.97, 1, "Bandai", "Honshu"],
+  [36.40, 138.53, 1, "Asama", "Honshu"],
+  [35.36, 138.73, 1, "Mount Fuji", "Honshu"],
+  [35.90, 137.48, 1, "Ontake", "Honshu"],
+  [33.14, 139.77, 1, "Hachijojima", "Izu Islands"],
+  [32.88, 131.10, 1, "Aso", "Kyushu"],
+  [32.76, 130.30, 1, "Unzen", "Kyushu"],
+  [31.93, 130.86, 1, "Kirishima", "Kyushu"],
+  [31.58, 130.66, 1, "Sakurajima", "Kyushu"],
+  [30.79, 130.22, 1, "Satsuma-Iwojima", "Ryukyu Islands"],
+  [29.64, 129.72, 1, "Suwanosejima", "Ryukyu Islands"],
+
+  // Central America
+  [14.76, -91.55, 1, "Santa Maria / Santiaguito", "Guatemala"],
+  [14.47, -90.88, 1, "Fuego", "Guatemala"],
+  [14.38, -90.60, 1, "Pacaya", "Guatemala"],
+  [14.86, -91.19, 1, "Atitlan", "Guatemala"],
+  [13.85, -89.63, 1, "Santa Ana", "El Salvador"],
+  [13.81, -89.63, 1, "Izalco", "El Salvador"],
+  [13.73, -89.29, 1, "San Salvador", "El Salvador"],
+  [13.43, -88.27, 1, "San Miguel", "El Salvador"],
+  [12.70, -87.05, 1, "Cosiguina", "Nicaragua"],
+  [12.60, -86.98, 1, "San Cristobal", "Nicaragua"],
+  [12.50, -86.70, 1, "Telica", "Nicaragua"],
+  [12.36, -86.58, 1, "Cerro Negro", "Nicaragua"],
+  [12.13, -86.35, 1, "Apoyeque", "Nicaragua"],
+  [11.98, -86.16, 1, "Masaya", "Nicaragua"],
+  [11.84, -85.98, 1, "Mombacho", "Nicaragua"],
+  [11.54, -85.62, 1, "Concepcion", "Nicaragua"],
+  [10.83, -85.32, 1, "Rincon de la Vieja", "Costa Rica"],
+  [10.46, -84.70, 1, "Arenal", "Costa Rica"],
+  [10.20, -84.23, 1, "Poas", "Costa Rica"],
+  [10.02, -83.85, 1, "Turrialba", "Costa Rica"],
+  [9.98, -83.85, 1, "Irazu", "Costa Rica"],
+
+  // Philippines
+  [18.25, 120.90, 1, "Babuyan Claro", "Luzon Arc"],
+  [15.14, 120.35, 1, "Pinatubo", "Luzon"],
+  [14.00, 120.99, 1, "Taal", "Luzon"],
+  [13.93, 121.48, 1, "Banahaw", "Luzon"],
+  [13.26, 123.69, 1, "Mayon", "Luzon"],
+  [12.77, 124.05, 1, "Bulusan", "Luzon"],
+  [10.41, 123.13, 1, "Kanlaon", "Visayas"],
+  [8.04, 124.92, 1, "Ragang", "Mindanao"],
+
+  // South America / Andes
+  [0.68, -77.66, 1, "Chiles", "Ecuador/Colombia"],
+  [0.08, -78.44, 1, "Guagua Pichincha", "Ecuador"],
+  [-0.68, -78.44, 1, "Cotopaxi", "Ecuador"],
+  [-1.28, -78.44, 1, "Tungurahua", "Ecuador"],
+  [-1.47, -78.82, 1, "Chimborazo", "Ecuador"],
+  [-2.00, -78.34, 1, "Sangay", "Ecuador"],
+  [-0.27, -77.66, 1, "Reventador", "Ecuador"],
+  [4.89, -75.32, 1, "Nevado del Ruiz", "Colombia"],
+  [1.22, -77.36, 1, "Galeras", "Colombia"],
+  [-15.78, -71.86, 1, "Sabancaya", "Peru"],
+  [-16.35, -71.54, 1, "Misti", "Peru"],
+  [-16.36, -70.90, 1, "Ubinas", "Peru"],
+  [-21.88, -68.10, 1, "Ollague", "Chile/Bolivia"],
+  [-22.37, -67.88, 1, "Licancabur", "Chile"],
+  [-23.37, -67.75, 1, "Lascar", "Chile"],
+  [-33.40, -69.85, 1, "Tupungatito", "Chile"],
+  [-35.65, -70.76, 1, "Planchon-Peteroa", "Chile"],
+  [-36.87, -71.38, 1, "Nevados de Chillan", "Chile"],
+  [-38.70, -71.17, 1, "Lonquimay", "Chile"],
+  [-38.42, -71.59, 1, "Llaima", "Chile"],
+  [-39.42, -71.93, 1, "Villarrica", "Chile"],
+  [-40.59, -72.12, 1, "Puyehue-Cordon Caulle", "Chile"],
+  [-41.12, -72.50, 1, "Calbuco", "Chile"],
+  [-42.83, -72.65, 1, "Chaiten", "Chile"],
+
+  // North America & Cascades & Aleutians
+  [61.30, -142.87, 1, "Mount Wrangell", "Alaska"],
+  [60.48, -152.74, 1, "Redoubt", "Alaska"],
+  [60.04, -153.09, 1, "Iliamna", "Alaska"],
+  [59.36, -153.44, 1, "Augustine", "Alaska"],
+  [58.27, -155.16, 1, "Katmai / Novarupta", "Alaska"],
+  [55.42, -161.89, 1, "Pavlof", "Alaska"],
+  [54.76, -163.97, 1, "Shishaldin", "Aleutians"],
+  [53.93, -166.90, 1, "Makushin", "Aleutians"],
+  [52.82, -169.95, 1, "Cleveland", "Aleutians"],
+  [51.93, -176.13, 1, "Great Sitkin", "Aleutians"],
+  [48.78, -121.81, 1, "Mount Baker", "Washington, USA"],
+  [46.85, -121.76, 1, "Mount Rainier", "Washington, USA"],
+  [46.20, -122.19, 1, "Mount St. Helens", "Washington, USA"],
+  [46.16, -121.49, 1, "Mount Adams", "Washington, USA"],
+  [45.37, -121.70, 1, "Mount Hood", "Oregon, USA"],
+  [42.94, -122.11, 1, "Crater Lake", "Oregon, USA"],
+  [41.42, -122.20, 1, "Mount Shasta", "California, USA"],
+  [40.49, -121.51, 1, "Lassen Peak", "California, USA"],
+  [44.43, -110.67, 1, "Yellowstone Caldera", "Wyoming, USA"],
+  [19.02, -98.62, 1, "Popocatepetl", "Mexico"],
+  [19.18, -98.64, 1, "Iztaccihuatl", "Mexico"],
+  [19.03, -97.27, 1, "Pico de Orizaba", "Mexico"],
+  [19.51, -103.62, 1, "Colima", "Mexico"],
+  [19.49, -102.25, 1, "Paricutin", "Mexico"],
+
+  // Iceland & Atlantic
+  [63.63, -19.62, 1, "Eyjafjallajokull", "Iceland"],
+  [63.98, -19.70, 1, "Hekla", "Iceland"],
+  [63.63, -19.05, 1, "Katla", "Iceland"],
+  [64.42, -17.33, 1, "Grimsvotn", "Iceland"],
+  [64.03, -16.97, 1, "Oraefajokull", "Iceland"],
+  [64.88, -16.78, 1, "Askja", "Iceland"],
+  [65.72, -16.78, 1, "Krafla", "Iceland"],
+  [63.89, -22.27, 1, "Fagradalsfjall", "Reykjanes, Iceland"],
+  [28.57, -17.84, 1, "Cumbre Vieja", "La Palma, Canaries"],
+  [28.27, -16.64, 1, "Teide", "Tenerife, Canaries"],
+
+  // Mediterranean
+  [37.75, 15.00, 1, "Mount Etna", "Sicily, Italy"],
+  [38.79, 15.21, 1, "Stromboli", "Aeolian Islands, Italy"],
+  [38.40, 14.96, 1, "Vulcano", "Aeolian Islands, Italy"],
+  [40.82, 14.43, 1, "Vesuvius", "Campania, Italy"],
+  [40.83, 14.14, 1, "Campi Flegrei", "Campania, Italy"],
+  [36.40, 25.40, 1, "Santorini", "Greece"],
+
+  // Africa / Rift Valley
+  [-1.52, 29.25, 1, "Nyiragongo", "DR Congo"],
+  [-1.42, 29.20, 1, "Nyamuragira", "DR Congo"],
+  [-2.95, 35.91, 1, "Ol Doinyo Lengai", "Tanzania"],
+  [-3.07, 37.35, 1, "Kilimanjaro", "Tanzania"],
+  [13.60, 40.67, 1, "Erta Ale", "Afar, Ethiopia"],
+  [12.60, 40.48, 1, "Dabbahu", "Ethiopia"],
+  [4.20, 9.17, 1, "Mount Cameroon", "Cameroon"],
+
+  // Oceania / New Zealand / Melanesia / Pacific
+  [-39.30, 175.56, 1, "Ruapehu", "New Zealand"],
+  [-39.13, 175.63, 1, "Ngauruhoe", "New Zealand"],
+  [-37.52, 177.18, 1, "Whakaari / White Island", "New Zealand"],
+  [-38.23, 176.51, 1, "Tarawera", "New Zealand"],
+  [-20.54, -175.38, 1, "Hunga Tonga-Hunga Ha'apai", "Tonga"],
+  [-19.53, 169.45, 1, "Yasur", "Vanuatu"],
+  [-16.25, 168.12, 1, "Ambrym", "Vanuatu"],
+  [-4.27, 152.20, 1, "Tavurvur / Rabaul", "Papua New Guinea"],
+  [-5.05, 151.34, 1, "Ulawun", "Papua New Guinea"],
+  [19.41, -155.29, 1, "Kilauea", "Hawaii, USA"],
+  [19.47, -155.61, 1, "Mauna Loa", "Hawaii, USA"],
+  [-0.37, -91.55, 1, "Fernandina", "Galapagos, Ecuador"],
+  [-0.83, -91.17, 1, "Sierra Negra", "Galapagos, Ecuador"]
+];
+
+/* --- 2. GLOBAL OPTIMAL CONFIGURATION --- */
+const OPTIMAL = {
+  lat: -7.54,
+  lon: 111.45,
+  radiusKm: 500,
+  count: 46,
+  region: "Java Volcanic Arc, Indonesia"
+};
+
+/* --- 3. MATH & GEODESIC UTILITIES --- */
+const EARTH_RADIUS_KM = 6371;
+
+function toRad(deg) { return deg * (Math.PI / 180); }
+function toDeg(rad) { return rad * (180 / Math.PI); }
+
+// Exact Haversine distance in km
+function haversineDist(lat1, lon1, lat2, lon2) {
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const rLat1 = toRad(lat1);
+  const rLat2 = toRad(lat2);
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(rLat1) * Math.cos(rLat2) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return EARTH_RADIUS_KM * c;
+}
+
+// Map Projections: Equirectangular (Plate Carrée)
+const MAP_W = 1280;
+const MAP_H = 800;
+
+function geoToCanvas(lat, lon) {
+  let normLon = ((lon + 180) % 360 + 360) % 360 - 180;
+  const x = ((normLon + 180) / 360) * MAP_W;
+  const y = ((90 - lat) / 180) * MAP_H;
+  return { x, y };
+}
+
+function canvasToGeo(x, y) {
+  const lon = (x / MAP_W) * 360 - 180;
+  const lat = 90 - (y / MAP_H) * 180;
+  return { lat, lon };
+}
+
+// Generate points of a spherical circle for drawing undistorted geodesics
+function getGeodesicCircleCoords(centerLat, centerLon, radiusKm, steps = 96) {
+  const coords = [];
+  const dRad = radiusKm / EARTH_RADIUS_KM;
+  const lat1 = toRad(centerLat);
+  const lon1 = toRad(centerLon);
+
+  for (let i = 0; i <= steps; i++) {
+    const bearing = (i / steps) * 2 * Math.PI;
+    const lat2 = Math.asin(
+      Math.sin(lat1) * Math.cos(dRad) +
+      Math.cos(lat1) * Math.sin(dRad) * Math.cos(bearing)
+    );
+    const lon2 = lon1 + Math.atan2(
+      Math.sin(bearing) * Math.sin(dRad) * Math.cos(lat1),
+      Math.cos(dRad) - Math.sin(lat1) * Math.sin(lat2)
+    );
+    coords.push({
+      lat: toDeg(lat2),
+      lon: ((toDeg(lon2) + 540) % 360) - 180
+    });
+  }
+  return coords;
+}
+
+/* --- 4. EMBEDDED HIGH-PERFORMANCE WORLD VECTOR OUTLINES --- */
+// Compact representative landmass polygons [lat, lon]
+const CONTINENTS = [
+  // North & Central America
+  [[71,-156],[70,-130],[68,-100],[60,-80],[50,-60],[44,-64],[30,-81],[25,-80],[20,-87],[16,-88],[9,-79],[8,-77],[10,-84],[16,-93],[20,-105],[30,-115],[34,-120],[48,-124],[58,-136],[60,-140],[65,-168],[71,-156]],
+  // South America
+  [[12,-72],[8,-60],[4,-51],[-5,-35],[-12,-38],[-23,-42],[-34,-53],[-48,-65],[-55,-68],[-52,-75],[-38,-73],[-18,-70],[-5,-80],[4,-77],[10,-75],[12,-72]],
+  // Eurasia & Africa
+  [[70,28],[71,60],[73,80],[76,110],[72,140],[65,170],[60,165],[55,140],[40,120],[30,122],[22,114],[10,105],[1,104],[8,98],[20,86],[10,76],[25,60],[12,44],[5,50],[-10,40],[-26,32],[-34,18],[-22,14],[-5,12],[5,3],[5,-10],[15,-17],[30,-10],[36,-6],[44,-1],[48,-5],[54,8],[60,6],[65,14],[70,28]],
+  // Mediterranean & Middle East cutout
+  [[31,32],[37,35],[40,26],[44,14],[42,4],[36,0],[32,10],[31,32]],
+  // Great Britain
+  [[58,-5],[58,-2],[52,1],[50,-5],[54,-3],[58,-5]],
+  // Australia
+  [[-12,132],[-15,136],[-12,142],[-24,153],[-37,150],[-38,141],[-32,132],[-35,116],[-22,114],[-15,124],[-12,132]],
+  // Greenland
+  [[83,-30],[81,-18],[76,-20],[60,-44],[65,-53],[78,-69],[82,-60],[83,-30]],
+  // Japan
+  [[45,142],[43,145],[35,140],[34,136],[31,130],[34,131],[38,139],[45,142]],
+  // Indonesia (Sumatra, Java, Borneo, Sulawesi)
+  [[5,96],[-5,106],[-6,104],[0,98],[5,96]],
+  [[-6,106],[-7,108],[-7,114],[-8,114],[-7,106],[-6,106]],
+  [[4,118],[-4,115],[-3,110],[2,109],[4,118]],
+  [[-1,120],[-5,120],[-5,123],[1,125],[-1,120]],
+  // New Zealand
+  [[-35,174],[-38,178],[-41,175],[-38,174],[-35,174]],
+  [[-41,173],[-46,167],[-47,169],[-43,172],[-41,173]],
+  // Madagascar
+  [[-12,49],[-17,50],[-25,47],[-25,44],[-16,44],[-12,49]],
+  // Antarctica simplified
+  [[-64,-60],[-68,-30],[-70,30],[-68,90],[-65,140],[-70,170],[-78,-170],[-72,-100],[-64,-60]]
+];
+
+/* --- 5. GAME STATE & DOM --- */
+const canvas = document.getElementById("mapCanvas");
+const ctx = canvas.getContext("2d");
+
+const valPlayer = document.getElementById("val-player");
+const valOptimal = document.getElementById("val-optimal");
+const valPct = document.getElementById("val-pct");
+const toast = document.getElementById("result-toast");
+const toastTitle = document.getElementById("toast-title");
+const toastSub = document.getElementById("toast-sub");
+const capturedList = document.getElementById("captured-list");
+const capturedCount = document.getElementById("captured-count");
+const btnToggleOpt = document.getElementById("btn-toggle-optimal");
+const btnJumpOpt = document.getElementById("btn-jump-optimal");
+const btnReset = document.getElementById("btn-reset");
+
+let playerCircle = null; // { lat, lon, radiusKm: 500, count: 0, items: [] }
+let hoverPos = null;    // { x, y, lat, lon }
+let showOptimal = true;
+let pulseTimer = 0;
+
+// Initialize optimal score count based strictly on the embedded dataset
+function evaluateCircle(centerLat, centerLon, radiusKm = 500) {
+  const captured = [];
+  let score = 0;
+  for (const v of VOLCANOES) {
+    const d = haversineDist(centerLat, centerLon, v[0], v[1]);
+    if (d <= radiusKm) {
+      captured.push({ lat: v[0], lon: v[1], weight: v[2], name: v[3], region: v[4], dist: d });
+      score += v[2];
+    }
+  }
+  captured.sort((a, b) => a.dist - b.dist);
+  return { score, captured };
+}
+
+// Recalculate optimal count from data
+const optEval = evaluateCircle(OPTIMAL.lat, OPTIMAL.lon, OPTIMAL.radiusKm);
+OPTIMAL.count = optEval.score;
+valOptimal.innerText = OPTIMAL.count;
+
+/* --- 6. RENDERING PIPELINE --- */
+function drawGeodesicPath(coords, strokeColor, fillColor, lineWidth = 2, isDashed = false) {
+  if (coords.length === 0) return;
+  ctx.save();
+  ctx.strokeStyle = strokeColor;
+  ctx.fillStyle = fillColor;
+  ctx.lineWidth = lineWidth;
+  if (isDashed) ctx.setLineDash([6, 6]);
+
+  // Handle anti-meridian wraps gracefully
+  const segments = [[]];
+  let currentSeg = segments[0];
+
+  for (let i = 0; i < coords.length; i++) {
+    const pt = geoToCanvas(coords[i].lat, coords[i].lon);
+    if (currentSeg.length > 0) {
+      const prev = currentSeg[currentSeg.length - 1];
+      if (Math.abs(pt.x - prev.x) > MAP_W / 2) {
+        // Discontinuity crossing longitude boundary
+        currentSeg = [];
+        segments.push(currentSeg);
+      }
+    }
+    currentSeg.push(pt);
+  }
+
+  for (const seg of segments) {
+    if (seg.length === 0) continue;
+    ctx.beginPath();
+    ctx.moveTo(seg[0].x, seg[0].y);
+    for (let i = 1; i < seg.length; i++) {
+      ctx.lineTo(seg[i].x, seg[i].y);
+    }
+    if (fillColor && segments.length === 1) {
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function render() {
+  ctx.clearRect(0, 0, MAP_W, MAP_H);
+
+  // Background: Deep Ocean Space
+  ctx.fillStyle = "#090f19";
+  ctx.fillRect(0, 0, MAP_W, MAP_H);
+
+  // Subtle coordinate grid (every 30 degrees)
+  ctx.strokeStyle = "#131f30";
+  ctx.lineWidth = 1;
+  ctx.setLineDash([]);
+  for (let lat = -60; lat <= 80; lat += 30) {
+    const y = ((90 - lat) / 180) * MAP_H;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(MAP_W, y);
+    ctx.stroke();
+  }
+  for (let lon = -150; lon <= 180; lon += 30) {
+    const x = ((lon + 180) / 360) * MAP_W;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, MAP_H);
+    ctx.stroke();
+  }
+
+  // Draw Continents
+  ctx.fillStyle = "#15202f";
+  ctx.strokeStyle = "#253b57";
+  ctx.lineWidth = 1.2;
+  for (const poly of CONTINENTS) {
+    ctx.beginPath();
+    for (let i = 0; i < poly.length; i++) {
+      const pt = geoToCanvas(poly[i][0], poly[i][1]);
+      if (i === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Draw Optimal Lasso Circle
+  if (showOptimal) {
+    const optCoords = getGeodesicCircleCoords(OPTIMAL.lat, OPTIMAL.lon, OPTIMAL.radiusKm);
+    drawGeodesicPath(optCoords, "#ffb700", "rgba(255, 183, 0, 0.08)", 2.5, true);
+
+    // Marker at optimal center
+    const optPt = geoToCanvas(OPTIMAL.lat, OPTIMAL.lon);
+    ctx.fillStyle = "#ffb700";
+    ctx.beginPath();
+    ctx.arc(optPt.x, optPt.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Draw Hover preview circle if player hasn't locked or is aiming
+  if (hoverPos) {
+    const hoverCoords = getGeodesicCircleCoords(hoverPos.lat, hoverPos.lon, 500);
+    drawGeodesicPath(hoverCoords, "rgba(0, 229, 255, 0.4)", "rgba(0, 229, 255, 0.04)", 1.5, true);
+  }
+
+  // Draw Player's Placed Lasso Circle
+  if (playerCircle) {
+    const pulse = Math.sin(pulseTimer) * 0.04 + 0.12;
+    const playerCoords = getGeodesicCircleCoords(playerCircle.lat, playerCircle.lon, playerCircle.radiusKm);
+    drawGeodesicPath(playerCoords, "#00e5ff", `rgba(0, 229, 255, ${pulse})`, 2.5, false);
+
+    // Center Cross
+    const centerPt = geoToCanvas(playerCircle.lat, playerCircle.lon);
+    ctx.strokeStyle = "#00e5ff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(centerPt.x, centerPt.y, 4, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+
+  // Draw Volcanoes
+  for (const v of VOLCANOES) {
+    const pt = geoToCanvas(v[0], v[1]);
+    let isEnclosed = false;
+
+    if (playerCircle) {
+      if (haversineDist(playerCircle.lat, playerCircle.lon, v[0], v[1]) <= playerCircle.radiusKm) {
+        isEnclosed = true;
+      }
+    }
+
+    ctx.beginPath();
+    if (isEnclosed) {
+      // Glow effect for captured volcanoes
+      ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#00ffff";
+      ctx.shadowColor = "#00ffff";
+      ctx.shadowBlur = 10;
+      ctx.fill();
+      ctx.shadowBlur = 0; // reset
+    } else {
+      ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#ff4800";
+      ctx.shadowColor = "#ff2200";
+      ctx.shadowBlur = 4;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  pulseTimer += 0.05;
+  requestAnimationFrame(render);
+}
+
+/* --- 7. INTERACTION & GAME LOGIC --- */
+function placeLasso(lat, lon) {
+  const result = evaluateCircle(lat, lon, 500);
+  playerCircle = {
+    lat,
+    lon,
+    radiusKm: 500,
+    count: result.score,
+    items: result.captured
+  };
+
+  // Update HUD
+  valPlayer.innerText = playerCircle.count;
+  const efficiency = Math.round((playerCircle.count / OPTIMAL.count) * 100);
+  valPct.innerText = `${efficiency}%`;
+
+  // Update Captured List panel
+  capturedCount.innerText = playerCircle.count;
+  if (result.captured.length === 0) {
+    capturedList.innerHTML = `<div style="color:#607387; text-align:center; margin-top:20px;">0 volcanoes captured within 500km. Try volcanic arcs!</div>`;
+  } else {
+    capturedList.innerHTML = result.captured.map(v => `
+      <div class="cap-row">
+        <span><strong>${v.name}</strong> <small style="color:#6a829e">(${v.region})</small></span>
+        <span style="font-family:monospace; color:#00e5ff">${Math.round(v.dist)}km</span>
+      </div>
+    `).join("");
+  }
+
+  // Toast Feedback
+  toastTitle.innerText = `${playerCircle.count} Holocene Volcanoes Enclosed!`;
+  if (playerCircle.count >= OPTIMAL.count) {
+    toastTitle.innerText = `GLOBAL OPTIMAL MATCHED! (${playerCircle.count} Volcanoes)`;
+    toastTitle.style.color = "#ffb700";
+    toastSub.innerText = `Incredible! You matched the densest 500km circle on Earth: ${OPTIMAL.region}`;
+  } else if (playerCircle.count >= 30) {
+    toastTitle.style.color = "#00e5ff";
+    toastSub.innerText = `Outstanding! You discovered a prime tectonic cluster (${efficiency}% of global optimal).`;
+  } else if (playerCircle.count > 0) {
+    toastTitle.style.color = "#00e5ff";
+    toastSub.innerText = `Good find (${efficiency}% of optimal). Can you find the 46-volcano cluster in SE Asia?`;
+  } else {
+    toastTitle.style.color = "#ff4800";
+    toastSub.innerText = `Ocean or intraplate zone. Target the Pacific Ring of Fire!`;
+  }
+  toast.classList.remove("hidden");
+  setTimeout(() => toast.classList.add("hidden"), 4000);
+}
+
+// Canvas Mouse Events
+canvas.addEventListener("mousemove", (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (MAP_W / rect.width);
+  const y = (e.clientY - rect.top) * (MAP_H / rect.height);
+  const geo = canvasToGeo(x, y);
+  hoverPos = { x, y, lat: geo.lat, lon: geo.lon };
+});
+
+canvas.addEventListener("mouseleave", () => {
+  hoverPos = null;
+});
+
+canvas.addEventListener("click", (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (MAP_W / rect.width);
+  const y = (e.clientY - rect.top) * (MAP_H / rect.height);
+  const geo = canvasToGeo(x, y);
+  placeLasso(geo.lat, geo.lon);
+});
+
+// UI Buttons
+btnToggleOpt.addEventListener("click", () => {
+  showOptimal = !showOptimal;
+  btnToggleOpt.classList.toggle("active", showOptimal);
+  btnToggleOpt.innerText = showOptimal ? "Optimal: Shown" : "Optimal: Hidden";
+});
+
+btnJumpOpt.addEventListener("click", () => {
+  placeLasso(OPTIMAL.lat, OPTIMAL.lon);
+  toastTitle.innerText = `Global Optimal: ${OPTIMAL.count} Volcanoes`;
+  toastTitle.style.color = "#ffb700";
+  toastSub.innerText = `${OPTIMAL.region} — The densest Holocene volcanic belt on Earth.`;

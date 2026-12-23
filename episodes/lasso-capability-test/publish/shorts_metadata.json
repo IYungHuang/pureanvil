@@ -1,0 +1,16 @@
+{
+  "title": "AI 寫地理遊戲直接偏 8000 公里！6 錯 vs 0 錯實測差在哪？ #Shorts｜PureAnvil EP.13",
+  "description": "同一道史密森尼火山題、同一個模型：\n❌ Group A 一句話盲抽：硬背座標寫到截斷黑畫面，冠軍算偏 8,082 km，連爆 6 錯！\n✅ Group B 照《Lasso》配方：餵真實公開資料集＋離線預計算＋球面驗證，精準鎖定堪察加 64 座，0 錯誤！\n\n原作實機：https://lasso.earth/\n完整 4 分鐘原始碼拆解請點關聯長片！\n\n#PureAnvil #AI實測 #Claude #Lasso #AI工作流 #Shorts",
+  "tags": [
+    "PureAnvil",
+    "Shorts",
+    "AI實測",
+    "Lasso",
+    "Claude",
+    "AI幻覺",
+    "AI開發"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-Hant",
+  "privacyStatus": "unlisted"
+}

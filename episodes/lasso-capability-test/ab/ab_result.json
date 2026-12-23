@@ -1,0 +1,55 @@
+{
+  "testedAt": "2026-12-23T02:50:37.783Z",
+  "model": "gemini-3.8-flash",
+  "groundTruth": {
+    "source": "lasso.earth / Smithsonian GVP",
+    "entries": 946,
+    "totalWeight": 958,
+    "best": 64,
+    "centre": [
+      54.7,
+      156.5
+    ],
+    "region": "Kamchatka"
+  },
+  "groupA": {
+    "htmlChars": 29821,
+    "hasClosingHtmlTag": false,
+    "leakedMarkdownFence": true,
+    "errors": [
+      "Output truncated before </html> while trying to inline volcano coordinates",
+      "Unclosed markdown fence rendered verbatim on page",
+      "Claimed global optimal count 46 != real Smithsonian optimal 64",
+      "Claimed spot (Java Volcanic Arc, Indonesia) only catches 32 on real Smithsonian data (real best: 64 at Kamchatka)",
+      "Self-contradiction: claimed 46 but own coords inside 500km = 3",
+      "Main <script> tag never closed -> blank canvas runtime failure"
+    ],
+    "claimedOptimal": {
+      "lat": -7.54,
+      "lon": 111.45,
+      "radiusKm": 500,
+      "count": 46,
+      "region": "Java Volcanic Arc, Indonesia"
+    },
+    "extractedCoordRows": 161,
+    "selfHaversineCount": 3,
+    "realDatasetCountAtClaimedSpot": 32,
+    "distKmFromRealOptimal": 8082,
+    "closedScriptCount": 0
+  },
+  "groupB": {
+    "htmlChars": 35896,
+    "hasClosingHtmlTag": true,
+    "closedScriptCount": 2,
+    "jsSyntaxValid": true,
+    "entries": 946,
+    "totalWeight": 958,
+    "precomputedOptimal": {
+      "lat": 54,
+      "lon": 159.6,
+      "count": 64
+    },
+    "matchesLassoBest64": true,
+    "errors": []
+  }
+}

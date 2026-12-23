@@ -1,0 +1,125 @@
+{
+  "longEndSec": 307.99,
+  "segments": [
+    {
+      "id": "01_cold_open",
+      "gapAfter": 0.35,
+      "text": "我前陣子心血來潮，叫 AI 一句話幫我寫一個 3D 地球套索小遊戲，結果畫面一開直接全黑，連語法標籤都漏在網頁最上面，還把全球火山最密集的地方算錯了八千公里。但我在 Hacker News 上滑到一個叫 Lasso 的每日地圖遊戲，作者一樣是跟 Claude 合作寫的，首頁七百三十二 KB 卻穩穩塞進一百九十四道全球題目，點下去秒算分數完全不卡。差別到底在哪？今天我們不猜，直接開它的原始碼跟做一組真實 A/B 實測給你看。",
+      "wavPath": "audio_norm/01_cold_open.wav",
+      "durationSec": 33.8,
+      "startSec": 0.25,
+      "endSec": 34.05,
+      "sceneEndSec": 34.4
+    },
+    {
+      "id": "02_thesis_promise",
+      "gapAfter": 0.45,
+      "text": "很多人以為用 AI 做應用，靠一句神提示詞就能一次穩出成品。其實我以前也這樣踩過坑。Lasso 這件作品最值得學的地方，不是作者有多神，而是他把 AI 最容易翻車的「資料與計算」抽出來，改成「公開資料集加離線預計算加前端純靜態驗證」。接下來三分鐘，我會先拆它做對的兩個結構決策，再誠實點出三個實務代價，最後用同一道火山題跑真實 A/B 對照，讓你把這套把下限鎖死的方法直接帶走。",
+      "wavPath": "audio_norm/02_thesis_promise.wav",
+      "durationSec": 31.62,
+      "startSec": 34.4,
+      "endSec": 66.02,
+      "sceneEndSec": 66.47
+    },
+    {
+      "id": "03_accept_precompute",
+      "gapAfter": 0.45,
+      "text": "第一個讓我眼前一亮的設計，是它根本不讓瀏覽器或 AI 臨場猜答案。我直接把 lasso.earth 的首頁原始碼拉下來驗，七十四萬九千多個位元組裡面，內嵌了一百九十四道題目，涵蓋六十九個公開資料集，從史密森尼全球火山計畫到 Natural Earth 都有。更關鍵的是，每一道題都已經在離線階段把全球最佳解 best 跟中心經緯度算好寫死。我拿火山題的真實 JSON 自己寫球面距離驗證，堪察加半島半徑五百公里內確實剛好六十四座，一顆不差。",
+      "wavPath": "audio_norm/03_accept_precompute.wav",
+      "durationSec": 31.7,
+      "startSec": 66.47,
+      "endSec": 98.17,
+      "sceneEndSec": 98.62
+    },
+    {
+      "id": "04_accept_arch",
+      "gapAfter": 0.45,
+      "text": "第二個很聰明的決策，是它用極簡靜態架構避開高昂維運，還多加了一道反常識的資料體檢。前端只靠自託管的 D3 和 TopoJSON 畫出 3D 正射地球儀，玩家點哪道題才按需下載十幾到一百多 KB 的靜態 JSON，核心遊玩不需登入也不種 Cookie，整站直接丟 Cloudflare Pages。我還在資料裡挖到一個叫 popcorr 的欄位，專門檢查這題是不是只是在考人口密度。火山題相關係數負零點二三，代表它真的有在過濾無聊題目，這點非常紮實。",
+      "wavPath": "audio_norm/04_accept_arch.wav",
+      "durationSec": 36.01,
+      "startSec": 98.62,
+      "endSec": 134.63,
+      "sceneEndSec": 135.08
+    },
+    {
+      "id": "05_critique_limits",
+      "gapAfter": 0.45,
+      "text": "當然，這套做法也有三個很真實的實務代價，拿來參考前得先看清楚。第一，題庫雖然有一百九十四題，但目前只有四十八題附了 Why There 科普卡，另外一百四十六題還沒補齊，寫題解仍是人力跟審查瓶頸。第二，社群流傳它是完全零後端，但我翻原始碼發現其實還有投稿與匿名分布兩個輕量 API，並非零維運。第三，離線清洗資料的腳本沒開源，這代表外部人只能驗證成品數字，沒辦法一鍵重現它的資料管線。",
+      "wavPath": "audio_norm/05_critique_limits.wav",
+      "durationSec": 33.89,
+      "startSec": 135.08,
+      "endSec": 168.97,
+      "sceneEndSec": 169.42
+    },
+    {
+      "id": "06_anvil_audit",
+      "gapAfter": 0.45,
+      "text": "我們幫 Lasso 做個三指標快速體檢。重現度給黃燈：雖然成品透明可驗，但離線清資料的腳本沒公開，想照抄得自己補建資料管線。可控度給綠燈：把真實公開資料跟預計算最佳解綁死，徹底杜絕 AI 臨場編座標。長久度給綠燈：純靜態網頁加開源地理資料，就算明年換一個模型，這套架構照樣跑得穩穩的。",
+      "wavPath": "audio_norm/06_anvil_audit.wav",
+      "durationSec": 28.14,
+      "startSec": 169.42,
+      "endSec": 197.56,
+      "sceneEndSec": 198.01
+    },
+    {
+      "id": "07_ab_group_a",
+      "gapAfter": 0.45,
+      "text": "光用講的不算數，我拿同一道史密森尼火山題，直接叫 Gemini 跑一組真實 A/B 測試。先看 Group A，一句話請它生成單檔火山套索遊戲，不給外部資料也不設驗證。結果它在硬背全球火山座標的時候直接爆字數截斷，連 script 標籤都沒關，畫面一片全黑。硬抽出裡面僅存的一百六十一筆座標來驗，它宣稱全球最佳解在印尼爪哇、框到四十六座，離真實冠軍堪察加足足偏了八千零八十二公里；更扯的是，算它自己的陣列其實只框到三座，總共踩爆六個錯誤。",
+      "wavPath": "audio_norm/07_ab_group_a.wav",
+      "durationSec": 37.44,
+      "startSec": 198.01,
+      "endSec": 235.45,
+      "sceneEndSec": 235.9
+    },
+    {
+      "id": "08_ab_group_b",
+      "gapAfter": 0.5,
+      "text": "再看 Group B，同一個模型，但我照 Lasso 的思路改規格：明確禁止 AI 自己編座標，強制讀入真實的九百四十六筆史密森尼資料，先用確定性腳本離線算出全球最佳解，前端載入再用球面公式即時覆核。結果一次過關，畫面清楚畫出堪察加到日本的火山弧，右上角直接亮出綠燈驗證六十四比九百五十八，零錯誤。模型沒換，差別就只是你有沒有把資料跟算術從 AI 手裡接回程式驗證。",
+      "wavPath": "audio_norm/08_ab_group_b.wav",
+      "durationSec": 33.31,
+      "startSec": 235.9,
+      "endSec": 269.21,
+      "sceneEndSec": 269.71
+    },
+    {
+      "id": "09_takeaways_cta",
+      "gapAfter": 0.5,
+      "text": "把這集濃縮成三個明天就能用的原則：第一，凡是涉及真實數字、座標或排行，永遠餵公開資料集，不讓 AI 靠記憶硬背。第二，把最耗算力或最怕算錯的標準答案改成離線預計算，存成靜態 JSON 就能隨時覆核。第三，上線前一定要有一支獨立驗證腳本幫你抓自相矛盾。你平常叫 AI 處理資料或寫互動工具時，最常在哪一步被它悄悄算錯？留言跟我說，我們下回直接拿你的痛點來實測。",
+      "wavPath": "audio_norm/09_takeaways_cta.wav",
+      "durationSec": 33.48,
+      "startSec": 269.71,
+      "endSec": 303.19,
+      "sceneEndSec": 307.99
+    },
+    {
+      "id": "10_shorts_hook",
+      "gapAfter": 0.35,
+      "text": "一句話叫 AI 寫地球地理小遊戲，結果畫面直接全黑，還把全球火山冠軍算偏八千公里！但同樣用 AI 寫的 Lasso 卻穩塞一百九十四道題，到底差在哪？",
+      "wavPath": "audio_norm/10_shorts_hook.wav",
+      "durationSec": 13.88,
+      "startSec": 0,
+      "endSec": 13.88,
+      "sceneEndSec": 14.23
+    },
+    {
+      "id": "11_shorts_ab",
+      "gapAfter": 0.4,
+      "text": "我拿同一道火山題實測給你看。上面 Group A 盲抽，AI 硬背座標寫到截斷，只擠出一百六十一筆，宣稱爪哇四十六座，驗它自己資料竟然只有三座，連爆六錯。下面 Group B 照 Lasso 架構，改餵真實史密森尼資料加離線預計算，一次精準鎖定堪察加六十四座，零錯誤過關！",
+      "wavPath": "audio_norm/11_shorts_ab.wav",
+      "durationSec": 25.94,
+      "startSec": 0,
+      "endSec": 25.94,
+      "sceneEndSec": 26.34
+    },
+    {
+      "id": "12_shorts_cta",
+      "gapAfter": 0.45,
+      "text": "記住一件事：AI 負責寫工具，真實資料跟算術一定要交給程式預計算加驗證。你遇過 AI 算錯最離譜的數字是什麼？留言聊聊！",
+      "wavPath": "audio_norm/12_shorts_cta.wav",
+      "durationSec": 12.34,
+      "startSec": 0,
+      "endSec": 12.34,
+      "sceneEndSec": 12.79
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "source": "Smithsonian Global Volcanism Program (volcanoes.json)",
+  "entries": 946,
+  "totalWeight": 958,
+  "radiusKm": 500,
+  "optimal": {
+    "lat": 54,
+    "lon": 159.6,
+    "count": 64
+  }
+}

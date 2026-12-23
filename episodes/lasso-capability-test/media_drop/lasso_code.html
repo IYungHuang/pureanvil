@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>
+body{margin:0;width:1920px;height:1080px;background:#070c16;color:#cbd5e1;font-family:'Noto Sans Mono CJK TC',monospace;padding:56px 72px;box-sizing:border-box}
+.hdr{color:#f2b544;font-size:22px;letter-spacing:2px;margin-bottom:24px;border-bottom:1px solid #1e293b;padding-bottom:14px}
+.cols{display:grid;grid-template-columns:1.1fr 0.9fr;gap:36px}
+pre{background:#0b1220;border:1px solid #1e293b;border-radius:12px;padding:24px;font-size:19px;line-height:1.65;overflow:hidden;margin:0}
+.k{color:#38bdf8}.s{color:#a3e635}.n{color:#fbbf24}.c{color:#64748b}.ok{color:#34d399;font-weight:700}
+</style></head><body>
+<div class="hdr">VERIFIED SOURCE INSPECTION // https://lasso.earth/ (749,568 bytes | 194 puzzles | 69 open datasets)</div>
+<div class="cols">
+<pre><span class="c">// Embedded DATA.puzzles[0] from lasso.earth (2026-12-23)</span>
+{
+  <span class="k">"id"</span>: <span class="s">"volcanoes"</span>,
+  <span class="k">"title"</span>: <span class="s">"Volcanoes"</span>,
+  <span class="k">"sub"</span>: <span class="s">"Volcanoes that have erupted in the last 12,000 years"</span>,
+  <span class="k">"r"</span>: <span class="n">500</span>,
+  <span class="k">"src"</span>: <span class="s">"Smithsonian Global Volcanism Program"</span>,
+  <span class="k">"best"</span>: <span class="n">64</span>,
+  <span class="k">"centre"</span>: [<span class="n">54.7</span>, <span class="n">156.5</span>],
+  <span class="k">"total"</span>: <span class="n">958</span>,
+  <span class="k">"popcorr"</span>: <span class="n">-0.23</span>,
+  <span class="k">"why"</span>: <span class="s">"Kamchatka sits where the Pacific plate slides..."</span>
+}</pre>
+<pre><span class="c">// Independent Haversine Audit on p/volcanoes.json</span>
+<span class="k">const</span> R_EARTH = <span class="n">6371</span>;
+<span class="k">const</span> v = JSON.parse(read(<span class="s">'p/volcanoes.json'</span>));
+<span class="c">// v.pts.length === 946 entries (weighted sum = 958)</span>
+
+<span class="k">let</span> inside = <span class="n">0</span>;
+<span class="k">for</span> (<span class="k">const</span> [lat, lon, w] <span class="k">of</span> v.pts) {
+  <span class="k">if</span> (hav(<span class="n">54.7</span>, <span class="n">156.5</span>, lat, lon) &lt;= <span class="n">500</span>) inside += w;
+}
+
+<span class="ok">✔ VERIFIED: inside === 64 (matches DATA.best = 64)</span>
+<span class="ok">✔ 194 / 194 puzzles have precomputed best + centre</span>
+<span class="ok">✔ 48 / 194 puzzles have "Why there?" science cards</span>
+<span class="ok">✔ Self-hosted d3.min.js + topojson.min.js (0 cookies)</span></pre>
+</div></body></html>

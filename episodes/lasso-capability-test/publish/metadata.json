@@ -1,0 +1,23 @@
+{
+  "title": "一句話叫 AI 寫地理遊戲偏了 8000 公里！拆解《Lasso》732KB 穩塞 194 題的預計算配方｜PureAnvil EP.13",
+  "description": "叫 AI 一句話寫一個 3D 地球套索遊戲，畫面直接全黑還把全球火山冠軍算偏 8,082 公里？\n今天我們不猜測，直接拆解 Hacker News 上用 Claude 打造的每日地圖遊戲《Lasso》（lasso.earth），看看作者 cherryeater29 怎麼靠「真實公開資料集＋離線預計算＋前端純靜態球面驗證」，把 AI 產出的下限穩穩鎖死！\n\n🔎 本集查證與實測重點：\n- 首頁單檔 749,568 bytes（約 732 KB），內嵌 194 道預計算題目、橫跨 69 個公開資料集\n- 獨立 Haversine 球面公式覆核 Smithsonian 火山資料（946 筆／權重 958），堪察加半島 500km 內剛好 64 座，一顆不差\n- 隱藏亮點：popcorr 人口密度相關係數體檢，避開「每題都在考人口分布」陷阱\n- 真實 A/B 實測（Gemini 3.8 Flash）：Group A 一句話盲抽 6 項錯誤（截斷黑畫面、偏 8,082 km、自相矛盾 46 vs 3）vs Group B 結構化規格＋真實資料集 0 錯誤一次過關\n\n🔗 原作與資料來源：\n- Lasso 線上實機：https://lasso.earth/\n- Show HN 原串（含作者 AI 揭露）：https://news.ycombinator.com/item?id=50904236\n\n💬 留言互動：\n你平常叫 AI 處理資料或寫互動工具時，最常在哪一步被它悄悄算錯？留言跟我說，下回直接拿你的痛點來實測！\n\n#PureAnvil #純AI實測室 #Claude #AI開發 #Lasso #D3js #預計算 #AI工作流",
+  "tags": [
+    "PureAnvil",
+    "純AI實測室",
+    "Lasso",
+    "lasso.earth",
+    "Claude",
+    "AI 開發",
+    "AI 工作流",
+    "D3.js",
+    "TopoJSON",
+    "地理遊戲",
+    "AI 實測",
+    "預計算",
+    "AI 幻覺",
+    "Cloudflare Pages"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-Hant",
+  "privacyStatus": "unlisted"
+}

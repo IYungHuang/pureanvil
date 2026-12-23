@@ -118,6 +118,11 @@ python3 .agents/skills/pureanvil-video-producer/scripts/asr_check.py <workdir>
      2. **`crt-runtime.js` `zoom` 語法防呆（必查）**：**嚴禁寫成陣列 `zoom: [1.01, 1.08]`**（runtime 只讀物件，陣列會讓 `from/to` 變 `undefined` 而在 `0.18s` 後凍結不動！）。一律使用物件格式：**`zoom: { from: 1.01, to: 1.09, at: 0, dur: <該鏡頭秒數>, focus: [fx, fy] }`**，讓每個鏡頭從頭到尾平滑推進；使用 `seq` 動態序列時須確認 `d <= (frameCount - 1) / seqFps`（runtime 不自動循環）。
      3. **渲染前預檢（Pre-render Gate）**：啟動渲染前必查三項——(a) `media` 切換數達標；(b) 所有 `zoom` 皆為 `{ from, to, at, dur, focus }` 物件；(c) CSS 卡片底色透明度 `<= 0.75`。任一項未過不得開渲。
      4. **異源片段拼接鐵律**：長片含靜音試映窗或不同來源影片時，**禁止 `concat -c:v copy -c:a copy`**（易觸發 AAC 解碼錯誤）；一律用 `filter_complex` 統一 `fps=30,scale=1920:1080:flags=lanczos,format=yuv420p,setsar=1` 與 `aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo` 後 `concat=n=K:v=1:a=1`。
+     5. **`mixBgmWithDucking` 單次終混鐵律（2026-12-24 固化）**：`mix_bgm.mjs` 會在尾端附加約 5.4 秒片尾獨奏靜止畫面；分段渲染時中繼段落（`part_01..part_N`）**嚴禁單獨呼叫 `mixBgmWithDucking`**（會造成每段銜接處凍結 5 秒！），一律先無 BGM `filter_complex concat` 拼成全片後，**只在最後對全片呼叫一次 `mixBgmWithDucking`**（搭配二維陣列 `muteWindows: [[s, e], ...]` 在片頭與原音試映窗靜音 BGM）。
+     6. **多段拼接進度條連續鐵律（2026-12-24 固化）**：分段渲染長片前必先精算全片總長與各段 `progressOffset`，寫入 `scene.progressOffset` 與 `scene.progressTotal`，確保底部熔岩進度條與史萊姆從 `0% → 100%` 連續前進、絕不中途歸零。
+     7. **片頭預設一律用 8-bit 小鐵匠 CRT 版（`--style crt`，2026-12-24 固化）**：除非使用者明確要求 `classic`，所有集數（不分單雙號）一律使用 `--style crt`。
+     8. **外語原音試映必配中英雙語字幕（2026-12-24 固化）**：引用外語原片試映段時，必疊加繁體中文＋原文雙語字幕（高對比深底條，位於安全區底部；本機 `ffmpeg` 無 `drawtext` 時以 Headless Chrome 輸出透明 PNG 疊圖）。
+     9. **動態剪接呼吸感＋英文不斷字（2026-12-24 固化）**：講解段優先採 15fps 動態 `seq`，毛玻璃字卡每段只出現 **5–8 秒**讓全螢幕畫面呼吸；字幕切行必避開英文字母中間（禁止把 `NPC` 切成 `PC`）。
    - **2.1 像素主理人＋熔爐火花史萊姆（預設常駐）**：
      - Comms Box 頭像必須依口播情緒主動切換 18 款表情（尤其善用 2.1 新增的 `glasses_glint` 推眼鏡破案、`facepalm` 扶額吐槽、`sip_coffee` 淡定看 A 組翻車、`alert_red` 紅光警報、`laugh` 大笑、`thumbs_up` 片尾比讚），禁止整集只停在 `idle/talk`。
      - **🔥 熔爐火花史萊姆**（`R.slimeCompanion` 與 `R.slimeProgress`，`crt-components.js` 預設雙軌啟用）：Comms Box 框頂史萊姆隨紅黃綠燈變色彈跳；同時粗像素史萊姆沿底部／頂部熔岩進度條從 `0% → 100%` 一路跟跑（`slime_hop` / `slime_dash` / `slime_celebrate`）。

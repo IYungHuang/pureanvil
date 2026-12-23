@@ -14,7 +14,7 @@
 | **3. 三平台寫稿** | Grok bot | YouTube（4–5 分鐘）、Shorts（40–55 秒）、Threads 串文 | 套用 `pureanvil-editorial`，不寫八股 |
 | **4. `Puck` 配音** | Grok bot | `audio_raw/*.wav`＋`timeline.json`＋`timeline_shorts.json` | 音檔直接沿用，本地免重配 |
 | **5. 實機動態 B-roll** | **本地 Mac** | 真實有畫面 Chrome 錄製 10+ 截圖與 1–2 段動態序列 | 避免靜態圖呆板、避開 Linux 軟體算圖失真 |
-| **6. 漫畫衝擊封面** | **本地 Mac** | 集中線＋45° 網點＋鋸齒框＋四角色輪換 | 套用 `pureanvil-manga-thumbnails` |
+| **6. 封面設計** | **本地 Mac** | 依題材自由挑選風格（電影海報、純實機對比、極簡紀錄片、漫畫衝擊或角色插畫皆可，不綁死固定角色） | 衝擊漫畫風可參考 `pureanvil-manga-thumbnails` |
 | **7. 正式混音渲染** | **本地 Mac** | 2.1 CRT 毛玻璃舞台＋正式 `youtube-bgm.m4a`＋抽幀驗收 | 確保無黑框、無程式碼畫面、無 `undefined` |
 | **8. 編號與上架** | **本地 Mac** | 統一編 `EP.XX`、Publish Pack、`--dry-run`、排程上傳 | 防止撞號、保護 `.secrets/` 憑證 |
 
@@ -92,6 +92,6 @@ episodes/draft-<slug>/ 目錄下。
 
 1. **挑檔**：`git fetch origin draft-<slug>`，只用 `git show` 把文字檔、`ab/`、`audio_raw/*.wav` 抓進 `episodes/epXX-<slug>/`，並修正 `timeline.json` 內的 `wavPath`。
 2. **補實機動態 B-roll**：用真實有畫面 Chrome 抓 8–10 張不同角度截圖＋1–2 段 50 幀動態序列（無程式碼畫面）。
-3. **做漫畫風封面**：依 `pureanvil-manga-thumbnails` 呼叫 `/skill-res/manga-fx.js`（集中線＋45° 網點＋鋸齒框），並輪換 **三隻小史萊姆／鐵錘君／鐵砧君／小鐵匠**。
+3. **設計封面**：依題材調性自由挑選風格——電影海報、純實機對比、極簡紀錄片、漫畫衝擊風（可選用 `/skill-res/manga-fx.js` 與角色貼紙，**不綁死固定角色**）皆可，確保 3 秒內看懂衝突或主題。
 4. **渲染＋抽幀**：套用正式 `docs/assets/audio/youtube-bgm.m4a`、`filter_complex concat` 統一 `30fps / 48kHz stereo`、跑 Pre-render Gate、抽幀目視確認無黑框與 `undefined`。
 5. **上架與清理**：產出 `docs/publish/epXX-<slug>/metadata.json`＋`--dry-run`→ 確認排程上傳 → 刪除遠端暫存分支 `draft-<slug>` 保持 repo 輕盈。

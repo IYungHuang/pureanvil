@@ -87,3 +87,7 @@
 | `u/bloknayrb` | Tandem | Reddit / GitHub | 待查證 | Claude Code 打造 1.0 桌面 Markdown 編輯器，MCP 頁邊空白非破壞式審稿 |
 | Daniił Vołkaŭ（YT `@DaniilVolkau` / X `@machina9000`） | Before September Rain Forgets Us | YouTube / X / Curious Refuge | 待留言 | **Top 1 推薦**：12 集 AI 黑色喜劇影集，英文提問已備妥（GPT Image 2.6 + Seedance 2.5 跨 12 集角色／服裝一致性與英語對白節奏管理） |
 | Brandon Vietti | Innocence Lost | Curious Refuge | 待查證 | 11 月 Membership Build 冠軍，90 秒暗黑反轉童話（配方未公開） |
+
+## 📌 自製實測選題（2026-12-23）
+- **100KB 夜市撈金魚**：AI 一句話 vs 給裁判（Gemini／Claude 各一輪）。企劃見 [goldfish-100kb.md](plans/goldfish-100kb.md)。排在旗艦合集之後。
+- **開源免費模型 vs 付費頂規 AI（30 秒短片）**：Colab Ultra 跑開源模型，方案 A／B 待定；需先做可行性測試。

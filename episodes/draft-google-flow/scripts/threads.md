@@ -9,7 +9,7 @@
 
 3/ 嘗試錯誤也看得到：教堂那段的青色光線會晃、手指輪廓黏在一起；監視器畫面的時間碼會抖、紙箱上的「2」會晃。看得見哪裡不穩，才知道下一輪改什麼。
 
-4/ 音樂這邊有四首我生成的歌：日文的〈君の残響〉、韓文的〈하늘 너머 너에게〉，還有沒有歌詞的 Abyssal Void、Deepened Sub-Bass Heartbeat。順帶說清楚：Google Flow 本身做影片和圖片；做獨立歌曲的是同一個系列裡的 Google Flow Music。
+4/ 音樂這邊有四首我在 Flow 平台生成的歌：日文的〈君の残響〉、韓文的〈하늘 너머 너에게〉，還有沒有歌詞的 Abyssal Void、Deepened Sub-Bass Heartbeat。順帶說清楚：Google Flow 本身做影片和圖片；做獨立歌曲的是同一個系列裡的 Google Flow Music。
 
 5/ 遊戲這次我沒有作品，只把它當成這個循環可以延伸的方向。你會先從哪一種風格開始？
 

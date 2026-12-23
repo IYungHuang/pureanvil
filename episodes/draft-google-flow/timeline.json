@@ -1,8 +1,8 @@
 {
   "note": "初版配音時間表，依 audio_raw 實際秒數計算；本地可在段落之間插入原始素材片段，時間需重新順延。",
   "leadInSec": 0.25,
-  "voiceTotalSec": 242.66,
-  "longEndSec": 250.81,
+  "voiceTotalSec": 240.78,
+  "longEndSec": 248.63,
   "segments": [
     {
       "id": "01_cold_open",
@@ -117,12 +117,12 @@
     {
       "id": "12_flow_music",
       "gapAfter": 0.45,
-      "text": "要做獨立的完整歌曲，是同一個 Google Flow 系列裡的另一個產品，Google Flow Music。這四首歌當初用哪個工具生成，我還沒確認，所以只說是我生成的歌。",
+      "text": "這四首歌，也都是在 Flow 平台上生成的。要做獨立的完整歌曲，可以用同一個 Flow 平台系列裡的 Google Flow Music。",
       "wavPath": "audio_raw/12_flow_music.wav",
-      "durationSec": 10.86,
+      "durationSec": 8.98,
       "startSec": 127.26,
-      "endSec": 138.12,
-      "sceneEndSec": 138.57
+      "endSec": 136.24,
+      "sceneEndSec": 136.69
     },
     {
       "id": "13_jp_song",
@@ -130,9 +130,9 @@
       "text": "日文的〈君の残響〉，附的歌詞寫著：次元の壁を越えて会いたい，想越過次元的牆見到你。歌詞前的段落標記有 Verse、Chorus、Bridge，主歌、副歌、橋段這些名詞因此變得具體。",
       "wavPath": "audio_raw/13_jp_song.wav",
       "durationSec": 16.32,
-      "startSec": 138.57,
-      "endSec": 154.89,
-      "sceneEndSec": 155.24
+      "startSec": 136.69,
+      "endSec": 153.01,
+      "sceneEndSec": 153.36
     },
     {
       "id": "14_kr_song",
@@ -140,9 +140,9 @@
       "text": "韓文的〈하늘 너머 너에게〉開頭用「啦啦啦」哼唱，主題和日文那首很接近，都在找對方的聲音。檔案沒寫兩首的關係，我把它看成同一個方向換一種語言再做一次。",
       "wavPath": "audio_raw/14_kr_song.wav",
       "durationSec": 11.05,
-      "startSec": 155.24,
-      "endSec": 166.29,
-      "sceneEndSec": 166.64
+      "startSec": 153.36,
+      "endSec": 164.41,
+      "sceneEndSec": 164.76
     },
     {
       "id": "15_ambient_songs",
@@ -150,9 +150,9 @@
       "text": "另外兩首，Abyssal Void 和 Deepened Sub-Bass Heartbeat，都沒有歌詞。從有人聲換到沒有歌詞，又是一輪，曲風、人聲這些說法是做出來之後才用得到。",
       "wavPath": "audio_raw/15_ambient_songs.wav",
       "durationSec": 13.14,
-      "startSec": 166.64,
-      "endSec": 179.78,
-      "sceneEndSec": 180.23
+      "startSec": 164.76,
+      "endSec": 177.9,
+      "sceneEndSec": 178.35
     },
     {
       "id": "16_spiral_games",
@@ -160,9 +160,9 @@
       "text": "循環再走一遍：小成果帶出名詞，名詞讓我想補知識，知識告訴我下次試什麼，試完又得到更清楚的小成果。遊戲這次我沒有作品，只把它當成這個循環可以延伸的方向。",
       "wavPath": "audio_raw/16_spiral_games.wav",
       "durationSec": 17.46,
-      "startSec": 180.23,
-      "endSec": 197.69,
-      "sceneEndSec": 198.14
+      "startSec": 178.35,
+      "endSec": 195.81,
+      "sceneEndSec": 196.26
     },
     {
       "id": "17_anvil_audit",
@@ -170,9 +170,9 @@
       "text": "用鐵砧三指標看這組素材。重現度黃燈：只有成品，沒有當時的提示詞和生成紀錄。可控度黃燈：風格差很多，但手指、時間碼能不能只改局部，這次沒有示範。長久度黃燈：畫面穩不穩，還是看當下的生成模型。",
       "wavPath": "audio_raw/17_anvil_audit.wav",
       "durationSec": 19.68,
-      "startSec": 198.14,
-      "endSec": 217.82,
-      "sceneEndSec": 218.27
+      "startSec": 196.26,
+      "endSec": 215.94,
+      "sceneEndSec": 216.39
     },
     {
       "id": "18_three_steps",
@@ -180,9 +180,9 @@
       "text": "就算你不寫程式，也能照這個循環走三步。第一步，先做出一個小成果，一段幾秒的動畫或一首歌。第二步，把看到的東西記成名詞，像推鏡頭、時間碼、副歌，再去弄懂。第三步，挑一個瑕疵再試一次，看下一個成果有沒有比較穩。",
       "wavPath": "audio_raw/18_three_steps.wav",
       "durationSec": 18.49,
-      "startSec": 218.27,
-      "endSec": 236.76,
-      "sceneEndSec": 237.11
+      "startSec": 216.39,
+      "endSec": 234.88,
+      "sceneEndSec": 235.23
     },
     {
       "id": "19_closing_question",
@@ -190,9 +190,9 @@
       "text": "對我來說，Google Flow 好玩的地方，是每次小成果都讓我看見下一個可以學的東西。你會想先從哪一種開始：哥德教堂、太空剪影、監視器畫面，還是一首歌？",
       "wavPath": "audio_raw/19_closing_question.wav",
       "durationSec": 12.9,
-      "startSec": 237.11,
-      "endSec": 250.01,
-      "sceneEndSec": 250.51
+      "startSec": 235.23,
+      "endSec": 248.13,
+      "sceneEndSec": 248.63
     }
   ]
 }

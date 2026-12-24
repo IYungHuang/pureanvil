@@ -103,3 +103,4 @@
 ## 📌 自製實測選題（2026-12-23）
 - **EP.18 100KB 夜市撈金魚**：同規格 7 條條件（Gemini 一次交卷 vs 機器裁判＋Claude 隔離看截圖連開 10 槍修 1 輪）。**已上傳排程公開（2026-12-26 21:00）**：長片 https://youtu.be/PmgJcmzbqMY ／ Shorts https://youtu.be/VuJ_kGEUZj4。企劃見 [goldfish-100kb.md](plans/goldfish-100kb.md)。
 - **開源免費模型 vs 付費頂規 AI（30 秒短片）**：Colab Ultra 跑開源模型，方案 A／B 待定；需先做可行性測試。
+- **過度主動的 AI 如何縮減人類意識判斷能力（2026-12-24 收錄材料）**：整理自 [Gemini Canvas 分享頁](https://share.gemini.google/VNOrsbFFua1U)（原檔已存 [proactive-ai-judgment-source.html](plans/assets/proactive-ai-judgment-source.html)），涵蓋五階段退化機制、PNAS/Anthropic/Wharton/Lancet/MIT/Purdue 實證、UX 與判斷力悖論及 5 大防禦法則；可串聯 EP.24 大腸鏡與 AI Harness 系列。**開拍前須逐篇事實查核連結與數據**。材料見 [proactive-ai-judgment-erosion.md](plans/proactive-ai-judgment-erosion.md)。

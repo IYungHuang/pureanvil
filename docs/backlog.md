@@ -104,3 +104,9 @@
 - **EP.18 100KB 夜市撈金魚**：同規格 7 條條件（Gemini 一次交卷 vs 機器裁判＋Claude 隔離看截圖連開 10 槍修 1 輪）。**已上傳排程公開（2026-12-26 21:00）**：長片 https://youtu.be/PmgJcmzbqMY ／ Shorts https://youtu.be/VuJ_kGEUZj4。企劃見 [goldfish-100kb.md](plans/goldfish-100kb.md)。
 - **開源免費模型 vs 付費頂規 AI（30 秒短片）**：Colab Ultra 跑開源模型，方案 A／B 待定；需先做可行性測試。
 - **過度主動的 AI 如何縮減人類意識判斷能力（2026-12-24 收錄材料）**：整理自 [Gemini Canvas 分享頁](https://share.gemini.google/VNOrsbFFua1U)（原檔已存 [proactive-ai-judgment-source.html](plans/assets/proactive-ai-judgment-source.html)），涵蓋五階段退化機制、PNAS/Anthropic/Wharton/Lancet/MIT/Purdue 實證、UX 與判斷力悖論及 5 大防禦法則；可串聯 EP.24 大腸鏡與 AI Harness 系列。**開拍前須逐篇事實查核連結與數據**。材料見 [proactive-ai-judgment-erosion.md](plans/proactive-ai-judgment-erosion.md)。
+
+## 🥊 新破圈系列《$0 訂閱踢館賽》（2026-12-24 新增）
+- **EP.25 Antigravity 零訂閱剪片引擎實戰（2026-12-25 企劃定案｜暫定 `2027-01-04/05`）**：新破圈系列《$0 訂閱踢館賽》首發，排於兩支旗艦合集（1/2–1/3）之後；對標 YouTube 近 30 天 32 萬觀看（29.5x）Antigravity 免費剪片熱潮，以 Apple M1 Pro 16GB ＋ 24 集實戰發布包證據 ＋ repo 外 15 秒同題 One-Shot 盲剪對決 ＋ 真實隱藏帳單與 3 次翻車紀錄拆解零訂閱引擎，說明欄附精簡版檢查表。企劃見 [ep25-antigravity-zero-sub-video-engine.md](plans/ep25-antigravity-zero-sub-video-engine.md)。
+- **系列後續候選（待硬體與開源倉庫查證後開題）**：
+  - `16GB M1 Pro 本地開源模型（Qwen 4 35B 系列）vs 付費旗艦`（評估 MoE/量化大小與可用硬碟空間後開測；可整合上方「開源免費模型 vs 付費頂規 AI」）
+  - `Forma 1.7MB 純 CPU 3D 建模 vs Blender`（零獨顯門檻，查證開源 repo 與真實跑分後開題）

@@ -1,4 +1,4 @@
-# YouTube EP.16 分鏡與口播腳本｜Coffee Cup Navigation（外帶熱咖啡杯蓋朝哪最不灑？簡化物理算錯 90 度，還抓到 Web Worker 快不過主執行緒！）
+# YouTube EP.16 分鏡與口播腳本｜外帶熱咖啡杯蓋都轉錯了？AI 物理實測：洞朝前竟多灑 34 倍！點拿鐵直接少灑 99%
 
 - **頻道**：PureAnvil｜純AI實測室
 - **題材**：Coffee Cup Navigation（`msuvakov` / GitHub `suvakov`，Claude vibe coding 單檔 109 KB 流體晃動防灑模擬器）

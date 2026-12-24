@@ -1,0 +1,15 @@
+{
+  "title": "叫 AI 做東西總是怪怪的？醫師做 3D 大腸鏡遊戲教會我：別再講這句話！ #shorts",
+  "description": "首爾執業腸胃科醫師 Sungwoong Jung（earlierdoctor）用 Claude Code 打造的《Endo Master 3D》——零張 AI 圖片、零首 AI 音樂，全靠程式碼即時生成！\n\n這支 Shorts 實跑同一條彎曲 3D 管腔 A/B 實測：一句話盲寫（亮度標準差 6.3，轉彎像撞牆）vs. 規格化曲率陰影＋深度霧化（31.8，5.0× 層次，0.5 秒看懂方向）！\n\n📌 資料與畫面來源\n• 原作《Endo Master 3D》：Sungwoong Jung, MD（earlierdoctor）｜https://earlierdoctor.itch.io/endo-master-3d\n• A/B 實測畫面與數據為 PureAnvil 本機自行撰寫程式實測，非原作畫面\n\n🔗 完整 7 分鐘開箱 ＋ 台灣各專業 AI 涉入觀察 ＋ AI 導入工程師（FDE）討論 👉 點下方相關影片\n• 訂閱 @PureAnvilAI：https://www.youtube.com/@PureAnvilAI\n• 追蹤 Threads：https://www.threads.com/@pureanvilai\n\n#PureAnvil #純AI實測室 #EndoMaster3D #ClaudeCode #ThreeJS #AI實測 #shorts",
+  "tags": [
+    "PureAnvil",
+    "純AI實測室",
+    "Endo Master 3D",
+    "Claude Code",
+    "AI實測",
+    "shorts"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-TW",
+  "privacyStatus": "unlisted"
+}

@@ -23,7 +23,7 @@
 ---
 
 ## 標題與說明文草稿
-- **標題**：`腸胃科醫師用 AI 寫出 3D 大腸鏡遊戲？！0 張 AI 圖全靠算出來 #shorts`
+- **標題**：`叫 AI 做東西總是怪怪的？醫師做 3D 大腸鏡遊戲教會我：別再講這句話！ #shorts`
 - **說明文**：
   > 首爾執業腸胃科醫師 Sungwoong Jung（`earlierdoctor`）用 Claude Code 打造的《Endo Master 3D》——零張 AI 圖片、零首 AI 音樂，全靠程式碼即時生成！
   > 免費實玩：https://earlierdoctor.itch.io/endo-master-3d

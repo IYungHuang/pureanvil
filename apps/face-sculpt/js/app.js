@@ -873,22 +873,36 @@ function bindEvents() {
   els.modeCameraBtn.addEventListener('click', () => switchMode('camera'));
 
   // Guided 2-step camera scan (Step 1 Front Reticle -> Step 2 45° Side Profile Depth -> 3D GNM Head)
+  // Always supports both auto-capture on green reticle AND immediate manual shutter click!
   els.capture3DBtn.addEventListener('click', async () => {
     if (state.mode !== 'camera' || els.cameraVideo.readyState < 2) return;
-    if (state.scanStep === 'side' && state.scanFrontSnap) {
-      // Allow user to skip side step if they prefer instant front-only 3D
-      await finishGuidedScan(state.scanFrontSnap, null);
-      return;
-    }
     if (!state.lastCameraDetection) {
       showStatus('請先將臉移入橢圓框內待偵測穩定。', 3000);
       return;
     }
+    if (state.scanStep === 'front') {
+      // Manual shutter for Step 1 (Front) -> move immediately to Step 2 (Side 45°)
+      state.scanFrontSnap = captureUnmirroredCameraFrame();
+      state.scanStep = 'side';
+      state.scanHoldStart = 0;
+      els.capture3DBtn.textContent = '📸 立即拍側臉 / 略過';
+      showStatus('✓ 正臉已拍！請慢慢轉頭 45°（自動拍，或再點一次按鈕完成）', 3800);
+      return;
+    }
+    if (state.scanStep === 'side' && state.scanFrontSnap) {
+      // If user already turned >= 18°, capture side view; otherwise finish with front-only 3D
+      const { w, h } = computeBoundedSize(els.cameraVideo.videoWidth, els.cameraVideo.videoHeight);
+      const { yawDeg } = pipeline.warper.estimateHeadYaw(state.lastCameraDetection.landmarks, w, h);
+      const sideSnap = Math.abs(yawDeg) >= 18 ? captureUnmirroredCameraFrame() : null;
+      await finishGuidedScan(state.scanFrontSnap, sideSnap);
+      return;
+    }
+    // Start 2-step scan
     state.scanStep = 'front';
     state.scanHoldStart = 0;
     state.scanFrontSnap = null;
-    els.capture3DBtn.textContent = '對準綠框中…';
-    showStatus('請對準橢圓框面向正前方，變綠框後將自動擷取！', 3500);
+    els.capture3DBtn.textContent = '📸 立即拍正臉';
+    showStatus('已開始掃描！對準綠框穩住 1 秒自動拍，或直接點「立即拍正臉」', 3800);
   });
 
   // Optional side-profile photo upload in 3D mode (for true nose/forehead/lip/chin Z-depth!)

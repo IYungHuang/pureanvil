@@ -4,56 +4,63 @@
  * have crisp resolution and true geometric depth for Google GNM Head v4 fitting.
  */
 
+export function getReticleGeom(w, h) {
+  const cx = w * 0.5;
+  const cy = h * 0.46;
+  const rx = Math.min(w * 0.30, h * 0.24);
+  const ry = rx * 1.32;
+  return { cx, cy, rx, ry };
+}
+
 export function evaluateScanPose(lm, w, h, targetStep = 'front', yawDeg = 0) {
   if (!lm || lm.length < 468) {
     return { ready: false, hint: '請將臉部移入橢圓框內', progress: 0 };
   }
-  const lx = lm[234].x;
-  const rx = lm[454].x;
-  const ty = lm[10].y;
-  const by = lm[152].y;
-  const cx = (lx + rx) * 0.5;
-  const cy = (ty + by) * 0.5;
-  const fw = Math.hypot((rx - lx) * w, (lm[454].y - lm[234].y) * h) / w;
+  const { cx: ovalCx, cy: ovalCy, rx, ry } = getReticleGeom(w, h);
+  const lx = lm[234].x * w;
+  const rxP = lm[454].x * w;
+  const ty = lm[10].y * h;
+  const by = lm[152].y * h;
+  const faceCx = (lx + rxP) * 0.5;
+  const faceCy = (ty + by) * 0.5;
+  const faceW = Math.hypot(rxP - lx, (lm[454].y - lm[234].y) * h);
+  const ovalRatio = faceW / (2 * rx); // aspect-ratio-independent (works on 16:9 webcam & 9:16 phone!)
 
   // Roll angle from eye outer corners
   const rollRad = Math.atan2((lm[263].y - lm[33].y) * h, (lm[263].x - lm[33].x) * w);
   const rollDeg = Math.abs((rollRad * 180) / Math.PI);
   const absYaw = Math.abs(yawDeg);
 
-  if (fw < 0.24) return { ready: false, hint: '請再靠近鏡頭一點', progress: 0.25 };
-  if (fw > 0.66) return { ready: false, hint: '稍微退後一點，讓整張臉在框內', progress: 0.35 };
-  if (Math.abs(cx - 0.5) > 0.13 || Math.abs(cy - 0.47) > 0.14) {
+  if (ovalRatio < 0.46) return { ready: false, hint: '請再靠近鏡頭一點', progress: 0.25 };
+  if (ovalRatio > 1.22) return { ready: false, hint: '稍微退後一點，讓整張臉在框內', progress: 0.35 };
+  if (Math.abs(faceCx - ovalCx) > rx * 0.55 || Math.abs(faceCy - ovalCy) > ry * 0.45) {
     return { ready: false, hint: '請將臉部對準中央橢圓框', progress: 0.45 };
   }
-  if (rollDeg > 11) return { ready: false, hint: '頭部請稍微擺正', progress: 0.6 };
+  if (rollDeg > 14) return { ready: false, hint: '頭部請稍微擺正', progress: 0.6 };
 
   if (targetStep === 'front') {
-    if (absYaw > 10) {
+    if (absYaw > 14) {
       return { ready: false, hint: '請面向正前方（勿轉頭）', progress: 0.72 };
     }
-    return { ready: true, hint: '正臉位置剛好！準備擷取', progress: 1.0 };
+    return { ready: true, hint: '✓ 正臉位置剛好！穩住自動拍，或點下方按鈕', progress: 1.0 };
   }
 
-  // targetStep === 'side': guide user to 32°–62° oblique-profile for real Z-depth triangulation
-  if (absYaw < 28) {
-    return { ready: false, hint: `請慢慢向左或向右轉頭至 45°（目前 ${absYaw}°）`, progress: Math.min(0.85, absYaw / 35) };
+  // targetStep === 'side': guide user to 24°–68° oblique-profile for real Z-depth triangulation
+  if (absYaw < 24) {
+    return { ready: false, hint: `請慢慢向左或向右轉頭約 45°（目前 ${absYaw}°）`, progress: Math.min(0.85, absYaw / 30) };
   }
-  if (absYaw > 66) {
+  if (absYaw > 68) {
     return { ready: false, hint: `轉太過去了，稍微轉回 45° 角度（目前 ${absYaw}°）`, progress: 0.75 };
   }
   return {
     ready: true,
-    hint: `側臉角度剛好（${yawDeg > 0 ? '右' : '左'} ${absYaw}°）！擷取真實立體深度`,
+    hint: `✓ 側臉角度剛好（${yawDeg > 0 ? '右' : '左'} ${absYaw}°）！穩住自動拍`,
     progress: 1.0,
   };
 }
 
 export function drawScanReticle({ ctx, w, h, step = 'front', status, holdProgress = 0 }) {
-  const cx = w * 0.5;
-  const cy = h * 0.46;
-  const rx = Math.min(w * 0.30, h * 0.24);
-  const ry = rx * 1.32;
+  const { cx, cy, rx, ry } = getReticleGeom(w, h);
   const ready = Boolean(status?.ready);
 
   ctx.save();

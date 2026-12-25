@@ -122,7 +122,7 @@
 ### 🎁 PureAnvil 免費視覺工具箱（每月一禮 App 排程｜2026-12-25 拍板）
 > **核心路線**：以「0 月費、免註冊、資料不離手機」踢館訂閱制美妝／修圖／造型 App，優先打磨高顏值＋可分享對比圖。
 
-1. **禮物 #1（首發｜v1.0 精修中）**：**女性不同風格妝感 AR 軟體** — 雙模式（即時 AR 鏡頭＋本機素顏照試妝）、6 款亞洲妝容、100% 本機 MediaPipe 478 點（0 素顏上傳，飛航模式可用）、一鍵生成 4 格對比圖傳 LINE 問閨蜜。原型位於 `apps/makeup-ar/`，企劃見 [gift-app-01-makeup-ar.md](plans/gift-app-01-makeup-ar.md)，彩妝師＋工程師雙覆核見 [gift-app-01-makeup-ar-audit-2026-12-25.md](plans/gift-app-01-makeup-ar-audit-2026-12-25.md)。
+1. **禮物 #1（2027 新年禮物｜已部署上線 v10＋全套腳本就緒）**：**女性不同風格妝感 AR 軟體（PureAnvil 免費美妝試妝鏡）** — 雙模式（即時 AR 鏡頭＋本機素顏照試妝）、`100dvh` 鎖定試妝鏡＋7 分頁單手工作台、12 款明星與日常妝造、本機膚色偵測與 7 色粉底（含防假面羽化與淚溝遮瑕）、獨立眉妝（3 眉型＋6 眉色）、100% 本機 MediaPipe 478 點（0 素顏上傳，飛航模式可用）、預烘培 `demo-landmarks.json` 冷啟動從 >32s 壓至 4.9s、一鍵生成 4 格對比圖傳 LINE 問閨蜜。**公開網址**：`https://iyunghuang.github.io/pureanvil/makeup-ar/`（工具箱總入口：`https://iyunghuang.github.io/pureanvil/`）｜**腳本**：[youtube-ny2027-free-makeup-ar.md](youtube/youtube-ny2027-free-makeup-ar.md)／[shorts-ny2027-free-makeup-ar.md](shorts/shorts-ny2027-free-makeup-ar.md)／[threads-ny2027-free-makeup-ar.md](threads/threads-ny2027-free-makeup-ar.md)｜對照組：`apps/makeup-ar-group-a/index.html`｜企劃：[gift-app-01-makeup-ar.md](plans/gift-app-01-makeup-ar.md)｜雙覆核：[gift-app-01-makeup-ar-audit-2026-12-25.md](plans/gift-app-01-makeup-ar-audit-2026-12-25.md)。
 2. **禮物 #2（收錄排隊）**：**臉部微整形模擬** — 本機 MediaPipe 478 點網格液化／形變 WebGL shader（鼻樑、下巴、咀嚼肌小臉、法令紋、雙眼皮等拉桿微調與前後對比）；必附「純娛樂與溝通參考，非醫療保證」免責提醒，主打 0 素顏上傳隱私痛點。
 3. **禮物 #3（收錄排隊）**：**試衣模擬** — 純前端 2D 姿勢貼圖難做到真實布料垂墜，開拍前需技術評估「純前端 MediaPipe Pose 貼圖 vs 免費額度／BYOK 虛擬試穿生成模型（VTON）」，嚴守 0 伺服器帳單底線。
 4. **禮物 #4（收錄排隊）**：**貓狗寵物美容模擬** — 高社群轉傳破圈力（泰迪熊／丸子頭／柴犬／柯基剪法與配件）；因寵物無標準人臉 478 點網格，開拍前需評估「本機貼飾＋免費生圖／BYOK 換造型」雙軌方案。

@@ -7,8 +7,8 @@
  */
 
 import { detectCtxFilterSupport } from '../../makeup-ar/js/core/canvas-utils.js';
-import { getEffectiveParams } from './sculpt-presets.js?v=18';
-import { OpticalSculptPass } from './optical-sculpt-pass.js?v=18';
+import { getEffectiveParams } from './sculpt-presets.js?v=19';
+import { OpticalSculptPass } from './optical-sculpt-pass.js?v=19';
 
 const VERT_SRC = `
   attribute vec3 aPos;
@@ -125,16 +125,16 @@ const FRAG_SRC = `
       float totalW = clamp(wf + ws, 0.0, 1.0);
       vec3 skinCol = mix(clayCol, photoMix, totalW);
 
-      // Smooth radial lift on dark nostril-rim pixels (zero hard box boundary)
+      // Tight inner-nostril dark-cavity lift (eliminates black nostril holes without creating a pale halo on outer alar skin!)
       if (vPartId < 0.5) {
-        vec3 nd = (vLocalPos - vec3(0.0, -0.015, 0.082)) / vec3(0.022, 0.010, 0.020);
+        vec3 nd = (vLocalPos - vec3(0.0, -0.0145, 0.086)) / vec3(0.014, 0.0065, 0.013);
         float noseZone = exp(-0.5 * dot(nd, nd));
-        if (noseZone > 0.02) {
+        if (noseZone > 0.03) {
           float skinLuma = dot(uSkinBase, vec3(0.299, 0.587, 0.114));
           float curLuma = dot(skinCol, vec3(0.299, 0.587, 0.114));
-          float darkAlar = smoothstep(skinLuma * 0.76, skinLuma * 0.36, curLuma);
-          vec3 softNostril = uSkinBase * (0.76 + 0.16 * diffBounce);
-          skinCol = mix(skinCol, softNostril, darkAlar * noseZone * 0.78);
+          float darkAlar = smoothstep(skinLuma * 0.54, skinLuma * 0.24, curLuma);
+          vec3 softNostril = uSkinBase * (0.58 + 0.14 * diffBounce);
+          skinCol = mix(skinCol, softNostril, darkAlar * noseZone * 0.58);
         }
       }
       if (vPartId > 0.5 && vPartId < 3.5) {
@@ -366,8 +366,8 @@ export class GNM3DEngine {
     if (this.loadPromise) return this.loadPromise;
     this.loadPromise = (async () => {
       const [metaRes, binRes] = await Promise.all([
-        fetch('./assets/gnm-head-v4.json?v=18'),
-        fetch('./assets/gnm-head-v4.bin?v=18'),
+        fetch('./assets/gnm-head-v4.json?v=19'),
+        fetch('./assets/gnm-head-v4.bin?v=19'),
       ]);
       if (!metaRes.ok || !binRes.ok) throw new Error('Failed to load GNM Head v4 assets');
       this.meta = await metaRes.json();
@@ -969,10 +969,10 @@ export class GNM3DEngine {
       const neckFade = Math.max(0, Math.min(1, (vy + 0.115) / 0.045));
       const topFade = Math.max(0, Math.min(1, (0.092 - vy) / 0.032));
 
-      // Soften the steep nostril-rim underside & nostril-floor shadows so 0° & 45° look clean while keeping nose bridge textured
+      // Only fade deep downward-facing inner nostril floor (ny < -0.34) so outer alar rim keeps 100% photo skin without clay halo
       let alarClean = 1.0;
-      if (Math.abs(vx) < 0.024 && vy > -0.026 && vy < -0.006 && vz > 0.072 && ny < -0.05) {
-        alarClean = Math.max(0, Math.min(1, (ny + 0.32) / 0.27));
+      if (Math.abs(vx) < 0.018 && vy > -0.024 && vy < -0.008 && vz > 0.076 && ny < -0.34) {
+        alarClean = Math.max(0, Math.min(1, (ny + 0.58) / 0.24));
       }
       this.photoW[i] = inBounds * frontFacing * depthMask * neckFade * topFade * alarClean;
     }
@@ -1328,17 +1328,19 @@ export class GNM3DEngine {
       ctx.fill();
     }
 
-    const fontSize = Math.max(15, Math.min(20, Math.round(w * 0.023)));
+    const cssW = ctx.canvas?.clientWidth || w;
+    const uiScale = Math.max(1, Math.min(2.9, w / Math.max(180, cssW)));
+    const fontSize = Math.round(11.2 * uiScale);
     ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif`;
-    const depthSrc = this.hasSidePhoto ? '雙角度實測' : '正面照推估';
+    const depthSrc = this.hasSidePhoto ? '雙角度實測' : '正面推估';
     const tag = Math.abs(yawDeg) >= 35
-      ? 'E-Line（虛線原圖｜實線微調）· 參考：雙唇微落線內'
-      : `轉至側 90° 可檢視 E-Line（${depthSrc}）`;
-    const padX = 14;
+      ? (uiScale > 2.1 ? 'E-Line：虛線原圖｜實線微調' : 'E-Line（虛線原圖｜實線微調）· 參考：雙唇微落線內')
+      : `轉至側 90° 看 E-Line（${depthSrc}）`;
+    const padX = Math.round(fontSize * 0.75);
     const tw = ctx.measureText(tag).width + padX * 2;
-    const th = fontSize * 1.85;
-    const tx = Math.max(10, Math.min(w - tw - 10, (w - tw) * 0.5));
-    const ty = h - Math.max(146, Math.round(h * 0.168)) - th * 0.5;
+    const th = Math.round(fontSize * 1.78);
+    const tx = Math.max(8, Math.min(w - tw - 8, (w - tw) * 0.5));
+    const ty = h - Math.round(54 * uiScale) - th;
     ctx.fillStyle = 'rgba(16, 25, 21, 0.86)';
     ctx.beginPath();
     ctx.roundRect?.(tx, ty, tw, th, th * 0.5);
@@ -1351,15 +1353,17 @@ export class GNM3DEngine {
 
   _drawHeatmapLegend(ctx, w, h, hasGuides = false) {
     ctx.save();
-    const fontSize = Math.max(14, Math.min(19, Math.round(w * 0.022)));
+    const cssW = ctx.canvas?.clientWidth || w;
+    const uiScale = Math.max(1, Math.min(2.9, w / Math.max(180, cssW)));
+    const fontSize = Math.round(11.0 * uiScale);
     ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif`;
-    const text = '🔵 內收／緊緻   ⚪ 原位   🟢 填補／立體隆起';
-    const padX = 14;
+    const text = uiScale > 2.1 ? '🔵 內收  ⚪ 原位  🟢 立體隆起' : '🔵 內收／緊緻   ⚪ 原位   🟢 填補／立體隆起';
+    const padX = Math.round(fontSize * 0.75);
     const tw = ctx.measureText(text).width + padX * 2;
-    const th = fontSize * 1.85;
-    const tx = (w - tw) * 0.5;
-    const baseBottom = h - Math.max(146, Math.round(h * 0.168)) - th * 0.5;
-    const ty = hasGuides ? baseBottom - th - 10 : baseBottom;
+    const th = Math.round(fontSize * 1.78);
+    const tx = Math.max(8, (w - tw) * 0.5);
+    const baseBottom = h - Math.round(54 * uiScale) - th;
+    const ty = hasGuides ? baseBottom - th - Math.round(6 * uiScale) : baseBottom;
     ctx.fillStyle = 'rgba(20, 28, 24, 0.78)';
     ctx.beginPath();
     ctx.roundRect?.(tx, ty, tw, th, th * 0.5);

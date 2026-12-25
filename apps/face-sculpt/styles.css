@@ -135,9 +135,13 @@ button, input { font: inherit; color: inherit; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .mobile-privacy-sub {
-  display: none; font-size: 0.67rem; font-weight: 600; color: var(--accent);
-  line-height: 1.18; white-space: nowrap;
+  display: none;
+  border: 0; background: transparent; padding: 0; margin: 0;
+  text-align: left; cursor: pointer;
+  font-size: 0.66rem; font-weight: 600; color: var(--accent);
+  line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.mobile-privacy-sub:hover { text-decoration: underline; }
 
 .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 

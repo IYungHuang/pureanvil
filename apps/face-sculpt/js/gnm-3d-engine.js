@@ -112,6 +112,10 @@ const FRAG_SRC = `
         bandBase = mix(bandBase, vec3(0.36, 0.53, 0.45), trim * 0.65);
         vec3 bandCol = bandBase * (0.50 + 0.42 * diffKey + 0.16 * diffFill) + vec3(0.78, 0.88, 0.82) * rim * 0.32;
 
+        // Soft 3mm contact shadow cast on forehead directly beneath headband rim
+        float contactShadow = exp(-pow((h - (bandStart - 0.0028)) / 0.0026, 2.0)) * validHead * (1.0 - accMask);
+        skinCol *= (1.0 - contactShadow * 0.14);
+
         // Silky natural espresso-brown pulled-back hair
         float fineStrand = 0.97 + 0.03 * sin(atan(vLocalPos.x, vLocalPos.z + 0.02) * 120.0 + vLocalPos.y * 85.0);
         vec3 hairBase = vec3(0.185, 0.135, 0.112) * fineStrand;
@@ -137,11 +141,11 @@ const FRAG_SRC = `
       vec3 rimCol = vec3(0.32, 0.42, 0.37) * rim;
       col = baseClay * (ambient + keyCol + fillCol) + rimCol + vec3(0.14) * spec;
     } else {
-      // 3D Volume Change Heatmap (mint = forward/fill/lift, azure = inward/slim)
-      vec3 neutral = vec3(0.90, 0.90, 0.89);
-      vec3 posCol = vec3(0.16, 0.80, 0.54); // clinic mint (+mm)
-      vec3 negCol = vec3(0.23, 0.56, 0.90); // clinic azure (-mm)
-      float mag = smoothstep(0.18, 3.8, abs(vDelta));
+      // 3D Volume Change Heatmap (smooth continuous signed normal displacement — zero staircase!)
+      vec3 neutral = vec3(0.90, 0.91, 0.90);
+      vec3 posCol = vec3(0.14, 0.80, 0.54); // clinic mint (+mm)
+      vec3 negCol = vec3(0.22, 0.56, 0.92); // clinic azure (-mm)
+      float mag = smoothstep(0.08, 3.2, abs(vDelta));
       vec3 heat = vDelta >= 0.0 ? mix(neutral, posCol, mag) : mix(neutral, negCol, mag);
       float shade = 0.34 + 0.56 * diffKey + 0.18 * diffFill;
       col = heat * shade + vec3(0.16, 0.24, 0.20) * rim + vec3(0.10) * spec;
@@ -657,11 +661,12 @@ export class GNM3DEngine {
     this._computeNormals(this.fittedPos, this.fittedNorm);
     this._computeHairZone();
 
-    // Compute frontal photo UVs & smooth front-facing blend mask (no ugly ear/back stretch!)
+    // Compute frontal photo UVs & smooth front-facing blend mask (no ugly ear/nostril-rim smear!)
     for (let i = 0; i < V; i++) {
       const vx = this.fittedPos[i * 3];
       const vy = this.fittedPos[i * 3 + 1];
       const vz = this.fittedPos[i * 3 + 2];
+      const ny = this.fittedNorm[i * 3 + 1];
       const nz = this.fittedNorm[i * 3 + 2];
       const u = ((vx - gx) * gnmToMpScale + mx) / aspect + 0.5;
       const v = 0.5 - ((vy - gy) * gnmToMpScale + my);
@@ -670,11 +675,17 @@ export class GNM3DEngine {
 
       // Smooth fade based on normal facing +Z, frontal Z depth, and inside photo bounds
       const inBounds = u > 0.03 && u < 0.97 && v > 0.03 && v < 0.97 ? 1 : 0;
-      const frontFacing = Math.max(0, Math.min(1, (nz - 0.16) / 0.44));
+      const frontFacing = Math.max(0, Math.min(1, (nz - 0.18) / 0.44));
       const depthMask = Math.max(0, Math.min(1, (vz - 0.015) / 0.055));
       const neckFade = Math.max(0, Math.min(1, (vy + 0.115) / 0.045));
       const topFade = Math.max(0, Math.min(1, (0.105 - vy) / 0.035));
-      this.photoW[i] = inBounds * frontFacing * depthMask * neckFade * topFade;
+
+      // Only soften the steep nostril-rim underside so dark nostril holes never smear, keeping nose bridge 100% textured
+      let alarClean = 1.0;
+      if (Math.abs(vx) < 0.026 && vy > -0.028 && vy < -0.006 && vz > 0.072 && ny < -0.15) {
+        alarClean = Math.max(0, Math.min(1, (ny + 0.42) / 0.27));
+      }
+      this.photoW[i] = inBounds * frontFacing * depthMask * neckFade * topFade * alarClean;
     }
 
     // Upload photo texture & UV/photoW buffers
@@ -714,15 +725,14 @@ export class GNM3DEngine {
           this.sculptPos[i] += this.sculptBasis[sOff + i] * factor;
         }
       }
-      // Compute signed displacement in millimeters (dot with fitted normal)
+      // Compute continuous signed normal displacement in millimeters (eliminates zero-crossing staircase!)
       for (let i = 0; i < V; i++) {
         const i3 = i * 3;
         const dx = this.sculptPos[i3] - this.fittedPos[i3];
         const dy = this.sculptPos[i3 + 1] - this.fittedPos[i3 + 1];
         const dz = this.sculptPos[i3 + 2] - this.fittedPos[i3 + 2];
-        const mag = Math.hypot(dx, dy, dz);
         const dot = dx * this.fittedNorm[i3] + dy * this.fittedNorm[i3 + 1] + dz * this.fittedNorm[i3 + 2];
-        this.deltas[i] = (dot >= 0 ? mag : -mag) * 1000.0; // meters -> mm
+        this.deltas[i] = dot * 1000.0; // continuous signed mm
       }
       this._computeNormals(this.sculptPos, this.sculptNorm);
     } else {
@@ -836,14 +846,15 @@ export class GNM3DEngine {
       width * 0.5, height * 0.5, Math.max(width, height) * 0.72
     );
     if (viewMode === 'clay') {
-      bgGrad.addColorStop(0, '#36433D');
-      bgGrad.addColorStop(1, '#1E2723');
+      bgGrad.addColorStop(0, '#313E38');
+      bgGrad.addColorStop(1, '#171F1B');
     } else if (viewMode === 'heatmap') {
-      bgGrad.addColorStop(0, '#2F3B36');
-      bgGrad.addColorStop(1, '#1A221E');
+      bgGrad.addColorStop(0, '#2C3833');
+      bgGrad.addColorStop(1, '#161E1A');
     } else {
-      bgGrad.addColorStop(0, '#EEF3F0');
-      bgGrad.addColorStop(1, '#D7E2DC');
+      // Mid-tone studio sage-slate backdrop gives crisp contrast for both pearl headband & 90° E-Line
+      bgGrad.addColorStop(0, '#C5D2CB');
+      bgGrad.addColorStop(1, '#98ACA2');
     }
     dstCtx.fillStyle = bgGrad;
     dstCtx.fillRect(0, 0, width, height);
@@ -878,41 +889,62 @@ export class GNM3DEngine {
     if (!pNose || !pChin || !pLip) return;
 
     ctx.save();
-    // Draw original E-line (dashed white) & sculpted E-line (solid clinic mint)
+    // High-contrast dark halo behind both original & sculpted E-lines so 90° profile pops on any backdrop
     if (oNose && oChin) {
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-      ctx.lineWidth = Math.max(1.5, w * 0.002);
-      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = 'rgba(14, 22, 18, 0.55)';
+      ctx.lineWidth = Math.max(3.6, w * 0.0046);
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(oNose.x, oNose.y);
+      ctx.lineTo(oChin.x, oChin.y);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.lineWidth = Math.max(1.8, w * 0.0023);
       ctx.beginPath();
       ctx.moveTo(oNose.x, oNose.y);
       ctx.lineTo(oChin.x, oChin.y);
       ctx.stroke();
     }
 
-    ctx.strokeStyle = 'rgba(116, 232, 182, 0.96)';
-    ctx.lineWidth = Math.max(2.2, w * 0.0028);
     ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(12, 26, 20, 0.72)';
+    ctx.lineWidth = Math.max(4.6, w * 0.0056);
     ctx.beginPath();
     ctx.moveTo(pNose.x, pNose.y);
     ctx.lineTo(pChin.x, pChin.y);
     ctx.stroke();
 
+    ctx.strokeStyle = '#2BE39B';
+    ctx.lineWidth = Math.max(2.4, w * 0.0031);
+    ctx.beginPath();
+    ctx.moveTo(pNose.x, pNose.y);
+    ctx.lineTo(pChin.x, pChin.y);
+    ctx.stroke();
+
+    const dotR = Math.max(4.0, w * 0.006);
     for (const pt of [pNose, pLip, pChin]) {
-      ctx.fillStyle = '#74E8B6';
+      ctx.fillStyle = '#0F241B';
       ctx.beginPath();
-      ctx.arc(pt.x, pt.y, Math.max(3.5, w * 0.0055), 0, Math.PI * 2);
+      ctx.arc(pt.x, pt.y, dotR + 1.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#38F0A8';
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, dotR, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    const fontSize = Math.max(11, Math.min(16, Math.round(w * 0.02)));
+    const fontSize = Math.max(11, Math.min(15, Math.round(w * 0.0185)));
     ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif`;
-    const tag = Math.abs(yawDeg) >= 35 ? 'E-Line 側面美學線（虛線原圖｜實線微調）' : '拖曳轉至側面 90° 可檢視 E-Line 美學線';
+    const tag = Math.abs(yawDeg) >= 35
+      ? 'E-Line（虛線原圖｜實線微調）· 參考：雙唇微落線內'
+      : '拖曳轉至側面 90° 可檢視 E-Line（由正面照推估）';
     const padX = 10;
     const tw = ctx.measureText(tag).width + padX * 2;
-    const th = fontSize * 1.75;
-    const tx = Math.max(12, Math.round(w * 0.025));
+    const th = fontSize * 1.8;
+    const tx = Math.max(10, Math.min(w - tw - 10, (w - tw) * 0.5));
     const ty = h - Math.max(116, Math.round(h * 0.14)) - th * 0.5;
-    ctx.fillStyle = viewMode === 'photo' ? 'rgba(26, 38, 32, 0.76)' : 'rgba(18, 26, 22, 0.84)';
+    ctx.fillStyle = 'rgba(16, 25, 21, 0.86)';
     ctx.beginPath();
     ctx.roundRect?.(tx, ty, tw, th, th * 0.5);
     ctx.fill();

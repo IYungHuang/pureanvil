@@ -18,7 +18,10 @@
   <header class="app-header">
     <div class="brand">
       <img src="./assets/icon.svg" alt="" width="34" height="34">
-      <h1 class="brand-title">PureAnvil 臉部微調模擬器</h1>
+      <div class="brand-text">
+        <h1 class="brand-title">PureAnvil 臉部微調模擬器</h1>
+        <span class="mobile-privacy-sub">🔒 素顏零上傳・100% 本機運算</span>
+      </div>
     </div>
     <div class="header-actions">
       <button type="button" class="privacy-badge" id="privacyInfoBtn" aria-label="隱私與合規說明">
@@ -100,6 +103,7 @@
         </div>
 
         <div class="stage-float-bar">
+          <button type="button" class="float-pill capture-3d-pill" id="capture3DBtn" hidden>📸 擷取轉 3D 頭模</button>
           <button type="button" class="float-pill" id="bareHoldBtn" aria-pressed="false">按住看原圖</button>
           <label class="float-pill compare-toggle" id="compareToggleWrap">
             <input type="checkbox" id="compareSwitch" switch>
@@ -131,13 +135,13 @@
         <section class="tab-pane" id="pane-presets" role="tabpanel" aria-labelledby="tab-presets">
           <div class="slider-row">
             <div class="slider-label-line">
-              <label for="masterSlider">整體模擬強度</label>
-              <span class="slider-val tier-safe" id="masterVal">100%</span>
+              <label for="masterSlider">整體比例縮放</label>
+              <span class="slider-val tier-safe" id="masterVal">1.0× 預設</span>
             </div>
             <input id="masterSlider" type="range" min="0" max="125" value="100" step="1">
           </div>
           <div class="preset-grid" id="presetGrid"></div>
-          <p class="pane-tip">4 款範本皆設定在自然輕微區間（20%–50%）。如需帶去診所溝通，建議點下方「<strong>產生審美溝通參考卡</strong>」。</p>
+          <p class="pane-tip">4 款範本皆落於自然區間，上傳自己的正面照即可同步套用 2D 與 3D 頭模。</p>
         </section>
 
         <section class="tab-pane" id="pane-contour" role="tabpanel" aria-labelledby="tab-contour" hidden>

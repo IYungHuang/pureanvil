@@ -72,9 +72,12 @@ export function drawAestheticGuides({ ctx, w, h, lm, params, warper }) {
 
   ctx.save();
 
-  // 1. Three-Thirds & Midline (三庭與中軸美學輔助線)
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
-  ctx.lineWidth = Math.max(1, w * 0.0014);
+  // 1. Three-Thirds & Midline (三庭與中軸美學輔助線 — subtle dark shadow ensures readability on bright walls)
+  ctx.save();
+  ctx.shadowColor = 'rgba(18, 28, 24, 0.55)';
+  ctx.shadowBlur = 3;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.62)';
+  ctx.lineWidth = Math.max(1.1, w * 0.0016);
   ctx.setLineDash([4, 4]);
 
   // Vertical midline
@@ -92,6 +95,7 @@ export function drawAestheticGuides({ ctx, w, h, lm, params, warper }) {
     ctx.stroke();
   }
   ctx.setLineDash([]);
+  ctx.restore();
 
   // Crisp labels on the right edge for 上庭 / 中庭 / 下庭
   const labelX = Math.min(w - 8, lineRight + 4);
@@ -99,34 +103,31 @@ export function drawAestheticGuides({ ctx, w, h, lm, params, warper }) {
   drawPill(ctx, '中庭', labelX, (browPt.y + noseBasePt.y) * 0.5, fontSize, 'right');
   drawPill(ctx, '下庭', labelX, (noseBasePt.y + chinPt.y) * 0.5, fontSize, 'right');
 
-  // 2. Before (dashed white) vs After (solid clinic-mint) contour delta
-  const contours = [JAW_INDICES, NOSE_WING_INDICES];
-  for (const indices of contours) {
-    const origPts = indices.map(P);
-    const warpedPts = params ? warper.displacePoints(origPts, lm, w, h, params) : origPts;
+  // 2. Before (dashed white) vs After (solid vivid emerald-mint) Jawline Contour Delta
+  const origPts = JAW_INDICES.map(P);
+  const warpedPts = params ? warper.displacePoints(origPts, lm, w, h, params) : origPts;
 
-    // Original dashed white contour
-    ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-    ctx.shadowBlur = 3;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-    ctx.lineWidth = Math.max(1.4, w * 0.0020);
-    ctx.setLineDash([5, 4]);
-    tracePath(ctx, origPts);
-    ctx.stroke();
-    ctx.restore();
+  // Original dashed white contour with dark halo
+  ctx.save();
+  ctx.shadowColor = 'rgba(12, 22, 18, 0.65)';
+  ctx.shadowBlur = 4;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+  ctx.lineWidth = Math.max(1.6, w * 0.0022);
+  ctx.setLineDash([5, 4]);
+  tracePath(ctx, origPts);
+  ctx.stroke();
+  ctx.restore();
 
-    // Sculpted solid clinic-mint contour
-    ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-    ctx.shadowBlur = 4;
-    ctx.strokeStyle = 'rgba(116, 232, 182, 0.95)';
-    ctx.lineWidth = Math.max(2.0, w * 0.0028);
-    ctx.setLineDash([]);
-    tracePath(ctx, warpedPts);
-    ctx.stroke();
-    ctx.restore();
-  }
+  // Sculpted solid emerald-mint contour with dark halo
+  ctx.save();
+  ctx.shadowColor = 'rgba(10, 24, 18, 0.72)';
+  ctx.shadowBlur = 5;
+  ctx.strokeStyle = '#2EE09A';
+  ctx.lineWidth = Math.max(2.3, w * 0.0031);
+  ctx.setLineDash([]);
+  tracePath(ctx, warpedPts);
+  ctx.stroke();
+  ctx.restore();
 
   // 3. Compact legend pill positioned cleanly above the stage float bar (visible on both desktop & mobile)
   const legendFont = Math.max(10, Math.min(16, Math.round(w * 0.019)));

@@ -17,11 +17,11 @@ import {
   getTierClass,
   getSeverityLabel,
   evaluateGuardrails,
-} from './sculpt-presets.js?v=12';
-import { SculptPipeline } from './sculpt-pipeline.js?v=12';
-import { GNM3DEngine } from './gnm-3d-engine.js?v=12';
-import { evaluateScanPose, drawScanReticle } from './scan-guide.js?v=12';
-import { exportConsultCard, drawFaceAwareCover } from './consult-card-exporter.js?v=12';
+} from './sculpt-presets.js?v=13';
+import { SculptPipeline } from './sculpt-pipeline.js?v=13';
+import { GNM3DEngine } from './gnm-3d-engine.js?v=13';
+import { evaluateScanPose, drawScanReticle } from './scan-guide.js?v=13';
+import { exportConsultCard, drawFaceAwareCover } from './consult-card-exporter.js?v=13';
 
 const DEMO_IMG = '../makeup-ar/assets/demo-bareface.jpg';
 const DEMO_LM = '../makeup-ar/assets/demo-landmarks.json';
@@ -29,8 +29,8 @@ const DEMO_LM = '../makeup-ar/assets/demo-landmarks.json';
 const state = {
   mode: 'photo', // 'photo' | '3d' | 'camera'
   activeTab: 'presets',
-  activePresetId: 'naturalGlow',
-  params: { ...getPresetById('naturalGlow').params },
+  activePresetId: null,
+  params: emptyParams(),
   master: 1.0,
   preference: STYLE_PREFS[0],
   barePreview: false,
@@ -367,7 +367,9 @@ function syncControlState() {
     els.guardrailBanner.hidden = true;
   }
 
-  const pName = state.activePresetId ? getPresetById(state.activePresetId).name : '自訂微調';
+  const pName = state.activePresetId
+    ? getPresetById(state.activePresetId).name
+    : (hasAnyParam ? '自訂微調' : '原圖（未微調）');
   const depthTag = state.sideCanvas && state.sideDetection ? '雙角度真實深度' : '正面推估';
   const modeTag = state.mode === '3d' ? `（3D・${Math.round(state.yawDeg)}°・${depthTag}）` : '';
   els.currentMeta.textContent = state.barePreview ? `目前：原圖參考${modeTag}` : `目前：${pName}${modeTag}`;
@@ -893,8 +895,8 @@ async function shareOrDownload(blobPromise, dataUrl, filename, title) {
 
 async function performReset({ clearPhotos = false } = {}) {
   if (state.orbitAnimRaf) { cancelAnimationFrame(state.orbitAnimRaf); state.orbitAnimRaf = null; }
-  state.activePresetId = clearPhotos ? 'naturalGlow' : null;
-  state.params = clearPhotos ? { ...getPresetById('naturalGlow').params } : emptyParams();
+  state.activePresetId = null;
+  state.params = emptyParams();
   state.master = 1.0;
   state.preference = STYLE_PREFS[0];
   state.showCompare = false;
@@ -1177,7 +1179,7 @@ if (/Line\/|Instagram|FBAN|FBAV|FB_IAB|YouTube/i.test(navigator.userAgent || '')
   els.inAppBanner.hidden = false;
 }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  navigator.serviceWorker.register('./sw.js?v=12').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=13').catch(() => {});
 }
 
 renderTabs();

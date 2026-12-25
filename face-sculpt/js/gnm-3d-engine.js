@@ -110,6 +110,15 @@ const FRAG_SRC = `
       }
       if (vPartId > 3.5) skinCol *= 0.55;
 
+      // Softly suppress dark bangs/hair smudge on upper forehead (above brows) so hair doesn't float below headband
+      if (uShowHair > 0.5 && vLocalPos.y > 0.052 && vPartId < 0.5) {
+        float skinLuma = dot(uSkinBase, vec3(0.299, 0.587, 0.114));
+        float texLuma = dot(texCol, vec3(0.299, 0.587, 0.114));
+        float darkHair = smoothstep(skinLuma * 0.82, skinLuma * 0.52, texLuma);
+        float upperFh = smoothstep(0.052, 0.072, vLocalPos.y);
+        skinCol = mix(skinCol, clayCol, darkHair * upperFh * 0.88);
+      }
+
       if (uShowHair > 0.5 && vPartId < 0.5) {
         // Per-pixel tilted anatomical hairline (razor-smooth edge, zero triangle sawtooth!)
         float arch = 0.007 * exp(-(vLocalPos.x * vLocalPos.x) / 0.0024);
@@ -793,6 +802,50 @@ export class GNM3DEngine {
         this.fittedPos[i] += this.idBasis[kOff + i] * wK;
       }
     }
+
+    // Step 2.5: Local Z-Profile Refinement when Side View is present!
+    // Directly honors the user's REAL nose bridge height, nose tip projection, lip protrusion & chin E-line
+    // measured from the side photo instead of over-regularizing toward the average template nose.
+    if (sideMeta && Math.abs(sideMeta.sPose.rzVec[0]) > 0.28) {
+      const { sPose, smx, gnmToSideScale, sideLandmarks, sAspect } = sideMeta;
+      const sideToGnm = 1.0 / gnmToSideScale;
+      const sinYaw = sPose.rzVec[0];
+      const profileGroups = [
+        { mps: [168, 6, 197], sigma: [0.014, 0.016, 0.022], maxMm: 0.011 }, // nasal bridge height
+        { mps: [195, 5, 4],   sigma: [0.014, 0.014, 0.020], maxMm: 0.012 }, // lower bridge & nose tip
+        { mps: [0, 13, 14],   sigma: [0.020, 0.012, 0.018], maxMm: 0.008 }, // lip projection
+        { mps: [152, 17],     sigma: [0.024, 0.018, 0.024], maxMm: 0.010 }, // chin projection
+      ];
+      const pairByMp = new Map(pairs);
+      for (const grp of profileGroups) {
+        let sumDz = 0, cnt = 0, cxG = 0, cyG = 0, czG = 0;
+        for (const mpIdx of grp.mps) {
+          const gIdx = pairByMp.get(mpIdx);
+          if (gIdx === undefined) continue;
+          const fx = this.fittedPos[gIdx * 3], fy = this.fittedPos[gIdx * 3 + 1], fz = this.fittedPos[gIdx * 3 + 2];
+          const dx = fx - gx, dy = fy - gy, dz = fz - gz;
+          const predX = dx * sPose.rxVec[0] + dy * sPose.ryVec[0] + dz * sPose.rzVec[0];
+          const obsX = ((sideLandmarks[mpIdx].x - 0.5) * sAspect - smx) * sideToGnm;
+          const estDz = (obsX - predX) / sinYaw;
+          sumDz += estDz;
+          cxG += fx; cyG += fy; czG += fz; cnt++;
+        }
+        if (cnt === 0) continue;
+        const deltaZ = Math.max(-grp.maxMm, Math.min(grp.maxMm, (sumDz / cnt) * 0.78));
+        if (Math.abs(deltaZ) < 0.0004) continue;
+        cxG /= cnt; cyG /= cnt; czG /= cnt;
+        const [sx, sy, sz] = grp.sigma;
+        for (let i = 0; i < V; i++) {
+          if (this.partId[i] > 0.5) continue;
+          const vx = this.fittedPos[i * 3], vy = this.fittedPos[i * 3 + 1], vz = this.fittedPos[i * 3 + 2];
+          const ux = (vx - cxG) / sx, uy = (vy - cyG) / sy, uz = (vz - czG) / sz;
+          const d2 = ux * ux + uy * uy + uz * uz;
+          if (d2 > 9) continue;
+          this.fittedPos[i * 3 + 2] += deltaZ * Math.exp(-0.5 * d2);
+        }
+      }
+    }
+
     this._computeNormals(this.fittedPos, this.fittedNorm);
     this._computeHairZone();
 
@@ -890,6 +943,8 @@ export class GNM3DEngine {
       const camDirX = sPose.rxVec[2];
       const camDirY = sPose.ryVec[2];
       const camDirZ = sPose.rzVec[2];
+      // Restrict side texture STRICTLY to lateral cheeks/jawline where frontal photo fades out,
+      // keeping front eyes, nose & lips 100% single-source crisp (eliminates double-lip / nose-patch ghosting!)
       for (let i = 0; i < V; i++) {
         const vx = this.fittedPos[i * 3];
         const vy = this.fittedPos[i * 3 + 1];
@@ -908,14 +963,16 @@ export class GNM3DEngine {
         this.sideUvs[i * 2] = su;
         this.sideUvs[i * 2 + 1] = sv;
 
-        const inB = su > 0.03 && su < 0.97 && sv > 0.03 && sv < 0.97 ? 1 : 0;
+        const inB = su > 0.04 && su < 0.96 && sv > 0.04 && sv < 0.96 ? 1 : 0;
         const facingSide = nx * camDirX + ny * camDirY + nz * camDirZ;
-        const sideVis = Math.max(0, Math.min(1, (facingSide - 0.25) / 0.45));
+        const sideVis = Math.max(0, Math.min(1, (facingSide - 0.32) / 0.42));
         const neckF = Math.max(0, Math.min(1, (vy + 0.105) / 0.045));
-        const topF = Math.max(0, Math.min(1, (0.088 - vy) / 0.032));
-        // Favor side texture on lateral cheeks/jaw/nose-side where frontal normal weakens
-        const lateralBoost = Math.max(0.15, 1.0 - Math.max(0, nz - 0.55) * 1.6);
-        this.sideW[i] = inB * sideVis * neckF * topF * lateralBoost;
+        const topF = Math.max(0, Math.min(1, (0.068 - vy) / 0.028));
+        // Zero out side texture on central T-zone (eyes, nose, mouth) & ears so zero double-exposure or sideburn smudge!
+        const outsideCenter = Math.max(0, Math.min(1, (Math.abs(vx) - 0.040) / 0.020));
+        const awayFromFront = Math.max(0, Math.min(1, (0.58 - nz) / 0.34));
+        const awayFromEar = Math.max(0, Math.min(1, (0.072 - Math.abs(vx)) / 0.012));
+        this.sideW[i] = inB * sideVis * neckF * topF * outsideCenter * awayFromFront * awayFromEar;
       }
     }
 

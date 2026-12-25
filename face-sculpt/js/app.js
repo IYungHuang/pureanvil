@@ -17,12 +17,12 @@ import {
   getTierClass,
   getSeverityLabel,
   evaluateGuardrails,
-} from './sculpt-presets.js?v=18';
-import { SculptPipeline } from './sculpt-pipeline.js?v=18';
-import { GNM3DEngine } from './gnm-3d-engine.js?v=18';
-import { evaluateScanPose, drawScanReticle } from './scan-guide.js?v=18';
-import { exportConsultCard, drawFaceAwareCover } from './consult-card-exporter.js?v=18';
-import { analyzeFacialProportions } from './proportion-analyzer.js?v=18';
+} from './sculpt-presets.js?v=19';
+import { SculptPipeline } from './sculpt-pipeline.js?v=19';
+import { GNM3DEngine } from './gnm-3d-engine.js?v=19';
+import { evaluateScanPose, drawScanReticle } from './scan-guide.js?v=19';
+import { exportConsultCard, drawFaceAwareCover } from './consult-card-exporter.js?v=19';
+import { analyzeFacialProportions } from './proportion-analyzer.js?v=19';
 
 const DEMO_IMG = '../makeup-ar/assets/demo-bareface.jpg';
 const DEMO_LM = '../makeup-ar/assets/demo-landmarks.json';
@@ -77,6 +77,7 @@ const els = {
   inAppBanner: document.getElementById('inAppBanner'),
   dismissInAppBtn: document.getElementById('dismissInAppBtn'),
   privacyInfoBtn: document.getElementById('privacyInfoBtn'),
+  mobilePrivacyBtn: document.getElementById('mobilePrivacyBtn'),
   offlineBadgeText: document.getElementById('offlineBadgeText'),
   installGuideBtn: document.getElementById('installGuideBtn'),
   mobileCollageBtn: document.getElementById('mobileCollageBtn'),
@@ -875,6 +876,9 @@ async function switchMode(nextMode) {
   els.modePhotoBtn.setAttribute('aria-pressed', String(nextMode === 'photo'));
   els.mode3DBtn.setAttribute('aria-pressed', String(nextMode === '3d'));
   els.modeCameraBtn.setAttribute('aria-pressed', String(nextMode === 'camera'));
+  if (prevMode === '3d') {
+    showStatus('');
+  }
   if (prevMode === 'camera') {
     camera.stop();
     tracker.resetStabilizer();
@@ -1381,6 +1385,7 @@ function bindEvents() {
   els.shareCollageBtn.addEventListener('click', () => shareOrDownload(state.collageBlobPromise, state.collageDataUrl, 'pureanvil-sculpt-4grid.png', '4 格微調方向對比圖'));
 
   els.privacyInfoBtn.addEventListener('click', () => els.aboutDialog.showModal());
+  els.mobilePrivacyBtn?.addEventListener('click', () => els.aboutDialog.showModal());
   els.installGuideBtn.addEventListener('click', () => els.installDialog.showModal());
   els.dismissInAppBtn.addEventListener('click', () => { els.inAppBanner.hidden = true; });
   for (const b of document.querySelectorAll('[data-close]')) {
@@ -1398,7 +1403,7 @@ if (/Line\/|Instagram|FBAN|FBAV|FB_IAB|YouTube/i.test(navigator.userAgent || '')
   els.inAppBanner.hidden = false;
 }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  navigator.serviceWorker.register('./sw.js?v=18').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=19').catch(() => {});
 }
 
 renderTabs();

@@ -99,7 +99,7 @@ export const SCULPT_PRESETS = [
 ];
 
 export const STYLE_PREFS = [
-  '自然媽生感（怕被發現）',
+  '自然原生感（怕被發現）',
   '希望保留個人特色',
   '偏好看起來有精神',
   '上鏡立體精緻',

@@ -68,7 +68,9 @@ export function drawAestheticGuides({ ctx, w, h, lm, params, warper }) {
   const halfSpan = fw * 0.64;
   const lineLeft = Math.max(12, centerX - halfSpan);
   const lineRight = Math.min(w - 12, centerX + halfSpan);
-  const fontSize = Math.max(11, Math.min(18, Math.round(w * 0.022)));
+  const cssW = ctx.canvas?.clientWidth || w;
+  const uiScale = Math.max(1, Math.min(2.9, w / Math.max(180, cssW)));
+  const fontSize = Math.round(11.5 * uiScale);
 
   ctx.save();
 
@@ -129,10 +131,10 @@ export function drawAestheticGuides({ ctx, w, h, lm, params, warper }) {
   ctx.stroke();
   ctx.restore();
 
-  // 3. Compact legend pill positioned cleanly above the stage float bar (visible on both desktop & mobile)
-  const legendFont = Math.max(10, Math.min(16, Math.round(w * 0.019)));
-  const legendY = h - Math.max(116, Math.round(h * 0.14));
-  drawPill(ctx, '虛線 原圖輪廓 ｜ 實線 微調後', Math.max(12, Math.round(w * 0.025)), legendY, legendFont, 'left');
+  // 3. Compact legend pill scaled by CSS display ratio so mobile 390px stays >= 11px CSS pixels
+  const legendFont = Math.round(11 * uiScale);
+  const legendY = h - Math.round(58 * uiScale);
+  drawPill(ctx, '虛線 原圖輪廓 ｜ 實線 微調後', Math.round(w * 0.5), legendY, legendFont, 'center');
 
   ctx.restore();
 }

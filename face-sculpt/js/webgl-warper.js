@@ -438,7 +438,19 @@ export class WebGLWarper {
       }
     }
 
-    // 11. 唇形豐潤／微翹 (lipPlump — subtle outward expansion + gentle upper-lip lift for visual philtrum balance)
+    // 11. 法令紋淡化微支撐 (nasolabial — subtle upward malar-pad support above fold to pair with frequency-separation shadow lift)
+    const naso = (p.nasolabial || 0) / 100;
+    if (naso > 0.01) {
+      const lift = naso * fw * 0.012;
+      for (const idx of [205, 425]) {
+        const pt = P(idx);
+        const outSgn = -inwardSign(pt);
+        const l = lift * sideScale(pt);
+        pushDir(pt, 0.17, rx * outSgn * l * 0.25 + ux * l * 0.85, ry * outSgn * l * 0.25 + uy * l * 0.85);
+      }
+    }
+
+    // 12. 唇形豐潤／微翹 (lipPlump — subtle outward expansion + gentle upper-lip lift for visual philtrum balance)
     const lip = (p.lipPlump || 0) / 100;
     if (lip > 0.01) {
       const mCenter = { x: (P(13).x + P(14).x) * 0.5, y: (P(13).y + P(14).y) * 0.5 };

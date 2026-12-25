@@ -5,10 +5,10 @@
  */
 
 import { clamp, detectCtxFilterSupport } from '../../makeup-ar/js/core/canvas-utils.js';
-import { WebGLWarper } from './webgl-warper.js?v=15';
-import { OpticalSculptPass } from './optical-sculpt-pass.js?v=15';
-import { getEffectiveParams } from './sculpt-presets.js?v=15';
-import { drawAestheticGuides } from './aesthetic-guides.js?v=15';
+import { WebGLWarper } from './webgl-warper.js?v=16';
+import { OpticalSculptPass } from './optical-sculpt-pass.js?v=16';
+import { getEffectiveParams } from './sculpt-presets.js?v=16';
+import { drawAestheticGuides } from './aesthetic-guides.js?v=16';
 
 export class SculptPipeline {
   constructor() {

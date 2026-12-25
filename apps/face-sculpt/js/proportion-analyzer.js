@@ -4,7 +4,7 @@
  * and derives gentle, evidence-based, identity-preserving aesthetic presets (zero medical diagnosis).
  */
 
-import { emptyParams } from './sculpt-presets.js?v=15';
+import { emptyParams } from './sculpt-presets.js?v=16';
 
 function clampInt(val, min, max) {
   return Math.max(min, Math.min(max, Math.round(val)));

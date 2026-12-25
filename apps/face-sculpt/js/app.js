@@ -17,12 +17,12 @@ import {
   getTierClass,
   getSeverityLabel,
   evaluateGuardrails,
-} from './sculpt-presets.js?v=15';
-import { SculptPipeline } from './sculpt-pipeline.js?v=15';
-import { GNM3DEngine } from './gnm-3d-engine.js?v=15';
-import { evaluateScanPose, drawScanReticle } from './scan-guide.js?v=15';
-import { exportConsultCard, drawFaceAwareCover } from './consult-card-exporter.js?v=15';
-import { analyzeFacialProportions } from './proportion-analyzer.js?v=15';
+} from './sculpt-presets.js?v=16';
+import { SculptPipeline } from './sculpt-pipeline.js?v=16';
+import { GNM3DEngine } from './gnm-3d-engine.js?v=16';
+import { evaluateScanPose, drawScanReticle } from './scan-guide.js?v=16';
+import { exportConsultCard, drawFaceAwareCover } from './consult-card-exporter.js?v=16';
+import { analyzeFacialProportions } from './proportion-analyzer.js?v=16';
 
 const DEMO_IMG = '../makeup-ar/assets/demo-bareface.jpg';
 const DEMO_LM = '../makeup-ar/assets/demo-landmarks.json';
@@ -1398,7 +1398,7 @@ if (/Line\/|Instagram|FBAN|FBAV|FB_IAB|YouTube/i.test(navigator.userAgent || '')
   els.inAppBanner.hidden = false;
 }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  navigator.serviceWorker.register('./sw.js?v=15').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=16').catch(() => {});
 }
 
 renderTabs();

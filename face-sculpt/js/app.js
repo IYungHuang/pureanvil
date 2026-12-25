@@ -765,6 +765,7 @@ function bindEvents() {
   els.modeCameraBtn.addEventListener('click', () => switchMode('camera'));
 
   // One-click: freeze current live camera frame + landmarks -> fit into 360° Google GNM 3D head
+  // IMPORTANT: Capture unmirrored video + unmirrored landmarks so MediaPipe L/R indices match GNM 1:1!
   els.capture3DBtn.addEventListener('click', async () => {
     if (state.mode !== 'camera' || els.cameraVideo.readyState < 2 || !state.lastCameraDetection) {
       showStatus('請先對準正臉待偵測穩定後再擷取轉 3D。', 3000);
@@ -774,14 +775,13 @@ function bindEvents() {
     const snap = document.createElement('canvas');
     snap.width = w;
     snap.height = h;
-    const sCtx = snap.getContext('2d');
-    sCtx.translate(w, 0);
-    sCtx.scale(-1, 1);
-    sCtx.drawImage(els.cameraVideo, 0, 0, w, h);
+    snap.getContext('2d').drawImage(els.cameraVideo, 0, 0, w, h);
 
-    const mirroredLm = state.lastCameraDetection.landmarks.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z }));
     state.photoCanvas = snap;
-    state.photoDetection = { ...state.lastCameraDetection, landmarks: mirroredLm };
+    state.photoDetection = {
+      landmarks: state.lastCameraDetection.landmarks.map((p) => ({ x: p.x, y: p.y, z: p.z })),
+      blendshapes: state.lastCameraDetection.blendshapes || null,
+    };
     state.photoVersion += 1;
     state.usingDemo = false;
     pipeline.invalidateCache();

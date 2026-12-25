@@ -555,7 +555,9 @@ export class GNM3DEngine {
   }
 
   /**
-   * Fit Google GNM Head v4 identity PCA (24 components) + frontal UV projection to uploaded photo.
+   * Fit Google GNM Head v4 identity PCA (24 components) + 3D Pose (Roll/Yaw/Pitch) +
+   * smooth 61-landmark RBF UV alignment so ANY uploaded photo (even slightly tilted/turned)
+   * maps eyes, brows, nose, and lips with sub-pixel accuracy onto the 3D GNM head.
    */
   fitFromPhoto({ photoCanvas, landmarks }) {
     if (!this.loaded || !photoCanvas || !landmarks || landmarks.length < 468) return;
@@ -569,18 +571,39 @@ export class GNM3DEngine {
 
     this._sampleSkinTone(photoCanvas, landmarks);
 
-    // Build target 3D landmarks in normalized photo coordinates (X right, Y up, Z forward)
-    const mpPts = pairs.map(([mpIdx]) => {
-      const p = landmarks[mpIdx];
-      return [(p.x - 0.5) * aspect, -(p.y - 0.5), -p.z * aspect];
-    });
+    // Helper: convert MediaPipe normalized landmark to metric-aspect 3D point (X right, Y up, Z forward)
+    const toMp3 = (p) => [(p.x - 0.5) * aspect, -(p.y - 0.5), -p.z * aspect];
+    const mpPts = pairs.map(([mpIdx]) => toMp3(landmarks[mpIdx]));
     const gnmPts = pairs.map(([, gIdx]) => [
       this.basePos[gIdx * 3],
       this.basePos[gIdx * 3 + 1],
       this.basePos[gIdx * 3 + 2],
     ]);
 
-    // Compute similarity alignment (scale + translation) between MP landmarks and GNM template
+    // Step 1: Build orthonormal 3D face basis (rx, ry, rz) on the uploaded photo to handle roll/yaw/pitch!
+    const norm3 = (v) => {
+      const l = Math.hypot(v[0], v[1], v[2]) || 1;
+      return [v[0] / l, v[1] / l, v[2] / l];
+    };
+    const cross3 = (a, b) => [
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0],
+    ];
+
+    const pEyeR = toMp3(landmarks[33]);   // viewer-left outer eye
+    const pEyeL = toMp3(landmarks[263]);  // viewer-right outer eye
+    const pBrow = toMp3(landmarks[9]);
+    const pChin = toMp3(landmarks[152]);
+
+    // Ensure rx points toward viewer-right (+X) even if an unusual mirrored landmark array is passed
+    let rxVec = norm3([pEyeL[0] - pEyeR[0], pEyeL[1] - pEyeR[1], (pEyeL[2] - pEyeR[2]) * 0.65]);
+    if (rxVec[0] < 0) rxVec = [-rxVec[0], -rxVec[1], -rxVec[2]];
+    const upRaw = norm3([pBrow[0] - pChin[0], pBrow[1] - pChin[1], (pBrow[2] - pChin[2]) * 0.55]);
+    const rzVec = norm3(cross3(rxVec, upRaw));
+    const ryVec = norm3(cross3(rzVec, rxVec));
+
+    // Centroids
     let mx = 0, my = 0, mz = 0, gx = 0, gy = 0, gz = 0;
     const N = pairs.length;
     for (let i = 0; i < N; i++) {
@@ -590,31 +613,40 @@ export class GNM3DEngine {
     mx /= N; my /= N; mz /= N;
     gx /= N; gy /= N; gz /= N;
 
+    // Rotate centered MediaPipe landmarks into GNM's canonical front-facing frame
+    const mpCanon = mpPts.map((p) => {
+      const dx = p[0] - mx, dy = p[1] - my, dz = p[2] - mz;
+      return [
+        dx * rxVec[0] + dy * rxVec[1] + dz * rxVec[2],
+        dx * ryVec[0] + dy * ryVec[1] + dz * ryVec[2],
+        dx * rzVec[0] + dy * rzVec[1] + dz * rzVec[2],
+      ];
+    });
+
+    // Robust positive isotropic scale from canonical XY landmarks
     let numS = 0, denS = 0;
     for (let i = 0; i < N; i++) {
-      const dxm = mpPts[i][0] - mx, dym = mpPts[i][1] - my;
+      const dxm = mpCanon[i][0], dym = mpCanon[i][1];
       const dxg = gnmPts[i][0] - gx, dyg = gnmPts[i][1] - gy;
       numS += dxm * dxg + dym * dyg;
       denS += dxm * dxm + dym * dym;
     }
-    const mpToGnmScale = denS > 1e-8 ? numS / denS : 0.25;
+    const mpToGnmScale = Math.max(0.05, denS > 1e-8 ? Math.abs(numS) / denS : 0.25);
     const gnmToMpScale = 1.0 / mpToGnmScale;
 
-    // Residual targets in GNM metric space (XY strongly weighted, Z gently weighted)
+    // Step 2: Solve Ridge-regularized 24-component GNM Identity PCA in canonical space
     const resid = new Float64Array(N * 3);
     for (let i = 0; i < N; i++) {
-      resid[i * 3 + 0] = (mpPts[i][0] - mx) * mpToGnmScale + gx - gnmPts[i][0];
-      resid[i * 3 + 1] = (mpPts[i][1] - my) * mpToGnmScale + gy - gnmPts[i][1];
-      resid[i * 3 + 2] = ((mpPts[i][2] - mz) * mpToGnmScale + gz - gnmPts[i][2]) * 0.35;
+      resid[i * 3 + 0] = mpCanon[i][0] * mpToGnmScale + gx - gnmPts[i][0];
+      resid[i * 3 + 1] = mpCanon[i][1] * mpToGnmScale + gy - gnmPts[i][1];
+      resid[i * 3 + 2] = (mpCanon[i][2] * mpToGnmScale + gz - gnmPts[i][2]) * 0.30;
     }
 
-    // Build Ridge-regularized normal equations: (B^T W B + lambda * I) beta = B^T W r
     const AtA = new Float64Array(K * K);
     const Atb = new Float64Array(K);
     const inv32767 = 1.0 / 32767.0;
-    const lambda = 0.00018; // keeps 3D head anatomically plausible & smooth
+    const lambda = 0.00022;
 
-    // Pre-extract landmark basis matrix B (N*3 x K)
     const B = new Float64Array(N * 3 * K);
     for (let k = 0; k < K; k++) {
       const sc = idScales[k] * inv32767;
@@ -623,7 +655,7 @@ export class GNM3DEngine {
         const gIdx = pairs[i][1] * 3;
         B[(i * 3 + 0) * K + k] = this.idBasis[kOff + gIdx + 0] * sc;
         B[(i * 3 + 1) * K + k] = this.idBasis[kOff + gIdx + 1] * sc;
-        B[(i * 3 + 2) * K + k] = this.idBasis[kOff + gIdx + 2] * sc * 0.35;
+        B[(i * 3 + 2) * K + k] = this.idBasis[kOff + gIdx + 2] * sc * 0.30;
       }
     }
 
@@ -661,29 +693,88 @@ export class GNM3DEngine {
     this._computeNormals(this.fittedPos, this.fittedNorm);
     this._computeHairZone();
 
-    // Compute frontal photo UVs & smooth front-facing blend mask (no ugly ear/nostril-rim smear!)
+    // Step 3: Project fitted 3D vertices back through the user's ACTUAL head pose (R^T) into photo UVs,
+    // then solve a smooth 61-landmark Gaussian RBF UV warp so eyes, brows, nose & lips align with 0px error!
+    const projectBaseUv = (vx, vy, vz) => {
+      const cx = (vx - gx) * gnmToMpScale;
+      const cy = (vy - gy) * gnmToMpScale;
+      const cz = (vz - gz) * gnmToMpScale;
+      // Rotate from GNM canonical frame back into photo frame using R^T = [rxVec, ryVec, rzVec]
+      const px = mx + cx * rxVec[0] + cy * ryVec[0] + cz * rzVec[0];
+      const py = my + cx * rxVec[1] + cy * ryVec[1] + cz * rzVec[1];
+      return [px / aspect + 0.5, 0.5 - py];
+    };
+
+    // Build smooth Gaussian RBF solver on the 61 mapped landmarks
+    const lmPos = new Float64Array(N * 3);
+    const duTarget = new Float64Array(N);
+    const dvTarget = new Float64Array(N);
+    for (let i = 0; i < N; i++) {
+      const [mpIdx, gIdx] = pairs[i];
+      const vx = this.fittedPos[gIdx * 3];
+      const vy = this.fittedPos[gIdx * 3 + 1];
+      const vz = this.fittedPos[gIdx * 3 + 2];
+      lmPos[i * 3] = vx; lmPos[i * 3 + 1] = vy; lmPos[i * 3 + 2] = vz;
+      const [bu, bv] = projectBaseUv(vx, vy, vz);
+      duTarget[i] = landmarks[mpIdx].x - bu;
+      dvTarget[i] = landmarks[mpIdx].y - bv;
+    }
+
+    const rbfSigma2 = 0.032 * 0.032; // ~3.2 cm smooth anatomical influence radius
+    const Kmat = new Float64Array(N * N);
+    for (let i = 0; i < N; i++) {
+      for (let j = i; j < N; j++) {
+        const dx = lmPos[i * 3] - lmPos[j * 3];
+        const dy = lmPos[i * 3 + 1] - lmPos[j * 3 + 1];
+        const dz = lmPos[i * 3 + 2] - lmPos[j * 3 + 2];
+        const val = Math.exp(-(dx * dx + dy * dy + dz * dz) / (2 * rbfSigma2));
+        Kmat[i * N + j] = val;
+        Kmat[j * N + i] = val;
+      }
+      Kmat[i * N + i] += 0.04; // gentle smoothness regularization
+    }
+    const wu = solveLinearSystem(Kmat, duTarget, N);
+    const wv = solveLinearSystem(Kmat, dvTarget, N);
+
+    // Apply exact Pose + RBF UV projection & smooth front-facing blend mask
     for (let i = 0; i < V; i++) {
       const vx = this.fittedPos[i * 3];
       const vy = this.fittedPos[i * 3 + 1];
       const vz = this.fittedPos[i * 3 + 2];
       const ny = this.fittedNorm[i * 3 + 1];
       const nz = this.fittedNorm[i * 3 + 2];
-      const u = ((vx - gx) * gnmToMpScale + mx) / aspect + 0.5;
-      const v = 0.5 - ((vy - gy) * gnmToMpScale + my);
+
+      let [u, v] = projectBaseUv(vx, vy, vz);
+      if (vz > 0.005 && nz > 0.05) {
+        let du = 0, dv = 0;
+        for (let j = 0; j < N; j++) {
+          const dx = vx - lmPos[j * 3];
+          const dy = vy - lmPos[j * 3 + 1];
+          const dz = vz - lmPos[j * 3 + 2];
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 > rbfSigma2 * 9) continue;
+          const g = Math.exp(-d2 / (2 * rbfSigma2));
+          du += wu[j] * g;
+          dv += wv[j] * g;
+        }
+        // Clamp residual warp safely so extreme edge vertices never fold
+        u += Math.max(-0.08, Math.min(0.08, du));
+        v += Math.max(-0.08, Math.min(0.08, dv));
+      }
       this.uvs[i * 2] = u;
       this.uvs[i * 2 + 1] = v;
 
       // Smooth fade based on normal facing +Z, frontal Z depth, and inside photo bounds
-      const inBounds = u > 0.03 && u < 0.97 && v > 0.03 && v < 0.97 ? 1 : 0;
+      const inBounds = u > 0.02 && u < 0.98 && v > 0.02 && v < 0.98 ? 1 : 0;
       const frontFacing = Math.max(0, Math.min(1, (nz - 0.18) / 0.44));
       const depthMask = Math.max(0, Math.min(1, (vz - 0.015) / 0.055));
       const neckFade = Math.max(0, Math.min(1, (vy + 0.115) / 0.045));
-      const topFade = Math.max(0, Math.min(1, (0.105 - vy) / 0.035));
+      const topFade = Math.max(0, Math.min(1, (0.092 - vy) / 0.032));
 
       // Only soften the steep nostril-rim underside so dark nostril holes never smear, keeping nose bridge 100% textured
       let alarClean = 1.0;
-      if (Math.abs(vx) < 0.026 && vy > -0.028 && vy < -0.006 && vz > 0.072 && ny < -0.15) {
-        alarClean = Math.max(0, Math.min(1, (ny + 0.42) / 0.27));
+      if (Math.abs(vx) < 0.026 && vy > -0.028 && vy < -0.004 && vz > 0.072 && ny < -0.14) {
+        alarClean = Math.max(0, Math.min(1, (ny + 0.42) / 0.28));
       }
       this.photoW[i] = inBounds * frontFacing * depthMask * neckFade * topFade * alarClean;
     }

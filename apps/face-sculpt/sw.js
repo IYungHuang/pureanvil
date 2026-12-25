@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pureanvil-face-sculpt-v5';
+const CACHE_NAME = 'pureanvil-face-sculpt-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   './js/optical-sculpt-pass.js',
   './js/sculpt-pipeline.js',
   './js/aesthetic-guides.js',
+  './js/scan-guide.js',
   './js/gnm-3d-engine.js',
   './js/consult-card-exporter.js',
   './js/app.js',

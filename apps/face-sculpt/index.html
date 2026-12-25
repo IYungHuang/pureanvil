@@ -49,6 +49,10 @@
             <span>上傳正面照</span>
             <input id="photoUpload" type="file" accept="image/*" class="sr-only">
           </label>
+          <label class="upload-label secondary-upload" id="sideUploadWrap" for="sidePhotoUpload" hidden>
+            <span>+ 補傳側臉照</span>
+            <input id="sidePhotoUpload" type="file" accept="image/*" class="sr-only">
+          </label>
           <button type="button" class="ghost-btn" id="useDemoBtn" hidden>範例照</button>
         </div>
       </div>
@@ -103,7 +107,7 @@
         </div>
 
         <div class="stage-float-bar">
-          <button type="button" class="float-pill capture-3d-pill" id="capture3DBtn" hidden>📸 擷取轉 3D 頭模</button>
+          <button type="button" class="float-pill capture-3d-pill" id="capture3DBtn" hidden>📸 2步掃描建 3D</button>
           <button type="button" class="float-pill" id="bareHoldBtn" aria-pressed="false">按住看原圖</button>
           <label class="float-pill compare-toggle" id="compareToggleWrap">
             <input type="checkbox" id="compareSwitch" switch>

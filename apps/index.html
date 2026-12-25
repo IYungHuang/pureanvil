@@ -143,6 +143,11 @@
       flex-shrink: 0;
     }
     .card.live:hover .cta { background: var(--accent-hover); }
+    .card.live.sage { border-color: #C4D9CE; }
+    .card.live.sage:hover { box-shadow: 0 16px 36px rgba(78, 122, 102, 0.16); }
+    .card.live.sage .card-icon { background: #E6F0EA; }
+    .card.live.sage .badge.live, .card.live.sage .cta { background: #4E7A66; }
+    .card.live.sage:hover .cta { background: #3E6453; }
     .card.soon { opacity: 0.78; }
     .note-box {
       margin-top: 26px;
@@ -195,11 +200,15 @@
         <span class="cta">免費試妝 →</span>
       </a>
 
-      <article class="card soon">
-        <div><span class="badge soon">禮物 #2・籌備中</span></div>
-        <h2>臉部微整形模擬</h2>
-        <p>鼻樑、下巴、小臉與雙眼皮拉桿微調與前後對比。一樣 100% 在手機本機運算、素顏零上傳。</p>
-      </article>
+      <a class="card live sage" href="./face-sculpt/">
+        <div class="card-icon" aria-hidden="true">✨</div>
+        <div class="card-body">
+          <span class="badge live">禮物 #2・已上線（Google GNM 3D）</span>
+          <h2>PureAnvil 免費臉部微調模擬器</h2>
+          <p>2D 照片、360° 真 3D 頭模（內建 Google GNM Head v4 膚質／石膏／熱力三模式＋診所髮帶包頭與側面 E-Line 美學線）與即時鏡頭三合一，15 項護理師覆核自然拉桿與「審美溝通參考卡」，100% 本機運行零上傳。</p>
+        </div>
+        <span class="cta">開啟 3D 模擬 →</span>
+      </a>
 
       <article class="card soon">
         <div><span class="badge soon">禮物 #3・籌備中</span></div>

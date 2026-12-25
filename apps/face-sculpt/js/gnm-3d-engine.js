@@ -1,0 +1,944 @@
+/**
+ * Google GNM Head v4 — Zero-Upload 360° WebGL 3D Sculpt Engine
+ * - Loads baked ~3.27 MB Google GNM Head v4 (13,238 verts, 26,356 tris, 24 identity PCA, 15 3D sculpt morphs)
+ * - Fits 3D identity to any frontal photo's MediaPipe 478 landmarks in <2ms via Ridge Least Squares
+ * - Supports 3 Vectra-clinic 3D render modes: 'photo' (膚質3D), 'clay' (石膏雕塑), 'heatmap' (3D熱力)
+ * - Projects real 3D Ricketts E-line & profile contour guides when showGuides=true
+ */
+
+import { getEffectiveParams } from './sculpt-presets.js';
+
+const VERT_SRC = `
+  attribute vec3 aPos;
+  attribute vec3 aNorm;
+  attribute vec2 aUv;
+  attribute float aPhotoW;
+  attribute float aPartId;
+  attribute float aDelta;
+  attribute float aHairZone;
+
+  uniform mat4 uMvp;
+  uniform mat3 uNormMat;
+
+  varying vec3 vNorm;
+  varying vec2 vUv;
+  varying float vPhotoW;
+  varying float vPartId;
+  varying float vDelta;
+  varying float vHairZone;
+  varying vec3 vLocalPos;
+  varying vec3 vViewDir;
+
+  void main() {
+    vec4 clipPos = uMvp * vec4(aPos, 1.0);
+    gl_Position = clipPos;
+    vNorm = normalize(uNormMat * aNorm);
+    vUv = aUv;
+    vPhotoW = aPhotoW;
+    vPartId = aPartId;
+    vDelta = aDelta;
+    vHairZone = aHairZone;
+    vLocalPos = aPos;
+    vViewDir = normalize(vec3(0.0, 0.0, 1.0));
+  }
+`;
+
+const FRAG_SRC = `
+  precision mediump float;
+
+  uniform sampler2D uPhotoTex;
+  uniform int uMode;          // 0 = photo, 1 = clay, 2 = heatmap
+  uniform vec3 uSkinBase;     // sampled natural skin RGB (0..1)
+  uniform float uHasPhoto;
+  uniform float uShowHair;
+
+  varying vec3 vNorm;
+  varying vec2 vUv;
+  varying float vPhotoW;
+  varying float vPartId;
+  varying float vDelta;
+  varying float vHairZone;
+  varying vec3 vLocalPos;
+  varying vec3 vViewDir;
+
+  void main() {
+    vec3 N = normalize(vNorm);
+    // 3-point clinic studio lighting
+    vec3 Lkey = normalize(vec3(0.38, 0.52, 0.76));
+    vec3 Lfill = normalize(vec3(-0.62, 0.12, 0.77));
+    vec3 Lrim = normalize(vec3(0.0, 0.35, -0.94));
+
+    float diffKey = max(dot(N, Lkey), 0.0);
+    float diffFill = max(dot(N, Lfill), 0.0);
+    float fresnel = pow(1.0 - max(dot(N, vViewDir), 0.0), 2.6);
+    float rim = max(dot(N, Lrim), 0.0) * 0.25 + fresnel * 0.22;
+
+    // Subtle specular highlight
+    vec3 H = normalize(Lkey + vViewDir);
+    float spec = pow(max(dot(N, H), 0.0), 28.0);
+
+    vec3 col;
+    if (uMode == 0 && uHasPhoto > 0.5) {
+      // Base skin / projected photo color
+      vec3 texCol = texture2D(uPhotoTex, clamp(vUv, 0.002, 0.998)).rgb;
+      float lightFactor = 0.78 + 0.24 * diffKey + 0.08 * diffFill;
+      vec3 litTex = texCol * lightFactor + vec3(0.05) * spec * 0.35;
+      vec3 clayCol = uSkinBase * (0.46 + 0.44 * diffKey + 0.20 * diffFill) + vec3(0.94, 0.97, 0.95) * rim * 0.45;
+      vec3 skinCol = mix(clayCol, litTex, smoothstep(0.05, 0.92, vPhotoW));
+      if (vPartId > 0.5 && vPartId < 3.5) {
+        skinCol += vec3(pow(max(dot(N, H), 0.0), 72.0) * 0.35);
+      }
+      if (vPartId > 3.5) skinCol *= 0.55;
+
+      if (uShowHair > 0.5 && vPartId < 0.5) {
+        // Per-pixel tilted anatomical hairline (razor-smooth edge, zero triangle sawtooth!)
+        float arch = 0.007 * exp(-(vLocalPos.x * vLocalPos.x) / 0.0024);
+        float h = vLocalPos.y - 0.60 * vLocalPos.z - arch;
+        // Keep ears completely uncovered (ears protrude at |x| > 0.075, y < 0.040, z > -0.050)
+        float earDist = smoothstep(0.071, 0.079, abs(vLocalPos.x)) * (1.0 - smoothstep(0.022, 0.044, vLocalPos.y)) * smoothstep(-0.055, -0.032, vLocalPos.z);
+        float isBun = step(1.9, vHairZone);
+        float validHead = step(-0.048, vLocalPos.y) * (1.0 - earDist);
+
+        float bandStart = 0.044;
+        float bandEnd = 0.074;
+        float accMask = max(isBun, smoothstep(bandStart - 0.0025, bandStart + 0.0025, h) * validHead);
+        float isHair = max(isBun, smoothstep(bandEnd - 0.0025, bandEnd + 0.0025, h));
+
+        // Plush pearl-sage clinic spa headband (smooth matte terry fabric)
+        float microWeave = 0.985 + 0.015 * sin(vLocalPos.x * 680.0 + vLocalPos.y * 520.0);
+        vec3 bandBase = vec3(0.935, 0.955, 0.942) * microWeave;
+        // Subtle sage-green piping near top edge of headband
+        float trim = exp(-pow((h - (bandEnd - 0.0035)) / 0.0018, 2.0)) * (1.0 - isBun);
+        bandBase = mix(bandBase, vec3(0.36, 0.53, 0.45), trim * 0.65);
+        vec3 bandCol = bandBase * (0.50 + 0.42 * diffKey + 0.16 * diffFill) + vec3(0.78, 0.88, 0.82) * rim * 0.32;
+
+        // Silky natural espresso-brown pulled-back hair
+        float fineStrand = 0.97 + 0.03 * sin(atan(vLocalPos.x, vLocalPos.z + 0.02) * 120.0 + vLocalPos.y * 85.0);
+        vec3 hairBase = vec3(0.185, 0.135, 0.112) * fineStrand;
+        float hairSheen = pow(max(dot(N, H), 0.0), 22.0) * 0.20;
+        vec3 hairCol = hairBase * (0.44 + 0.50 * diffKey + 0.18 * diffFill) + vec3(0.42, 0.33, 0.27) * hairSheen + vec3(0.30, 0.24, 0.20) * rim * 0.30;
+
+        vec3 accessoryCol = mix(bandCol, hairCol, isHair);
+        col = mix(skinCol, accessoryCol, accMask);
+      } else {
+        col = skinCol;
+      }
+    } else if (uMode == 1) {
+      // Clinic Pearl-Alabaster 3D Clay Sculpture (best for 45° / 90° profile & E-line!)
+      vec3 baseClay = vec3(0.925, 0.918, 0.905);
+      if (vPartId > 0.5 && vPartId < 1.5) baseClay = vec3(0.96, 0.96, 0.96);
+      else if (vPartId > 1.5 && vPartId < 2.5) baseClay = vec3(0.54, 0.62, 0.58);
+      else if (vPartId > 2.5 && vPartId < 3.5) baseClay = vec3(0.24, 0.29, 0.27);
+      else if (vPartId > 3.5) baseClay = vec3(0.55, 0.54, 0.53);
+
+      vec3 ambient = vec3(0.26, 0.28, 0.27);
+      vec3 keyCol = vec3(0.68, 0.66, 0.63) * diffKey;
+      vec3 fillCol = vec3(0.20, 0.24, 0.22) * diffFill;
+      vec3 rimCol = vec3(0.32, 0.42, 0.37) * rim;
+      col = baseClay * (ambient + keyCol + fillCol) + rimCol + vec3(0.14) * spec;
+    } else {
+      // 3D Volume Change Heatmap (mint = forward/fill/lift, azure = inward/slim)
+      vec3 neutral = vec3(0.90, 0.90, 0.89);
+      vec3 posCol = vec3(0.16, 0.80, 0.54); // clinic mint (+mm)
+      vec3 negCol = vec3(0.23, 0.56, 0.90); // clinic azure (-mm)
+      float mag = smoothstep(0.18, 3.8, abs(vDelta));
+      vec3 heat = vDelta >= 0.0 ? mix(neutral, posCol, mag) : mix(neutral, negCol, mag);
+      float shade = 0.34 + 0.56 * diffKey + 0.18 * diffFill;
+      col = heat * shade + vec3(0.16, 0.24, 0.20) * rim + vec3(0.10) * spec;
+    }
+
+    gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+  }
+`;
+
+function compileShader(gl, type, src) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    const info = gl.getShaderInfoLog(sh);
+    gl.deleteShader(sh);
+    throw new Error(`GNM3D shader error: ${info}`);
+  }
+  return sh;
+}
+
+function mat4Perspective(fovyRad, aspect, near, far) {
+  const f = 1.0 / Math.tan(fovyRad / 2);
+  const nf = 1 / (near - far);
+  return new Float32Array([
+    f / aspect, 0, 0, 0,
+    0, f, 0, 0,
+    0, 0, (far + near) * nf, -1,
+    0, 0, 2 * far * near * nf, 0,
+  ]);
+}
+
+function mat4Multiply(a, b) {
+  const out = new Float32Array(16);
+  for (let col = 0; col < 4; col++) {
+    for (let row = 0; row < 4; row++) {
+      out[col * 4 + row] =
+        a[0 * 4 + row] * b[col * 4 + 0] +
+        a[1 * 4 + row] * b[col * 4 + 1] +
+        a[2 * 4 + row] * b[col * 4 + 2] +
+        a[3 * 4 + row] * b[col * 4 + 3];
+    }
+  }
+  return out;
+}
+
+function mat4ModelView(yawRad, pitchRad, dist) {
+  const cy = Math.cos(yawRad), sy = Math.sin(yawRad);
+  const cx = Math.cos(pitchRad), sx = Math.sin(pitchRad);
+  // R = Rx(pitch) * Ry(yaw), translated by (0, 0, -dist)
+  const r00 = cy,       r01 = 0,   r02 = sy;
+  const r10 = sx * sy,  r11 = cx,  r12 = -sx * cy;
+  const r20 = -cx * sy, r21 = sx,  r22 = cx * cy;
+  return {
+    mv: new Float32Array([
+      r00, r10, r20, 0,
+      r01, r11, r21, 0,
+      r02, r12, r22, 0,
+      0, 0, -dist, 1,
+    ]),
+    normMat: new Float32Array([
+      r00, r10, r20,
+      r01, r11, r21,
+      r02, r12, r22,
+    ]),
+  };
+}
+
+/**
+ * Solve symmetric positive-definite linear system A * x = b (n x n) via Gaussian elimination.
+ */
+function solveLinearSystem(A, b, n) {
+  const M = new Float64Array(n * (n + 1));
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) M[i * (n + 1) + j] = A[i * n + j];
+    M[i * (n + 1) + n] = b[i];
+  }
+  for (let col = 0; col < n; col++) {
+    let pivotRow = col;
+    let maxVal = Math.abs(M[col * (n + 1) + col]);
+    for (let r = col + 1; r < n; r++) {
+      const v = Math.abs(M[r * (n + 1) + col]);
+      if (v > maxVal) { maxVal = v; pivotRow = r; }
+    }
+    if (pivotRow !== col) {
+      for (let j = col; j <= n; j++) {
+        const tmp = M[col * (n + 1) + j];
+        M[col * (n + 1) + j] = M[pivotRow * (n + 1) + j];
+        M[pivotRow * (n + 1) + j] = tmp;
+      }
+    }
+    const diag = M[col * (n + 1) + col] || 1e-9;
+    for (let r = col + 1; r < n; r++) {
+      const factor = M[r * (n + 1) + col] / diag;
+      for (let j = col; j <= n; j++) {
+        M[r * (n + 1) + j] -= factor * M[col * (n + 1) + j];
+      }
+    }
+  }
+  const x = new Float64Array(n);
+  for (let i = n - 1; i >= 0; i--) {
+    let sum = M[i * (n + 1) + n];
+    for (let j = i + 1; j < n; j++) sum -= M[i * (n + 1) + j] * x[j];
+    x[i] = sum / (M[i * (n + 1) + i] || 1e-9);
+  }
+  return x;
+}
+
+export class GNM3DEngine {
+  constructor() {
+    this.canvas = document.createElement('canvas');
+    this.gl = this.canvas.getContext('webgl', {
+      preserveDrawingBuffer: true,
+      antialias: true,
+      depth: true,
+      alpha: true,
+      premultipliedAlpha: false,
+    });
+    this.loaded = false;
+    this.loadPromise = null;
+    this.meta = null;
+
+    this.basePos = null;
+    this.fittedPos = null;
+    this.sculptPos = null;
+    this.renderPos = null;
+    this.fittedNorm = null;
+    this.sculptNorm = null;
+    this.uvs = null;
+    this.photoW = null;
+    this.partId = null;
+    this.deltas = null;
+    this.hairZone = null;
+    this.hairOffset = null;
+    this.indices = null;
+    this.idBasis = null;
+    this.sculptBasis = null;
+    this.bunMesh = null;
+
+    this.hasPhoto = false;
+    this.skinBase = [0.84, 0.72, 0.64];
+    this.glReady = false;
+  }
+
+  async load() {
+    if (this.loaded) return true;
+    if (this.loadPromise) return this.loadPromise;
+    this.loadPromise = (async () => {
+      const [metaRes, binRes] = await Promise.all([
+        fetch('./assets/gnm-head-v4.json'),
+        fetch('./assets/gnm-head-v4.bin'),
+      ]);
+      if (!metaRes.ok || !binRes.ok) throw new Error('Failed to load GNM Head v4 assets');
+      this.meta = await metaRes.json();
+      const buf = await binRes.arrayBuffer();
+      const sec = this.meta.sections;
+
+      this.basePos = new Float32Array(buf, sec.positions.offset, sec.positions.count);
+      this.indices = new Uint16Array(buf, sec.indices.offset, sec.indices.count);
+      const partRaw = new Uint8Array(buf, sec.partId.offset, sec.partId.count);
+      this.partId = new Float32Array(partRaw.length);
+      for (let i = 0; i < partRaw.length; i++) this.partId[i] = partRaw[i];
+
+      this.idBasis = new Int16Array(buf, sec.identityBasis.offset, sec.identityBasis.count);
+      this.sculptBasis = new Int16Array(buf, sec.sculptBasis.offset, sec.sculptBasis.count);
+
+      const V = this.meta.vertexCount;
+      this.fittedPos = new Float32Array(this.basePos);
+      this.sculptPos = new Float32Array(this.basePos);
+      this.renderPos = new Float32Array(V * 3);
+      this.fittedNorm = new Float32Array(V * 3);
+      this.sculptNorm = new Float32Array(V * 3);
+      this.uvs = new Float32Array(V * 2);
+      this.photoW = new Float32Array(V);
+      this.deltas = new Float32Array(V);
+      this.hairZone = new Float32Array(V);
+      this.hairOffset = new Float32Array(V);
+
+      this._computeNormals(this.fittedPos, this.fittedNorm);
+      this.sculptNorm.set(this.fittedNorm);
+      this._computeHairZone();
+      this.bunMesh = this._buildBunGeometry();
+      this._initGL();
+      this.loaded = true;
+      return true;
+    })();
+    return this.loadPromise;
+  }
+
+  _initGL() {
+    const gl = this.gl;
+    if (!gl || this.glReady) return;
+    const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(prog));
+    }
+    gl.useProgram(prog);
+    this.prog = prog;
+
+    this.locs = {
+      aPos: gl.getAttribLocation(prog, 'aPos'),
+      aNorm: gl.getAttribLocation(prog, 'aNorm'),
+      aUv: gl.getAttribLocation(prog, 'aUv'),
+      aPhotoW: gl.getAttribLocation(prog, 'aPhotoW'),
+      aPartId: gl.getAttribLocation(prog, 'aPartId'),
+      aDelta: gl.getAttribLocation(prog, 'aDelta'),
+      aHairZone: gl.getAttribLocation(prog, 'aHairZone'),
+      uMvp: gl.getUniformLocation(prog, 'uMvp'),
+      uNormMat: gl.getUniformLocation(prog, 'uNormMat'),
+      uPhotoTex: gl.getUniformLocation(prog, 'uPhotoTex'),
+      uMode: gl.getUniformLocation(prog, 'uMode'),
+      uSkinBase: gl.getUniformLocation(prog, 'uSkinBase'),
+      uHasPhoto: gl.getUniformLocation(prog, 'uHasPhoto'),
+      uShowHair: gl.getUniformLocation(prog, 'uShowHair'),
+    };
+
+    const makeBuf = (data, usage = gl.STATIC_DRAW) => {
+      const b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, data, usage);
+      return b;
+    };
+
+    this.bufPos = makeBuf(this.sculptPos, gl.DYNAMIC_DRAW);
+    this.bufNorm = makeBuf(this.sculptNorm, gl.DYNAMIC_DRAW);
+    this.bufUv = makeBuf(this.uvs, gl.DYNAMIC_DRAW);
+    this.bufPhotoW = makeBuf(this.photoW, gl.DYNAMIC_DRAW);
+    this.bufPartId = makeBuf(this.partId, gl.STATIC_DRAW);
+    this.bufDelta = makeBuf(this.deltas, gl.DYNAMIC_DRAW);
+    this.bufHairZone = makeBuf(this.hairZone, gl.DYNAMIC_DRAW);
+
+    // Chignon bun buffers
+    this.bunBufPos = makeBuf(this.bunMesh.pos, gl.STATIC_DRAW);
+    this.bunBufNorm = makeBuf(this.bunMesh.norm, gl.STATIC_DRAW);
+    this.bunBufUv = makeBuf(this.bunMesh.uv, gl.STATIC_DRAW);
+    this.bunBufZero = makeBuf(this.bunMesh.zero, gl.STATIC_DRAW);
+    this.bunBufZone = makeBuf(this.bunMesh.zone, gl.STATIC_DRAW);
+    this.bunBufIdx = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bunBufIdx);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.bunMesh.indices, gl.STATIC_DRAW);
+
+    this.bufIdx = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufIdx);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.indices, gl.STATIC_DRAW);
+
+    this.photoTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, this.photoTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.uniform1i(this.locs.uPhotoTex, 0);
+
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK);
+    this.glReady = true;
+  }
+
+  _computeNormals(pos, outNorm) {
+    outNorm.fill(0);
+    const tris = this.indices;
+    const len = tris.length;
+    for (let i = 0; i < len; i += 3) {
+      const ia = tris[i] * 3;
+      const ib = tris[i + 1] * 3;
+      const ic = tris[i + 2] * 3;
+      const ax = pos[ia], ay = pos[ia + 1], az = pos[ia + 2];
+      const abx = pos[ib] - ax, aby = pos[ib + 1] - ay, abz = pos[ib + 2] - az;
+      const acx = pos[ic] - ax, acy = pos[ic + 1] - ay, acz = pos[ic + 2] - az;
+      const nx = aby * acz - abz * acy;
+      const ny = abz * acx - abx * acz;
+      const nz = abx * acy - aby * acx;
+      outNorm[ia] += nx; outNorm[ia + 1] += ny; outNorm[ia + 2] += nz;
+      outNorm[ib] += nx; outNorm[ib + 1] += ny; outNorm[ib + 2] += nz;
+      outNorm[ic] += nx; outNorm[ic + 1] += ny; outNorm[ic + 2] += nz;
+    }
+    const vLen = outNorm.length;
+    for (let i = 0; i < vLen; i += 3) {
+      const l = Math.hypot(outNorm[i], outNorm[i + 1], outNorm[i + 2]) || 1;
+      outNorm[i] /= l;
+      outNorm[i + 1] /= l;
+      outNorm[i + 2] /= l;
+    }
+  }
+
+  /**
+   * Classify cranial vertices into bare skin (0), clinic spa headband (1), and pulled-back hair (2),
+   * using a smooth tilted anatomical plane passing cleanly above forehead & behind ears.
+   */
+  _computeHairZone() {
+    const V = this.meta.vertexCount;
+    for (let i = 0; i < V; i++) {
+      if (this.partId[i] > 0.5) {
+        this.hairZone[i] = 0;
+        this.hairOffset[i] = 0;
+        continue;
+      }
+      const x = this.fittedPos[i * 3];
+      const y = this.fittedPos[i * 3 + 1];
+      const z = this.fittedPos[i * 3 + 2];
+      const arch = 0.007 * Math.exp(-(x * x) / 0.0024);
+      const h = y - 0.60 * z - arch;
+
+      // Exclude ears & lower neck from outward puff offset
+      const nearEar = Math.abs(x) > 0.072 && y < 0.044 && z > -0.052;
+      if (y < -0.048 || nearEar) {
+        this.hairZone[i] = 0;
+        this.hairOffset[i] = 0;
+        continue;
+      }
+      const bandStart = 0.044;
+      const bandEnd = 0.074;
+      if (h < bandStart) {
+        this.hairZone[i] = 0;
+        this.hairOffset[i] = 0;
+      } else if (h <= bandEnd) {
+        const t = (h - bandStart) / (bandEnd - bandStart);
+        this.hairZone[i] = 1.0;
+        // Soft pillowy clinic headband thickness (+3.6 mm peak)
+        this.hairOffset[i] = Math.sin(t * Math.PI) * 0.0036 + 0.0005;
+      } else {
+        this.hairZone[i] = 1.5; // head scalp (bun uses 2.0)
+        const napeFade = Math.max(0, Math.min(1, (y + 0.044) / 0.035));
+        this.hairOffset[i] = 0.0024 * napeFade;
+      }
+    }
+  }
+
+  /**
+   * Procedural twisted chignon hair bun nestled at the back-upper crown.
+   */
+  _buildBunGeometry() {
+    const segU = 36, segV = 22;
+    const cx = 0.0, cy = 0.058, cz = -0.104;
+    const rx = 0.044, ry = 0.038, rz = 0.034;
+    const verts = [];
+    const norms = [];
+    const uvs = [];
+    const idx = [];
+
+    for (let iv = 0; iv <= segV; iv++) {
+      const v = iv / segV;
+      const phi = v * Math.PI;
+      const sp = Math.sin(phi), cp = Math.cos(phi);
+      for (let iu = 0; iu <= segU; iu++) {
+        const u = iu / segU;
+        const theta = u * Math.PI * 2;
+        const ct = Math.cos(theta), st = Math.sin(theta);
+        // Subtle spiral twist ribbing like a neat pulled-back hair bun
+        const rib = 1.0 + 0.035 * Math.sin(theta * 5.0 + phi * 3.0) * sp;
+        const nx = sp * ct;
+        const ny = cp;
+        const nz = sp * st;
+        verts.push(cx + nx * rx * rib, cy + ny * ry * rib, cz + nz * rz * rib);
+        norms.push(nx, ny, nz);
+        uvs.push(u, v);
+      }
+    }
+    const stride = segU + 1;
+    for (let iv = 0; iv < segV; iv++) {
+      for (let iu = 0; iu < segU; iu++) {
+        const a = iv * stride + iu;
+        const b = a + 1;
+        const c = a + stride;
+        const d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    const vCount = verts.length / 3;
+    const zone = new Float32Array(vCount);
+    zone.fill(2.0);
+    return {
+      pos: new Float32Array(verts),
+      norm: new Float32Array(norms),
+      uv: new Float32Array(uvs),
+      zero: new Float32Array(vCount),
+      zone,
+      indices: new Uint16Array(idx),
+    };
+  }
+
+  _sampleSkinTone(photoCanvas, lm) {
+    try {
+      const ctx = photoCanvas.getContext('2d', { willReadFrequently: true });
+      const w = photoCanvas.width;
+      const h = photoCanvas.height;
+      const samplePts = [118, 347, 151, 205, 425];
+      let r = 0, g = 0, b = 0, cnt = 0;
+      for (const idx of samplePts) {
+        const x = Math.max(2, Math.min(w - 3, Math.round(lm[idx].x * w)));
+        const y = Math.max(2, Math.min(h - 3, Math.round(lm[idx].y * h)));
+        const d = ctx.getImageData(x - 1, y - 1, 3, 3).data;
+        for (let k = 0; k < d.length; k += 4) {
+          r += d[k]; g += d[k + 1]; b += d[k + 2]; cnt++;
+        }
+      }
+      if (cnt > 0) {
+        this.skinBase = [r / (cnt * 255), g / (cnt * 255), b / (cnt * 255)];
+      }
+    } catch {}
+  }
+
+  /**
+   * Fit Google GNM Head v4 identity PCA (24 components) + frontal UV projection to uploaded photo.
+   */
+  fitFromPhoto({ photoCanvas, landmarks }) {
+    if (!this.loaded || !photoCanvas || !landmarks || landmarks.length < 468) return;
+    const w = photoCanvas.width;
+    const h = photoCanvas.height;
+    const aspect = w / h;
+    const pairs = this.meta.landmarkPairs;
+    const V = this.meta.vertexCount;
+    const K = this.meta.numIdentityBasis;
+    const idScales = this.meta.identityScales;
+
+    this._sampleSkinTone(photoCanvas, landmarks);
+
+    // Build target 3D landmarks in normalized photo coordinates (X right, Y up, Z forward)
+    const mpPts = pairs.map(([mpIdx]) => {
+      const p = landmarks[mpIdx];
+      return [(p.x - 0.5) * aspect, -(p.y - 0.5), -p.z * aspect];
+    });
+    const gnmPts = pairs.map(([, gIdx]) => [
+      this.basePos[gIdx * 3],
+      this.basePos[gIdx * 3 + 1],
+      this.basePos[gIdx * 3 + 2],
+    ]);
+
+    // Compute similarity alignment (scale + translation) between MP landmarks and GNM template
+    let mx = 0, my = 0, mz = 0, gx = 0, gy = 0, gz = 0;
+    const N = pairs.length;
+    for (let i = 0; i < N; i++) {
+      mx += mpPts[i][0]; my += mpPts[i][1]; mz += mpPts[i][2];
+      gx += gnmPts[i][0]; gy += gnmPts[i][1]; gz += gnmPts[i][2];
+    }
+    mx /= N; my /= N; mz /= N;
+    gx /= N; gy /= N; gz /= N;
+
+    let numS = 0, denS = 0;
+    for (let i = 0; i < N; i++) {
+      const dxm = mpPts[i][0] - mx, dym = mpPts[i][1] - my;
+      const dxg = gnmPts[i][0] - gx, dyg = gnmPts[i][1] - gy;
+      numS += dxm * dxg + dym * dyg;
+      denS += dxm * dxm + dym * dym;
+    }
+    const mpToGnmScale = denS > 1e-8 ? numS / denS : 0.25;
+    const gnmToMpScale = 1.0 / mpToGnmScale;
+
+    // Residual targets in GNM metric space (XY strongly weighted, Z gently weighted)
+    const resid = new Float64Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      resid[i * 3 + 0] = (mpPts[i][0] - mx) * mpToGnmScale + gx - gnmPts[i][0];
+      resid[i * 3 + 1] = (mpPts[i][1] - my) * mpToGnmScale + gy - gnmPts[i][1];
+      resid[i * 3 + 2] = ((mpPts[i][2] - mz) * mpToGnmScale + gz - gnmPts[i][2]) * 0.35;
+    }
+
+    // Build Ridge-regularized normal equations: (B^T W B + lambda * I) beta = B^T W r
+    const AtA = new Float64Array(K * K);
+    const Atb = new Float64Array(K);
+    const inv32767 = 1.0 / 32767.0;
+    const lambda = 0.00018; // keeps 3D head anatomically plausible & smooth
+
+    // Pre-extract landmark basis matrix B (N*3 x K)
+    const B = new Float64Array(N * 3 * K);
+    for (let k = 0; k < K; k++) {
+      const sc = idScales[k] * inv32767;
+      const kOff = k * V * 3;
+      for (let i = 0; i < N; i++) {
+        const gIdx = pairs[i][1] * 3;
+        B[(i * 3 + 0) * K + k] = this.idBasis[kOff + gIdx + 0] * sc;
+        B[(i * 3 + 1) * K + k] = this.idBasis[kOff + gIdx + 1] * sc;
+        B[(i * 3 + 2) * K + k] = this.idBasis[kOff + gIdx + 2] * sc * 0.35;
+      }
+    }
+
+    for (let r = 0; r < N * 3; r++) {
+      const rowOff = r * K;
+      const rv = resid[r];
+      for (let i = 0; i < K; i++) {
+        const bi = B[rowOff + i];
+        Atb[i] += bi * rv;
+        for (let j = i; j < K; j++) {
+          AtA[i * K + j] += bi * B[rowOff + j];
+        }
+      }
+    }
+    for (let i = 0; i < K; i++) {
+      AtA[i * K + i] += lambda;
+      for (let j = 0; j < i; j++) AtA[i * K + j] = AtA[j * K + i];
+    }
+
+    const beta = solveLinearSystem(AtA, Atb, K);
+    for (let k = 0; k < K; k++) {
+      beta[k] = Math.max(-2.2, Math.min(2.2, beta[k]));
+    }
+
+    // Reconstruct fitted 3D GNM head vertices
+    this.fittedPos.set(this.basePos);
+    for (let k = 0; k < K; k++) {
+      const wK = beta[k] * idScales[k] * inv32767;
+      if (Math.abs(wK) < 1e-8) continue;
+      const kOff = k * V * 3;
+      for (let i = 0; i < V * 3; i++) {
+        this.fittedPos[i] += this.idBasis[kOff + i] * wK;
+      }
+    }
+    this._computeNormals(this.fittedPos, this.fittedNorm);
+    this._computeHairZone();
+
+    // Compute frontal photo UVs & smooth front-facing blend mask (no ugly ear/back stretch!)
+    for (let i = 0; i < V; i++) {
+      const vx = this.fittedPos[i * 3];
+      const vy = this.fittedPos[i * 3 + 1];
+      const vz = this.fittedPos[i * 3 + 2];
+      const nz = this.fittedNorm[i * 3 + 2];
+      const u = ((vx - gx) * gnmToMpScale + mx) / aspect + 0.5;
+      const v = 0.5 - ((vy - gy) * gnmToMpScale + my);
+      this.uvs[i * 2] = u;
+      this.uvs[i * 2 + 1] = v;
+
+      // Smooth fade based on normal facing +Z, frontal Z depth, and inside photo bounds
+      const inBounds = u > 0.03 && u < 0.97 && v > 0.03 && v < 0.97 ? 1 : 0;
+      const frontFacing = Math.max(0, Math.min(1, (nz - 0.16) / 0.44));
+      const depthMask = Math.max(0, Math.min(1, (vz - 0.015) / 0.055));
+      const neckFade = Math.max(0, Math.min(1, (vy + 0.115) / 0.045));
+      const topFade = Math.max(0, Math.min(1, (0.105 - vy) / 0.035));
+      this.photoW[i] = inBounds * frontFacing * depthMask * neckFade * topFade;
+    }
+
+    // Upload photo texture & UV/photoW buffers
+    if (this.glReady) {
+      const gl = this.gl;
+      gl.bindTexture(gl.TEXTURE_2D, this.photoTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photoCanvas);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.bufUv);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.uvs);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.bufPhotoW);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.photoW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.bufHairZone);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.hairZone);
+      this.hasPhoto = true;
+    }
+  }
+
+  /**
+   * Apply all 15 nurse-approved sliders directly as true 3D vertex morphs + compute mm heatmap deltas.
+   */
+  updateSculpt(params, master = 1) {
+    if (!this.loaded) return;
+    const V = this.meta.vertexCount;
+    const eff = params && master > 0.01 ? getEffectiveParams(params, master) : null;
+    const names = this.meta.sculptNames;
+    const scales = this.meta.sculptScales;
+    const inv32767 = 1.0 / 32767.0;
+
+    this.sculptPos.set(this.fittedPos);
+    if (eff) {
+      for (let s = 0; s < names.length; s++) {
+        const val = (eff[names[s]] || 0) / 100;
+        if (Math.abs(val) < 0.005) continue;
+        const factor = val * scales[s] * inv32767;
+        const sOff = s * V * 3;
+        for (let i = 0; i < V * 3; i++) {
+          this.sculptPos[i] += this.sculptBasis[sOff + i] * factor;
+        }
+      }
+      // Compute signed displacement in millimeters (dot with fitted normal)
+      for (let i = 0; i < V; i++) {
+        const i3 = i * 3;
+        const dx = this.sculptPos[i3] - this.fittedPos[i3];
+        const dy = this.sculptPos[i3 + 1] - this.fittedPos[i3 + 1];
+        const dz = this.sculptPos[i3 + 2] - this.fittedPos[i3 + 2];
+        const mag = Math.hypot(dx, dy, dz);
+        const dot = dx * this.fittedNorm[i3] + dy * this.fittedNorm[i3 + 1] + dz * this.fittedNorm[i3 + 2];
+        this.deltas[i] = (dot >= 0 ? mag : -mag) * 1000.0; // meters -> mm
+      }
+      this._computeNormals(this.sculptPos, this.sculptNorm);
+    } else {
+      this.deltas.fill(0);
+      this.sculptNorm.set(this.fittedNorm);
+    }
+  }
+
+  /**
+   * Render 3D GNM head into dstCtx with interactive orbit (yaw/pitch/zoom), clinic mode, and optional E-line.
+   */
+  render({
+    dstCtx,
+    width,
+    height,
+    yawDeg = 0,
+    pitchDeg = 0,
+    zoom = 1,
+    viewMode = 'photo', // 'photo' | 'clay' | 'heatmap'
+    showBare = false,
+    showGuides = false,
+    showHair = true,
+  }) {
+    if (!this.loaded || !this.glReady) return;
+    const gl = this.gl;
+    if (this.canvas.width !== width || this.canvas.height !== height) {
+      this.canvas.width = width;
+      this.canvas.height = height;
+    }
+
+    const activeHair = showHair && viewMode === 'photo' && this.hasPhoto;
+    const baseSrcPos = showBare ? this.fittedPos : this.sculptPos;
+    const normArr = showBare ? this.fittedNorm : this.sculptNorm;
+
+    let posArr = baseSrcPos;
+    if (activeHair) {
+      const V = this.meta.vertexCount;
+      for (let i = 0; i < V; i++) {
+        const i3 = i * 3;
+        const off = this.hairOffset[i];
+        if (off > 0) {
+          this.renderPos[i3] = baseSrcPos[i3] + normArr[i3] * off;
+          this.renderPos[i3 + 1] = baseSrcPos[i3 + 1] + normArr[i3 + 1] * off;
+          this.renderPos[i3 + 2] = baseSrcPos[i3 + 2] + normArr[i3 + 2] * off;
+        } else {
+          this.renderPos[i3] = baseSrcPos[i3];
+          this.renderPos[i3 + 1] = baseSrcPos[i3 + 1];
+          this.renderPos[i3 + 2] = baseSrcPos[i3 + 2];
+        }
+      }
+      posArr = this.renderPos;
+    }
+
+    gl.viewport(0, 0, width, height);
+    // Clean clinic background gradient handled on 2D canvas behind transparent WebGL
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(this.prog);
+
+    const aspect = width / height;
+    const proj = mat4Perspective((34 * Math.PI) / 180, aspect, 0.08, 4.0);
+    const dist = 0.62 / Math.max(0.65, Math.min(1.6, zoom));
+    const { mv, normMat } = mat4ModelView((yawDeg * Math.PI) / 180, (pitchDeg * Math.PI) / 180, dist);
+    const mvp = mat4Multiply(proj, mv);
+
+    gl.uniformMatrix4fv(this.locs.uMvp, false, mvp);
+    gl.uniformMatrix3fv(this.locs.uNormMat, false, normMat);
+    gl.uniform1i(this.locs.uMode, viewMode === 'clay' ? 1 : viewMode === 'heatmap' ? 2 : 0);
+    gl.uniform3fv(this.locs.uSkinBase, this.skinBase);
+    gl.uniform1f(this.locs.uHasPhoto, this.hasPhoto ? 1.0 : 0.0);
+    gl.uniform1f(this.locs.uShowHair, activeHair ? 1.0 : 0.0);
+
+    const bindAttr = (buf, loc, size, uploadArr = null) => {
+      if (loc < 0) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      if (uploadArr) gl.bufferSubData(gl.ARRAY_BUFFER, 0, uploadArr);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    };
+
+    bindAttr(this.bufPos, this.locs.aPos, 3, posArr);
+    bindAttr(this.bufNorm, this.locs.aNorm, 3, normArr);
+    bindAttr(this.bufUv, this.locs.aUv, 2);
+    bindAttr(this.bufPhotoW, this.locs.aPhotoW, 1);
+    bindAttr(this.bufPartId, this.locs.aPartId, 1);
+    bindAttr(this.bufDelta, this.locs.aDelta, 1, this.deltas);
+    bindAttr(this.bufHairZone, this.locs.aHairZone, 1);
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.photoTex);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufIdx);
+    gl.drawElements(gl.TRIANGLES, this.indices.length, gl.UNSIGNED_SHORT, 0);
+
+    // Draw neat pulled-back hair bun in photo 3D mode when hair headband is enabled
+    if (activeHair && this.bunMesh) {
+      bindAttr(this.bunBufPos, this.locs.aPos, 3);
+      bindAttr(this.bunBufNorm, this.locs.aNorm, 3);
+      bindAttr(this.bunBufUv, this.locs.aUv, 2);
+      bindAttr(this.bunBufZero, this.locs.aPhotoW, 1);
+      bindAttr(this.bunBufZero, this.locs.aPartId, 1);
+      bindAttr(this.bunBufZero, this.locs.aDelta, 1);
+      bindAttr(this.bunBufZone, this.locs.aHairZone, 1);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bunBufIdx);
+      gl.drawElements(gl.TRIANGLES, this.bunMesh.indices.length, gl.UNSIGNED_SHORT, 0);
+    }
+
+    // Composite onto target canvas with refined clinic backdrop
+    dstCtx.save();
+    const bgGrad = dstCtx.createRadialGradient(
+      width * 0.5, height * 0.42, width * 0.05,
+      width * 0.5, height * 0.5, Math.max(width, height) * 0.72
+    );
+    if (viewMode === 'clay') {
+      bgGrad.addColorStop(0, '#36433D');
+      bgGrad.addColorStop(1, '#1E2723');
+    } else if (viewMode === 'heatmap') {
+      bgGrad.addColorStop(0, '#2F3B36');
+      bgGrad.addColorStop(1, '#1A221E');
+    } else {
+      bgGrad.addColorStop(0, '#EEF3F0');
+      bgGrad.addColorStop(1, '#D7E2DC');
+    }
+    dstCtx.fillStyle = bgGrad;
+    dstCtx.fillRect(0, 0, width, height);
+    dstCtx.drawImage(this.canvas, 0, 0, width, height);
+
+    if (showGuides && !showBare) {
+      this._draw3DGuides(dstCtx, width, height, mvp, yawDeg, viewMode);
+    }
+    if (viewMode === 'heatmap') {
+      this._drawHeatmapLegend(dstCtx, width, height);
+    }
+    dstCtx.restore();
+  }
+
+  _projectPoint(posArr, vIdx, mvp, w, h) {
+    const x = posArr[vIdx * 3], y = posArr[vIdx * 3 + 1], z = posArr[vIdx * 3 + 2];
+    const cx = mvp[0] * x + mvp[4] * y + mvp[8] * z + mvp[12];
+    const cy = mvp[1] * x + mvp[5] * y + mvp[9] * z + mvp[13];
+    const cw = mvp[3] * x + mvp[7] * y + mvp[11] * z + mvp[15];
+    if (Math.abs(cw) < 1e-6) return null;
+    return { x: (cx / cw * 0.5 + 0.5) * w, y: (0.5 - cy / cw * 0.5) * h };
+  }
+
+  _draw3DGuides(ctx, w, h, mvp, yawDeg, viewMode) {
+    const eLine = this.meta.eLine;
+    if (!eLine) return;
+    const pNose = this._projectPoint(this.sculptPos, eLine.noseTip, mvp, w, h);
+    const pLip = this._projectPoint(this.sculptPos, eLine.lipFront, mvp, w, h);
+    const pChin = this._projectPoint(this.sculptPos, eLine.chinFront, mvp, w, h);
+    const oNose = this._projectPoint(this.fittedPos, eLine.noseTip, mvp, w, h);
+    const oChin = this._projectPoint(this.fittedPos, eLine.chinFront, mvp, w, h);
+    if (!pNose || !pChin || !pLip) return;
+
+    ctx.save();
+    // Draw original E-line (dashed white) & sculpted E-line (solid clinic mint)
+    if (oNose && oChin) {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = Math.max(1.5, w * 0.002);
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(oNose.x, oNose.y);
+      ctx.lineTo(oChin.x, oChin.y);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(116, 232, 182, 0.96)';
+    ctx.lineWidth = Math.max(2.2, w * 0.0028);
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(pNose.x, pNose.y);
+    ctx.lineTo(pChin.x, pChin.y);
+    ctx.stroke();
+
+    for (const pt of [pNose, pLip, pChin]) {
+      ctx.fillStyle = '#74E8B6';
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, Math.max(3.5, w * 0.0055), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const fontSize = Math.max(11, Math.min(16, Math.round(w * 0.02)));
+    ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif`;
+    const tag = Math.abs(yawDeg) >= 35 ? 'E-Line 側面美學線（虛線原圖｜實線微調）' : '拖曳轉至側面 90° 可檢視 E-Line 美學線';
+    const padX = 10;
+    const tw = ctx.measureText(tag).width + padX * 2;
+    const th = fontSize * 1.75;
+    const tx = Math.max(12, Math.round(w * 0.025));
+    const ty = h - Math.max(116, Math.round(h * 0.14)) - th * 0.5;
+    ctx.fillStyle = viewMode === 'photo' ? 'rgba(26, 38, 32, 0.76)' : 'rgba(18, 26, 22, 0.84)';
+    ctx.beginPath();
+    ctx.roundRect?.(tx, ty, tw, th, th * 0.5);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tag, tx + padX, ty + th * 0.5 + 0.5);
+    ctx.restore();
+  }
+
+  _drawHeatmapLegend(ctx, w, h) {
+    ctx.save();
+    const fontSize = Math.max(10, Math.min(14, Math.round(w * 0.018)));
+    ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif`;
+    const text = '🔵 內收／緊緻   ⚪ 原位   🟢 填補／立體隆起';
+    const padX = 10;
+    const tw = ctx.measureText(text).width + padX * 2;
+    const th = fontSize * 1.8;
+    const tx = (w - tw) * 0.5;
+    const ty = Math.max(50, Math.round(h * 0.068));
+    ctx.fillStyle = 'rgba(20, 28, 24, 0.78)';
+    ctx.beginPath();
+    ctx.roundRect?.(tx, ty, tw, th, th * 0.5);
+    ctx.fill();
+    ctx.fillStyle = '#F2F7F4';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, tx + padX, ty + th * 0.5 + 0.5);
+    ctx.restore();
+  }
+}

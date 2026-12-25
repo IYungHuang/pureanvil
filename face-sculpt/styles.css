@@ -284,6 +284,7 @@ button, input { font: inherit; color: inherit; }
 .canvas-frame.mode-3d { cursor: grab; touch-action: none; }
 .canvas-frame.mode-3d:active { cursor: grabbing; }
 .canvas-frame.mode-3d .stage-status { top: 50px; }
+.canvas-frame.mode-3d .guardrail-toast { top: 50px; }
 
 /* 3D Mode Floating Glass Bar */
 .studio-3d-bar {
@@ -475,6 +476,56 @@ button, input { font: inherit; color: inherit; }
 
 .tab-pane { display: flex; flex-direction: column; gap: 10px; padding-bottom: 18px; }
 .slider-list { display: flex; flex-direction: column; gap: 8px; }
+
+/* Anthropometric Proportion Analysis Card */
+.proportion-card {
+  display: flex; flex-direction: column; gap: 7px;
+  padding: 10px 11px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg var(--in-oklab), #F5FAF7, #ECF4EF);
+  border: 1px solid #C2D7CA;
+}
+.proportion-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.proportion-title {
+  font-size: 0.79rem; font-weight: 800; color: var(--text);
+}
+.proportion-ref {
+  font-size: 0.68rem; font-weight: 700; color: var(--accent);
+  background: #FFFFFF; border: 1px solid #BDD3C6;
+  padding: 1px 8px; border-radius: var(--radius-pill); white-space: nowrap;
+}
+.proportion-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+}
+.prop-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 5px 8px; border-radius: 9px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #D6E3DC;
+}
+.prop-label-col {
+  display: flex; flex-direction: column; min-width: 0;
+}
+.prop-label {
+  font-size: 0.69rem; font-weight: 700; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.prop-val {
+  font-size: 0.8rem; font-weight: 800; color: var(--text);
+  font-variant-numeric: tabular-nums; line-height: 1.2;
+}
+.prop-chip {
+  font-size: 0.66rem; font-weight: 700; padding: 2px 6px;
+  border-radius: var(--radius-pill); white-space: nowrap; flex-shrink: 0;
+}
+.prop-chip.is-ok {
+  color: var(--accent); background: var(--accent-soft); border: 1px solid #B7D3C3;
+}
+.prop-chip.is-tune {
+  color: var(--warn-amber); background: var(--warn-amber-bg); border: 1px solid var(--warn-amber-border);
+}
 
 /* Preset Cards */
 .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

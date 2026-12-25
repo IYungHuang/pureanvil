@@ -17,11 +17,12 @@ import {
   getTierClass,
   getSeverityLabel,
   evaluateGuardrails,
-} from './sculpt-presets.js?v=14';
-import { SculptPipeline } from './sculpt-pipeline.js?v=14';
-import { GNM3DEngine } from './gnm-3d-engine.js?v=14';
-import { evaluateScanPose, drawScanReticle } from './scan-guide.js?v=14';
-import { exportConsultCard, drawFaceAwareCover } from './consult-card-exporter.js?v=14';
+} from './sculpt-presets.js?v=15';
+import { SculptPipeline } from './sculpt-pipeline.js?v=15';
+import { GNM3DEngine } from './gnm-3d-engine.js?v=15';
+import { evaluateScanPose, drawScanReticle } from './scan-guide.js?v=15';
+import { exportConsultCard, drawFaceAwareCover } from './consult-card-exporter.js?v=15';
+import { analyzeFacialProportions } from './proportion-analyzer.js?v=15';
 
 const DEMO_IMG = '../makeup-ar/assets/demo-bareface.jpg';
 const DEMO_LM = '../makeup-ar/assets/demo-landmarks.json';
@@ -47,6 +48,9 @@ const state = {
   sideCanvas: null,
   sideDetection: null,
   lastCameraDetection: null,
+  proportionReport: null,
+  dynamicPresets: SCULPT_PRESETS,
+  lastCameraPropTs: 0,
   // Guided 2-step camera 3D scan state
   scanStep: null, // null | 'front' | 'side'
   scanHoldStart: 0,
@@ -108,7 +112,10 @@ const els = {
   guidesSwitch: document.getElementById('guidesSwitch'),
   currentMeta: document.getElementById('currentMeta'),
   studioTabs: document.getElementById('studioTabs'),
+  proportionGrid: document.getElementById('proportionGrid'),
+  proportionSourceTag: document.getElementById('proportionSourceTag'),
   presetGrid: document.getElementById('presetGrid'),
+  presetBasisBox: document.getElementById('presetBasisBox'),
   masterSlider: document.getElementById('masterSlider'),
   masterVal: document.getElementById('masterVal'),
   consultBtn: document.getElementById('consultBtn'),
@@ -251,9 +258,46 @@ function setActiveTab(tabId, moveFocus = false) {
   }
 }
 
+function getActivePresets() {
+  return state.dynamicPresets?.length ? state.dynamicPresets : SCULPT_PRESETS;
+}
+
+function findActivePreset(id) {
+  const list = getActivePresets();
+  return list.find((p) => p.id === id) || list[0];
+}
+
+function refreshProportionAnalysis(landmarks, w, h, sideLm = null, sideW = 768, sideH = 1024, sourceLabel = '本機 478 點實測') {
+  const report = analyzeFacialProportions(landmarks, w, h, sideLm, sideW, sideH);
+  state.proportionReport = report;
+  state.dynamicPresets = report ? report.presets : SCULPT_PRESETS;
+  if (els.proportionSourceTag) {
+    els.proportionSourceTag.textContent = report
+      ? (report.hasSideDepth ? '正＋側臉雙角度實測' : sourceLabel)
+      : '等待人臉量測';
+  }
+  if (els.proportionGrid) {
+    els.proportionGrid.innerHTML = '';
+    if (report) {
+      for (const m of report.metrics) {
+        const item = document.createElement('div');
+        item.className = 'prop-item';
+        item.innerHTML = `<div class="prop-label-col"><span class="prop-label">${m.label}</span><span class="prop-val">${m.value}</span></div><span class="prop-chip ${m.ok ? 'is-ok' : 'is-tune'}">${m.status}</span>`;
+        els.proportionGrid.appendChild(item);
+      }
+    }
+  }
+  // If user currently has a preset selected when switching photos / adding side depth, re-sync its personalized params!
+  if (state.activePresetId && report) {
+    const updated = findActivePreset(state.activePresetId);
+    if (updated) state.params = { ...updated.params };
+  }
+  renderPresets();
+}
+
 function renderPresets() {
   els.presetGrid.innerHTML = '';
-  for (const preset of SCULPT_PRESETS) {
+  for (const preset of getActivePresets()) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'preset-card';
@@ -275,12 +319,11 @@ function renderPresets() {
       state.params = { ...preset.params };
       state.master = 1.0;
       els.masterSlider.value = '100';
-      // Keep Consultation Card preference aligned with the chosen preset
       const prefMap = {
-        naturalGlow: STYLE_PREFS[0],
-        koreanContour: STYLE_PREFS[1],
-        photogenicBone: STYLE_PREFS[3],
-        youthfulFresh: STYLE_PREFS[2],
+        smartBalance: STYLE_PREFS[0],
+        contourHarmony: STYLE_PREFS[1],
+        nasalFiveEyes: STYLE_PREFS[3],
+        fatigueRefresh: STYLE_PREFS[2],
       };
       if (prefMap[preset.id]) state.preference = prefMap[preset.id];
       syncAllUI();
@@ -435,12 +478,22 @@ function syncControlState() {
   if (guard) {
     els.guardrailBanner.textContent = `💡 ${guard.text}`;
     els.guardrailBanner.hidden = false;
+    if (!els.stageStatus.hidden && !els.stageStatus.textContent.startsWith('💡')) {
+      els.stageStatus.hidden = true;
+    }
   } else {
     els.guardrailBanner.hidden = true;
   }
 
-  const pName = state.activePresetId
-    ? getPresetById(state.activePresetId).name
+  const activePresetObj = state.activePresetId ? findActivePreset(state.activePresetId) : null;
+  if (els.presetBasisBox) {
+    els.presetBasisBox.textContent = activePresetObj?.basis
+      ? `📌 ${activePresetObj.basis}`
+      : '預設為 0% 原圖未套用；上方為本人三庭五眼實測比例，點選方案可查看微調依據（再點一次取消）。';
+  }
+
+  const pName = activePresetObj
+    ? activePresetObj.name
     : (hasAnyParam ? '自訂微調' : '原圖（未微調）');
   const depthTag = state.sideCanvas && state.sideDetection ? '雙角度真實深度' : '正面推估';
   const modeTag = state.mode === '3d' ? `（3D・${Math.round(state.yawDeg)}°・${depthTag}）` : '';
@@ -605,6 +658,15 @@ async function setPhotoSource(canvasSource, isDemo = false, requestId = null) {
     state.photoVersion += 1;
     state.usingDemo = isDemo;
     pipeline.invalidateCache();
+    refreshProportionAnalysis(
+      det?.landmarks || null,
+      canvasSource.width,
+      canvasSource.height,
+      null,
+      768,
+      1024,
+      isDemo ? '範例照 478 點實測' : '本人照片 478 點實測'
+    );
     showStatus(
       det
         ? (isDemo ? '' : (state.mode === '3d' ? '已將你的照片建為專屬 3D 頭模！拖曳可 360° 旋轉' : '已套用你的照片！點上方「3D 頭模」可 360° 旋轉檢視'))
@@ -639,6 +701,15 @@ async function loadDemoPhoto() {
       state.photoVersion += 1;
       state.usingDemo = true;
       pipeline.invalidateCache();
+      refreshProportionAnalysis(
+        demoDet.landmarks,
+        normalized.width,
+        normalized.height,
+        null,
+        768,
+        1024,
+        '範例照 478 點實測'
+      );
       showStatus('');
       syncAllUI();
       renderCurrentFrame();
@@ -681,6 +752,15 @@ async function finishGuidedScan(frontSnap, sideSnap = null) {
   state.photoVersion += 1;
   state.usingDemo = false;
   pipeline.invalidateCache();
+  refreshProportionAnalysis(
+    frontSnap.detection?.landmarks || null,
+    frontSnap.canvas.width,
+    frontSnap.canvas.height,
+    sideSnap?.detection?.landmarks || null,
+    sideSnap?.canvas?.width || 768,
+    sideSnap?.canvas?.height || 1024,
+    '鏡頭掃描 478 點實測'
+  );
   await switchMode('3d');
   showStatus(
     sideSnap
@@ -705,6 +785,10 @@ function handleCameraFrame({ video, frameChanged, timestamp }) {
     showStatus(state.lastCameraDetection ? '' : '請將臉部置於中央橢圓框內，保持光線均勻。');
     if (state.lastCameraDetection?.landmarks?.length >= 468) {
       mirroredLm = state.lastCameraDetection.landmarks.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z }));
+      if (timestamp - state.lastCameraPropTs > 900) {
+        state.lastCameraPropTs = timestamp;
+        refreshProportionAnalysis(mirroredLm, w, h, null, w, h, '即時鏡頭 478 點實測');
+      }
       yawDeg = pipeline.warper.estimateHeadYaw(mirroredLm, w, h).yawDeg;
       const absYaw = Math.abs(yawDeg);
       if (state.scanStep) {
@@ -930,9 +1014,9 @@ function openCollageModal() {
     title: '4 種自然微調方向對比',
     subtitle: '原比例對照・僅供個人審美溝通參考',
     footer: 'PureAnvil 免費臉部微調模擬器・$0 免註冊・素顏零上傳',
-    tiles: SCULPT_PRESETS.map((p) => ({ id: p.id, label: p.name })),
+    tiles: getActivePresets().map((p) => ({ id: p.id, label: p.name })),
     renderTile: (tCtx, tile, w, h) => {
-      const p = getPresetById(tile.id);
+      const p = findActivePreset(tile.id);
       fullTileCtx.clearRect(0, 0, snap.width, snap.height);
       pipeline.render({
         targetCtx: fullTileCtx, source: snap.source, width: snap.width, height: snap.height,
@@ -1137,6 +1221,17 @@ function bindEvents() {
       state.sideCanvas = normalized;
       state.sideDetection = det;
       state.photoVersion += 1;
+      if (state.photoCanvas && state.photoDetection) {
+        refreshProportionAnalysis(
+          state.photoDetection.landmarks,
+          state.photoCanvas.width,
+          state.photoCanvas.height,
+          det.landmarks,
+          normalized.width,
+          normalized.height,
+          '正＋側臉雙角度實測'
+        );
+      }
       syncAllUI();
       renderCurrentFrame();
       showStatus('✓ 已融合側臉真實深度與膚質！轉到 45°／90° 檢視立體輪廓', 4500);
@@ -1303,7 +1398,7 @@ if (/Line\/|Instagram|FBAN|FBAV|FB_IAB|YouTube/i.test(navigator.userAgent || '')
   els.inAppBanner.hidden = false;
 }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  navigator.serviceWorker.register('./sw.js?v=14').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=15').catch(() => {});
 }
 
 renderTabs();

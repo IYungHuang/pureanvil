@@ -83,11 +83,11 @@ const els = {
   photoUpload: document.getElementById('photoUpload'),
   sideUploadWrap: document.getElementById('sideUploadWrap'),
   sidePhotoUpload: document.getElementById('sidePhotoUpload'),
-  useDemoBtn: document.getElementById('useDemoBtn'),
   canvasFrame: document.getElementById('canvasFrame'),
   outputCanvas: document.getElementById('outputCanvas'),
   cameraVideo: document.getElementById('cameraVideo'),
   studio3DBar: document.getElementById('studio3DBar'),
+  cameraScanBar: document.getElementById('cameraScanBar'),
   splitLine: document.getElementById('splitLine'),
   splitHandle: document.getElementById('splitHandle'),
   beforeTag: document.getElementById('beforeTag'),
@@ -99,6 +99,7 @@ const els = {
   loadingText: document.getElementById('loadingText'),
   bareHoldBtn: document.getElementById('bareHoldBtn'),
   capture3DBtn: document.getElementById('capture3DBtn'),
+  cancelScanBtn: document.getElementById('cancelScanBtn'),
   compareToggleWrap: document.getElementById('compareToggleWrap'),
   compareSwitch: document.getElementById('compareSwitch'),
   hairToggleWrap: document.getElementById('hairToggleWrap'),
@@ -112,6 +113,9 @@ const els = {
   consultBtn: document.getElementById('consultBtn'),
   collageBtn: document.getElementById('collageBtn'),
   resetBtn: document.getElementById('resetBtn'),
+  resetDialog: document.getElementById('resetDialog'),
+  resetParamsOnlyBtn: document.getElementById('resetParamsOnlyBtn'),
+  resetFullFreshBtn: document.getElementById('resetFullFreshBtn'),
   consultDialog: document.getElementById('consultDialog'),
   prefChips: document.getElementById('prefChips'),
   consultPreviewImg: document.getElementById('consultPreviewImg'),
@@ -171,10 +175,11 @@ function syncSplitUI() {
   els.beforeTag.hidden = !showSplit && !state.barePreview;
   els.compareToggleWrap.hidden = is3D;
   els.hairToggleWrap.hidden = !(is3D && state.view3DMode === 'photo');
-  els.capture3DBtn.hidden = state.mode !== 'camera';
+  els.cameraScanBar.hidden = state.mode !== 'camera';
+  els.cancelScanBtn.hidden = !state.scanStep;
   els.sideUploadWrap.hidden = !is3D;
   els.sideUploadWrap.classList.toggle('has-side', Boolean(state.sideCanvas && state.sideDetection));
-  els.sideUploadWrap.querySelector('span').textContent = state.sideCanvas ? '✓ 已含側臉深度' : '+ 補傳側臉照';
+  els.sideUploadWrap.querySelector('span').textContent = state.sideCanvas ? '✓ 側臉深度' : '+ 側臉深度';
   els.studio3DBar.hidden = !is3D;
   els.canvasFrame.classList.toggle('mode-3d', is3D);
   const pct = Math.round(state.splitRatio * 100);
@@ -294,10 +299,17 @@ function renderSliderGroups() {
 }
 
 function syncControlState() {
+  const hasAnyParam = SCULPT_SLIDERS.some((s) => Math.abs(state.params[s.id] ?? 0) > 0);
   const mPct = Math.round(state.master * 100);
-  const mTag = mPct === 0 ? '原圖' : mPct < 85 ? '輕微' : mPct <= 105 ? '預設' : '加強';
-  els.masterVal.textContent = `${state.master.toFixed(2).replace(/\.00$/, '.0')}× ${mTag}`;
-  els.masterVal.className = `slider-val ${mPct === 0 ? 'tier-zero' : mPct <= 105 ? 'tier-safe' : 'tier-mod'}`;
+  els.masterSlider.disabled = !hasAnyParam;
+  if (!hasAnyParam) {
+    els.masterVal.textContent = '請先選範本或部位';
+    els.masterVal.className = 'slider-val tier-zero';
+  } else {
+    const mTag = mPct === 0 ? '原圖' : mPct < 85 ? '輕微' : mPct <= 105 ? '預設' : '加強';
+    els.masterVal.textContent = `${state.master.toFixed(2).replace(/\.00$/, '.0')}× ${mTag}`;
+    els.masterVal.className = `slider-val ${mPct === 0 ? 'tier-zero' : mPct <= 105 ? 'tier-safe' : 'tier-mod'}`;
+  }
   syncSliderFill(els.masterSlider);
 
   const dirtyGroups = new Set();
@@ -340,19 +352,20 @@ function syncControlState() {
   const modeTag = state.mode === '3d' ? `（3D・${Math.round(state.yawDeg)}°・${depthTag}）` : '';
   els.currentMeta.textContent = state.barePreview ? `目前：原圖參考${modeTag}` : `目前：${pName}${modeTag}`;
   els.bareHoldBtn.setAttribute('aria-pressed', String(state.barePreview));
-  els.useDemoBtn.hidden = state.mode === 'camera' || state.usingDemo;
   syncSplitUI();
   sync3DBarUI();
 }
 
-function sync3DBarUI() {
+function sync3DBarUI(activeYaw = null, activePitch = null) {
   if (!els.studio3DBar) return;
+  const yawRef = activeYaw ?? (state.orbitAnimRaf ? state.targetYawDeg : state.yawDeg);
+  const pitchRef = activePitch ?? (state.orbitAnimRaf ? state.targetPitchDeg : state.pitchDeg);
   for (const b of els.studio3DBar.querySelectorAll('[data-3d-mode]')) {
     b.setAttribute('aria-pressed', String(b.dataset['3dMode'] === state.view3DMode));
   }
   for (const b of els.studio3DBar.querySelectorAll('[data-3d-yaw]')) {
     const target = Number(b.dataset['3dYaw']);
-    b.setAttribute('aria-pressed', String(Math.abs(state.yawDeg - target) < 8 && Math.abs(state.pitchDeg) < 8));
+    b.setAttribute('aria-pressed', String(Math.abs(yawRef - target) < 8 && Math.abs(pitchRef) < 8));
   }
 }
 
@@ -400,6 +413,7 @@ function render3DFrame() {
 function animateOrbitTo(yawDeg, pitchDeg = 0) {
   state.targetYawDeg = yawDeg;
   state.targetPitchDeg = pitchDeg;
+  sync3DBarUI(yawDeg, pitchDeg);
   if (state.orbitAnimRaf) cancelAnimationFrame(state.orbitAnimRaf);
   const step = () => {
     const dy = state.targetYawDeg - state.yawDeg;
@@ -600,21 +614,20 @@ function handleCameraFrame({ video, frameChanged, timestamp }) {
       yawDeg = pipeline.warper.estimateHeadYaw(mirroredLm, w, h).yawDeg;
       const absYaw = Math.abs(yawDeg);
       if (state.scanStep) {
-        els.angleGuidePill.textContent = state.scanStep === 'front'
-          ? '步驟 1/2：正臉對準綠框（自動倒數擷取）'
-          : `步驟 2/2：慢轉 45° 側臉（目前 ${absYaw}°）`;
-        els.angleGuidePill.classList.remove('warn');
+        els.angleGuidePill.hidden = true;
       } else if (absYaw > 48) {
         els.angleGuidePill.textContent = `角度偏大（${yawDeg > 0 ? '右' : '左'} ${absYaw}°），建議轉回 ±45° 內`;
         els.angleGuidePill.classList.add('warn');
+        els.angleGuidePill.hidden = false;
       } else if (absYaw < 8) {
-        els.angleGuidePill.textContent = '正臉 0°｜可對準框內點「2步掃描建 3D」';
+        els.angleGuidePill.textContent = '正臉 0°｜可自由左右轉頭檢視';
         els.angleGuidePill.classList.remove('warn');
+        els.angleGuidePill.hidden = false;
       } else {
         els.angleGuidePill.textContent = `${yawDeg > 0 ? '右轉' : '左轉'} ${absYaw}°｜持續追蹤中`;
         els.angleGuidePill.classList.remove('warn');
+        els.angleGuidePill.hidden = false;
       }
-      els.angleGuidePill.hidden = false;
     } else {
       els.angleGuidePill.hidden = true;
     }
@@ -634,44 +647,45 @@ function handleCameraFrame({ video, frameChanged, timestamp }) {
       reuseCacheKey: null,
     });
 
-    // Always draw crisp clinic alignment reticle in camera mode (turns green when aligned!)
-    const activeStep = state.scanStep || 'front';
-    const lmForEval = mirroredLm || (state.lastCameraDetection?.landmarks?.length >= 468
-      ? state.lastCameraDetection.landmarks.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z }))
-      : null);
-    const evalYaw = lmForEval ? pipeline.warper.estimateHeadYaw(lmForEval, w, h).yawDeg : 0;
-    const poseStatus = evaluateScanPose(lmForEval, w, h, activeStep, evalYaw);
+    // Only show dark vignette + oval alignment reticle during active guided 2-step scan
+    if (state.scanStep) {
+      const lmForEval = mirroredLm || (state.lastCameraDetection?.landmarks?.length >= 468
+        ? state.lastCameraDetection.landmarks.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z }))
+        : null);
+      const evalYaw = lmForEval ? pipeline.warper.estimateHeadYaw(lmForEval, w, h).yawDeg : 0;
+      const poseStatus = evaluateScanPose(lmForEval, w, h, state.scanStep, evalYaw);
 
-    let holdProgress = 0;
-    if (state.scanStep && poseStatus.ready) {
-      if (!state.scanHoldStart) state.scanHoldStart = performance.now();
-      holdProgress = (performance.now() - state.scanHoldStart) / 850;
-      if (holdProgress >= 1) {
-        const snap = captureUnmirroredCameraFrame();
-        if (state.scanStep === 'front') {
-          state.scanFrontSnap = snap;
-          state.scanStep = 'side';
-          state.scanHoldStart = 0;
-          els.capture3DBtn.textContent = '⏭ 略過側臉直接建 3D';
-          showStatus('✓ 正臉擷取完成！現在請慢慢左轉或右轉約 45°', 3500);
-        } else {
-          const frontSnap = state.scanFrontSnap;
-          finishGuidedScan(frontSnap, snap);
-          return;
+      let holdProgress = 0;
+      if (poseStatus.ready) {
+        if (!state.scanHoldStart) state.scanHoldStart = performance.now();
+        holdProgress = (performance.now() - state.scanHoldStart) / 850;
+        if (holdProgress >= 1) {
+          const snap = captureUnmirroredCameraFrame();
+          if (state.scanStep === 'front') {
+            state.scanFrontSnap = snap;
+            state.scanStep = 'side';
+            state.scanHoldStart = 0;
+            els.capture3DBtn.textContent = '📸 立即拍側臉 / 略過';
+            syncSplitUI();
+          } else {
+            const frontSnap = state.scanFrontSnap;
+            finishGuidedScan(frontSnap, snap);
+            return;
+          }
         }
+      } else {
+        state.scanHoldStart = 0;
       }
-    } else {
-      state.scanHoldStart = 0;
-    }
 
-    drawScanReticle({
-      ctx: outCtx,
-      w,
-      h,
-      step: activeStep,
-      status: poseStatus,
-      holdProgress,
-    });
+      drawScanReticle({
+        ctx: outCtx,
+        w,
+        h,
+        step: state.scanStep,
+        status: poseStatus,
+        holdProgress,
+      });
+    }
     state.cameraDirty = false;
   }
 }
@@ -730,7 +744,7 @@ async function switchMode(nextMode) {
     if (!state.photoCanvas) await loadDemoPhoto();
     state.sculpt3DDirty = true;
     render3DFrame();
-    showStatus('拖曳畫面可 360° 自由旋轉，點擊「石膏」或「側90°」看立體輪廓', 3600);
+    showStatus('拖曳 360° 旋轉｜點「石膏」看側面輪廓', 3200);
   } else {
     pipeline.invalidateCache();
     if (state.photoCanvas) renderCurrentFrame();
@@ -844,17 +858,56 @@ async function shareOrDownload(blobPromise, dataUrl, filename, title) {
   if (dataUrl) downloadDataUrl(dataUrl, filename);
 }
 
-function resetAll() {
-  state.activePresetId = null;
-  state.params = emptyParams();
+async function performReset({ clearPhotos = false } = {}) {
+  if (state.orbitAnimRaf) { cancelAnimationFrame(state.orbitAnimRaf); state.orbitAnimRaf = null; }
+  state.activePresetId = clearPhotos ? 'naturalGlow' : null;
+  state.params = clearPhotos ? { ...getPresetById('naturalGlow').params } : emptyParams();
   state.master = 1.0;
+  state.preference = STYLE_PREFS[0];
   state.showCompare = false;
+  state.showGuides = false;
   state.barePreview = false;
   state.splitRatio = 0.5;
+  state.view3DMode = 'photo';
+  state.showHair = true;
+  state.yawDeg = 0;
+  state.pitchDeg = 0;
+  state.zoom3D = 1.0;
+  state.targetYawDeg = 0;
+  state.targetPitchDeg = 0;
+  state.sculpt3DDirty = true;
+  state.scanStep = null;
+  state.scanHoldStart = 0;
+  state.scanFrontSnap = null;
+
   els.masterSlider.value = '100';
   els.compareSwitch.checked = false;
+  els.guidesSwitch.checked = false;
+  els.hairSwitch.checked = true;
+  els.capture3DBtn.textContent = '📸 2步掃描建 3D';
+
+  if (clearPhotos) {
+    state.sideCanvas = null;
+    state.sideDetection = null;
+    if (state.mode === 'camera') await switchMode('photo');
+    await loadDemoPhoto();
+    setActiveTab('presets');
+    syncAllUI();
+    showStatus('✓ 已完整重置回初始狀態', 2600);
+    return;
+  }
+
   syncAllUI();
   scheduleRender();
+  showStatus('✓ 已歸零所有微調與 3D 視角', 2600);
+}
+
+function resetAll() {
+  if (!state.usingDemo || state.sideCanvas) {
+    if (!els.resetDialog.open) els.resetDialog.showModal();
+  } else {
+    performReset({ clearPhotos: false });
+  }
 }
 
 function attachDialogHelpers(dialog) {
@@ -902,7 +955,16 @@ function bindEvents() {
     state.scanHoldStart = 0;
     state.scanFrontSnap = null;
     els.capture3DBtn.textContent = '📸 立即拍正臉';
-    showStatus('已開始掃描！對準綠框穩住 1 秒自動拍，或直接點「立即拍正臉」', 3800);
+    syncSplitUI();
+  });
+
+  els.cancelScanBtn.addEventListener('click', () => {
+    state.scanStep = null;
+    state.scanHoldStart = 0;
+    state.scanFrontSnap = null;
+    els.capture3DBtn.textContent = '📸 2步掃描建 3D';
+    syncSplitUI();
+    showStatus('已取消掃描，回到即時鏡頭預覽', 2200);
   });
 
   // Optional side-profile photo upload in 3D mode (for true nose/forehead/lip/chin Z-depth!)
@@ -952,6 +1014,7 @@ function bindEvents() {
   let orbitLastY = 0;
   els.outputCanvas.addEventListener('pointerdown', (e) => {
     if (state.mode !== '3d' || e.button !== 0) return;
+    els.stageStatus.hidden = true;
     orbiting = true;
     orbitLastX = e.clientX;
     orbitLastY = e.clientY;
@@ -993,9 +1056,13 @@ function bindEvents() {
     }
   });
 
-  els.useDemoBtn.addEventListener('click', async () => {
-    if (state.mode === 'camera') await switchMode('photo');
-    await loadDemoPhoto();
+  els.resetParamsOnlyBtn.addEventListener('click', () => {
+    els.resetDialog.close();
+    performReset({ clearPhotos: false });
+  });
+  els.resetFullFreshBtn.addEventListener('click', () => {
+    els.resetDialog.close();
+    performReset({ clearPhotos: true });
   });
 
   els.masterSlider.addEventListener('input', () => {
@@ -1070,7 +1137,7 @@ function bindEvents() {
   for (const b of document.querySelectorAll('[data-close]')) {
     b.addEventListener('click', () => document.getElementById(b.dataset.close)?.close());
   }
-  for (const d of [els.consultDialog, els.collageDialog, els.installDialog, els.aboutDialog]) attachDialogHelpers(d);
+  for (const d of [els.consultDialog, els.collageDialog, els.installDialog, els.aboutDialog, els.resetDialog]) attachDialogHelpers(d);
 }
 
 if (/Line\/|Instagram|FBAN|FBAV|FB_IAB|YouTube/i.test(navigator.userAgent || '')) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pureanvil-face-sculpt-v7';
+const CACHE_NAME = 'pureanvil-face-sculpt-v8';
 const CORE_ASSETS = [
   './',
   './index.html',

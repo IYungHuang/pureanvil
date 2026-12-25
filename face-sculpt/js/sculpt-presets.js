@@ -49,7 +49,7 @@ export const SCULPT_PRESETS = [
     id: 'smartBalance',
     name: '三庭五眼智慧平衡',
     sub: '依本人實測比例微調',
-    tag: 'AI 實測補偏',
+    tag: 'AI 比例平衡',
     basis: '載入人臉後將自動量測三庭、五眼與下顎比例，僅針對偏離項目溫和微調，絕不硬套網紅臉。',
     params: {
       ...emptyParams(),

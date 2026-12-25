@@ -7,8 +7,8 @@
  */
 
 import { detectCtxFilterSupport } from '../../makeup-ar/js/core/canvas-utils.js';
-import { getEffectiveParams } from './sculpt-presets.js?v=17';
-import { OpticalSculptPass } from './optical-sculpt-pass.js?v=17';
+import { getEffectiveParams } from './sculpt-presets.js?v=18';
+import { OpticalSculptPass } from './optical-sculpt-pass.js?v=18';
 
 const VERT_SRC = `
   attribute vec3 aPos;
@@ -366,8 +366,8 @@ export class GNM3DEngine {
     if (this.loadPromise) return this.loadPromise;
     this.loadPromise = (async () => {
       const [metaRes, binRes] = await Promise.all([
-        fetch('./assets/gnm-head-v4.json?v=17'),
-        fetch('./assets/gnm-head-v4.bin?v=17'),
+        fetch('./assets/gnm-head-v4.json?v=18'),
+        fetch('./assets/gnm-head-v4.bin?v=18'),
       ]);
       if (!metaRes.ok || !binRes.ok) throw new Error('Failed to load GNM Head v4 assets');
       this.meta = await metaRes.json();
@@ -1258,7 +1258,7 @@ export class GNM3DEngine {
       this._draw3DGuides(dstCtx, width, height, mvp, yawDeg, viewMode);
     }
     if (viewMode === 'heatmap') {
-      this._drawHeatmapLegend(dstCtx, width, height);
+      this._drawHeatmapLegend(dstCtx, width, height, showGuides && !showBare);
     }
     dstCtx.restore();
   }
@@ -1328,16 +1328,17 @@ export class GNM3DEngine {
       ctx.fill();
     }
 
-    const fontSize = Math.max(11, Math.min(15, Math.round(w * 0.0185)));
+    const fontSize = Math.max(15, Math.min(20, Math.round(w * 0.023)));
     ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif`;
+    const depthSrc = this.hasSidePhoto ? '雙角度實測' : '正面照推估';
     const tag = Math.abs(yawDeg) >= 35
       ? 'E-Line（虛線原圖｜實線微調）· 參考：雙唇微落線內'
-      : '拖曳轉至側面 90° 可檢視 E-Line（由正面照推估）';
-    const padX = 10;
+      : `轉至側 90° 可檢視 E-Line（${depthSrc}）`;
+    const padX = 14;
     const tw = ctx.measureText(tag).width + padX * 2;
-    const th = fontSize * 1.8;
+    const th = fontSize * 1.85;
     const tx = Math.max(10, Math.min(w - tw - 10, (w - tw) * 0.5));
-    const ty = h - Math.max(116, Math.round(h * 0.14)) - th * 0.5;
+    const ty = h - Math.max(146, Math.round(h * 0.168)) - th * 0.5;
     ctx.fillStyle = 'rgba(16, 25, 21, 0.86)';
     ctx.beginPath();
     ctx.roundRect?.(tx, ty, tw, th, th * 0.5);
@@ -1348,16 +1349,17 @@ export class GNM3DEngine {
     ctx.restore();
   }
 
-  _drawHeatmapLegend(ctx, w, h) {
+  _drawHeatmapLegend(ctx, w, h, hasGuides = false) {
     ctx.save();
-    const fontSize = Math.max(10, Math.min(14, Math.round(w * 0.018)));
+    const fontSize = Math.max(14, Math.min(19, Math.round(w * 0.022)));
     ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif`;
     const text = '🔵 內收／緊緻   ⚪ 原位   🟢 填補／立體隆起';
-    const padX = 10;
+    const padX = 14;
     const tw = ctx.measureText(text).width + padX * 2;
-    const th = fontSize * 1.8;
+    const th = fontSize * 1.85;
     const tx = (w - tw) * 0.5;
-    const ty = Math.max(50, Math.round(h * 0.068));
+    const baseBottom = h - Math.max(146, Math.round(h * 0.168)) - th * 0.5;
+    const ty = hasGuides ? baseBottom - th - 10 : baseBottom;
     ctx.fillStyle = 'rgba(20, 28, 24, 0.78)';
     ctx.beginPath();
     ctx.roundRect?.(tx, ty, tw, th, th * 0.5);

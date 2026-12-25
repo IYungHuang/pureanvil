@@ -4,7 +4,7 @@
  * and derives gentle, evidence-based, identity-preserving aesthetic presets (zero medical diagnosis).
  */
 
-import { emptyParams } from './sculpt-presets.js?v=17';
+import { emptyParams } from './sculpt-presets.js?v=18';
 
 function clampInt(val, min, max) {
   return Math.max(min, Math.min(max, Math.round(val)));
@@ -212,15 +212,15 @@ export function analyzeFacialProportions(landmarks, width = 768, height = 1024, 
       {
         id: 'smartBalance',
         name: '三庭五眼智慧平衡',
-        sub: tuned.length > 0 ? `針對 ${tuned.length} 項偏離微調` : '骨相均衡・僅輕度去疲態',
-        tag: 'AI 實測補偏',
+        sub: tuned.length > 0 ? `針對 ${tuned.length} 項比例微調` : '骨相均衡・僅輕度去疲態',
+        tag: 'AI 比例平衡',
         basis: smartNote,
         params: smartParams,
       },
       {
         id: 'contourHarmony',
         name: '外輪廓比例順修',
-        sub: `下顎/顴寬 ${jawCheekRatio.toFixed(2)} 校正`,
+        sub: `下顎/顴寬 ${jawCheekRatio.toFixed(2)} 參考`,
         tag: '依下顎/三庭比',
         basis: contourNote,
         params: contourParams,
@@ -228,7 +228,7 @@ export function analyzeFacialProportions(landmarks, width = 768, height = 1024, 
       {
         id: 'nasalFiveEyes',
         name: '五眼鼻型微協調',
-        sub: `鼻翼/眼距 ${alarEyeRatio.toFixed(2)} 校正`,
+        sub: `鼻翼/眼距 ${alarEyeRatio.toFixed(2)} 參考`,
         tag: '依五眼/山根比',
         basis: nasalNote,
         params: nasalParams,

@@ -94,115 +94,123 @@ def build_sculpt_basis(pos, normals, skin_mask, vg_map):
         basis[idx] = disp * ext_f[:, None]
 
     # 1. jawSlim: inward 3D contour of masseter/mandible angle (parotid + lower jaw sides)
-    wl, wr = sym_gaussian(0.058, chin_bot[1] + 0.032, chin_bot[2] - 0.022, [0.026, 0.030, 0.036])
+    wl, wr = sym_gaussian(0.058, chin_bot[1] + 0.032, chin_bot[2] - 0.022, [0.026, 0.032, 0.038])
     d = np.zeros_like(pos)
-    d[:, 0] = (-wl + wr) * 0.0085
-    d[:, 2] = (wl + wr) * 0.0018  # slight forward taper keeps jawline crisp from 45°/90°
+    d[:, 0] = (-wl + wr) * 0.0112
+    d[:, 2] = (wl + wr) * 0.0022  # slight forward taper keeps jawline crisp from 45°/90°
     set_morph('jawSlim', d)
 
     # 2. jowlLift: lifts lower cheek / jowl upward & gently inward along jawline
-    wl, wr = sym_gaussian(0.044, chin_bot[1] + 0.022, chin_bot[2] - 0.006, [0.022, 0.022, 0.028])
+    wl, wr = sym_gaussian(0.044, chin_bot[1] + 0.022, chin_bot[2] - 0.006, [0.022, 0.024, 0.028])
     d = np.zeros_like(pos)
-    d[:, 0] = (-wl + wr) * 0.0042
-    d[:, 1] = (wl + wr) * 0.0072
-    d[:, 2] = -(wl + wr) * 0.0022
+    d[:, 0] = (-wl + wr) * 0.0055
+    d[:, 1] = (wl + wr) * 0.0092
+    d[:, 2] = -(wl + wr) * 0.0024
     set_morph('jowlLift', d)
 
     # 3. chinRatio (bipolar -100..+100): + extends chin downward & forward (E-line!), - softens/shortens
-    w = smooth_gaussian(pos, [0.0, chin_bot[1] + 0.008, chin_front[2] - 0.004], [0.028, 0.022, 0.028])
+    w = smooth_gaussian(pos, [0.0, chin_bot[1] + 0.008, chin_front[2] - 0.004], [0.028, 0.023, 0.028])
     d = np.zeros_like(pos)
-    d[:, 1] = -w * 0.0062
-    d[:, 2] = w * 0.0075
+    d[:, 1] = -w * 0.0082
+    d[:, 2] = w * 0.0102
     set_morph('chinRatio', d)
 
     # 4. templeSmooth: fills temple hollows outward + gently smooths outer zygoma
-    wl_t, wr_t = sym_gaussian(0.068, leye_center[1] + 0.014, leye_center[2] - 0.022, [0.020, 0.026, 0.026])
-    wl_z, wr_z = sym_gaussian(0.068, leye_center[1] - 0.024, leye_center[2] - 0.012, [0.018, 0.022, 0.024])
+    wl_t, wr_t = sym_gaussian(0.068, leye_center[1] + 0.015, leye_center[2] - 0.020, [0.021, 0.027, 0.028])
+    wl_z, wr_z = sym_gaussian(0.068, leye_center[1] - 0.024, leye_center[2] - 0.012, [0.019, 0.023, 0.025])
     d = np.zeros_like(pos)
-    d[:, 0] = (wl_t - wr_t) * 0.0052 + (-wl_z + wr_z) * 0.0038
-    d[:, 2] = (wl_t + wr_t) * 0.0022
+    d[:, 0] = (wl_t - wr_t) * 0.0066 + (-wl_z + wr_z) * 0.0048
+    d[:, 2] = (wl_t + wr_t) * 0.0026
     set_morph('templeSmooth', d)
 
     # 5. tearTrough: 3D forward volume fill along infraorbital tear-trough groove + gentle apple-cheek support
-    wl, wr = sym_gaussian(0.026, leye_center[1] - 0.019, leye_center[2] + 0.016, [0.015, 0.010, 0.016])
+    wl, wr = sym_gaussian(0.026, leye_center[1] - 0.018, leye_center[2] + 0.015, [0.016, 0.011, 0.017])
     d = np.zeros_like(pos)
-    d[:, 2] = (wl + wr) * 0.0042
-    d[:, 1] = (wl + wr) * 0.0010
+    d[:, 2] = (wl + wr) * 0.0060
+    d[:, 1] = (wl + wr) * 0.0014
     set_morph('tearTrough', d)
 
     # 6. doubleEyelid: subtle 3D upper eyelid supratarsal crease depth & brow-bone contour
-    wl, wr = sym_gaussian(leye_center[0], leye_center[1] + 0.009, leye_center[2] + 0.014, [0.013, 0.0045, 0.012])
-    wl_u, wr_u = sym_gaussian(leye_center[0], leye_center[1] + 0.004, leye_center[2] + 0.016, [0.012, 0.0035, 0.010])
+    wl, wr = sym_gaussian(leye_center[0], leye_center[1] + 0.009, leye_center[2] + 0.014, [0.013, 0.0045, 0.013])
+    wl_u, wr_u = sym_gaussian(leye_center[0], leye_center[1] + 0.004, leye_center[2] + 0.016, [0.012, 0.0035, 0.011])
     d = np.zeros_like(pos)
-    d[:, 2] = -(wl + wr) * 0.0024 + (wl_u + wr_u) * 0.0014
+    d[:, 2] = -(wl + wr) * 0.0032 + (wl_u + wr_u) * 0.0018
     set_morph('doubleEyelid', d)
 
-    # 7. eyeOpen: gently widens palpebral fissure (upper lid up, lower lid slightly down)
-    wl_up, wr_up = sym_gaussian(leye_center[0], leye_center[1] + 0.006, leye_center[2] + 0.015, [0.013, 0.006, 0.014])
-    wl_lo, wr_lo = sym_gaussian(leye_center[0], leye_center[1] - 0.007, leye_center[2] + 0.015, [0.012, 0.005, 0.014])
+    # 7. eyeOpen: widens palpebral fissure with smooth half-space separation so upper/lower lids never cancel!
+    eye_skin = (1.0 - np.clip(vg_map['eye_exteriors'], 0.0, 1.0))
+    up_eye_gate = 1.0 / (1.0 + np.exp(np.clip(-(pos[:, 1] - (leye_center[1] + 0.0005)) / 0.0018, -30.0, 30.0)))
+    lo_eye_gate = 1.0 - up_eye_gate
+    wl_up, wr_up = sym_gaussian(leye_center[0], leye_center[1] + 0.0065, leye_center[2] + 0.014, [0.014, 0.0065, 0.015])
+    wl_lo, wr_lo = sym_gaussian(leye_center[0], leye_center[1] - 0.0070, leye_center[2] + 0.014, [0.013, 0.0055, 0.015])
     d = np.zeros_like(pos)
-    d[:, 1] = (wl_up + wr_up) * 0.0034 - (wl_lo + wr_lo) * 0.0016
+    d[:, 1] = ((wl_up + wr_up) * up_eye_gate * 0.0048 - (wl_lo + wr_lo) * lo_eye_gate * 0.0026) * eye_skin
     set_morph('eyeOpen', d)
 
     # 8. eyeTilt (bipolar): lifts (+) or softens (-) outer eye corners
-    wl, wr = sym_gaussian(leye_center[0] + 0.014, leye_center[1], leye_center[2] + 0.008, [0.012, 0.011, 0.014])
+    wl, wr = sym_gaussian(leye_center[0] + 0.014, leye_center[1], leye_center[2] + 0.009, [0.013, 0.011, 0.015])
     d = np.zeros_like(pos)
-    d[:, 1] = (wl + wr) * 0.0042
-    d[:, 0] = (wl - wr) * 0.0012
+    d[:, 1] = (wl + wr) * 0.0060 * eye_skin
+    d[:, 0] = (wl - wr) * 0.0016 * eye_skin
     set_morph('eyeTilt', d)
 
-    # 9. browLift: gently elevates brow arch & outer tail
-    wl, wr = sym_gaussian(leye_center[0] + 0.006, leye_center[1] + 0.022, leye_center[2] + 0.012, [0.022, 0.011, 0.018])
+    # 9. browLift: elevates brow arch & outer tail cleanly
+    wl, wr = sym_gaussian(leye_center[0] + 0.006, leye_center[1] + 0.022, leye_center[2] + 0.013, [0.023, 0.012, 0.019])
     d = np.zeros_like(pos)
-    d[:, 1] = (wl + wr) * 0.0052
-    d[:, 2] = (wl + wr) * 0.0012
+    d[:, 1] = (wl + wr) * 0.0072
+    d[:, 2] = (wl + wr) * 0.0016
     set_morph('browLift', d)
 
-    # 10. noseWing: narrows alar wings inward in 3D without collapsing nostrils
-    wl, wr = sym_gaussian(0.016, nose_tip[1] - 0.006, nose_tip[2] - 0.016, [0.009, 0.009, 0.012])
+    # 10. noseWing: strictly localized to outer lower alar flare [±0.0215, -0.0075, 0.0885] (no mid-bridge pinch!)
+    wl, wr = sym_gaussian(0.0215, -0.0075, 0.0885, [0.0100, 0.0085, 0.0145])
     d = np.zeros_like(pos)
-    d[:, 0] = (-wl + wr) * 0.0042
+    d[:, 0] = (-wl + wr) * 0.0054
+    d[:, 1] = (wl + wr) * 0.0009
+    d[:, 2] = -(wl + wr) * 0.0008
     set_morph('noseWing', d)
 
-    # 11. noseBridge: TRUE 3D Z-axis nasal dorsum elevation (glabella to supratip — huge in 45°/90° profile!)
-    w_top = smooth_gaussian(pos, [0.0, nose_tip[1] + 0.028, nose_tip[2] - 0.014], [0.0095, 0.014, 0.018])
-    w_mid = smooth_gaussian(pos, [0.0, nose_tip[1] + 0.014, nose_tip[2] - 0.007], [0.009, 0.012, 0.018])
-    w_br = np.clip(w_top + 0.92 * w_mid, 0.0, 1.0)
+    # 11. noseBridge: natural clinic-grade radix (山根) + upper/mid dorsum elevation without overlapping noseTip!
+    w_radix = smooth_gaussian(pos, [0.0, 0.0355, 0.0910], [0.0110, 0.0135, 0.0180])
+    w_mid = smooth_gaussian(pos, [0.0, 0.0205, 0.1005], [0.0102, 0.0115, 0.0170])
     d = np.zeros_like(pos)
-    d[:, 2] = w_br * 0.0072
-    # Subtle side narrowing for refined dorsal line
-    w_side_l, w_side_r = sym_gaussian(0.009, nose_tip[1] + 0.018, nose_tip[2] - 0.012, [0.007, 0.016, 0.014])
-    d[:, 0] = (-w_side_l + w_side_r) * 0.0018
+    d[:, 2] = w_radix * 0.0076 + w_mid * 0.0046
+    # Gentle upper nasal-bone sidewall refinement (high at y=+0.025 so it never stacks with noseWing/noseTip)
+    w_side_l, w_side_r = sym_gaussian(0.0130, 0.0250, 0.0940, [0.0085, 0.0155, 0.0155])
+    d[:, 0] = (-w_side_l + w_side_r) * 0.0023
     set_morph('noseBridge', d)
 
-    # 12. noseTip: refines & projects nasal tip subtly forward + slight upward rotation
-    w_tip = smooth_gaussian(pos, nose_tip, [0.010, 0.009, 0.013])
+    # 12. noseTip: natural refined nasal tip projection + subtle upward rotation (gated above nostril floor so zero columella fold)
+    tip_gate = 1.0 / (1.0 + np.exp(np.clip(-(pos[:, 1] - (-0.0105)) / 0.0022, -30.0, 30.0)))
+    w_tip = smooth_gaussian(pos, [0.0, nose_tip[1] + 0.0015, nose_tip[2] - 0.001], [0.0110, 0.0095, 0.0135]) * tip_gate
+    w_bulb_l, w_bulb_r = sym_gaussian(0.0112, nose_tip[1] + 0.0010, nose_tip[2] - 0.006, [0.0070, 0.0080, 0.0115])
     d = np.zeros_like(pos)
-    d[:, 2] = w_tip * 0.0060
-    d[:, 1] = w_tip * 0.0028
-    # Gentle lateral refinement around tip
-    d[:, 0] = -pos[:, 0] * w_tip * 0.14
+    d[:, 2] = w_tip * 0.0058
+    d[:, 1] = w_tip * 0.0033
+    d[:, 0] = (-w_bulb_l + w_bulb_r) * tip_gate * 0.0023
     set_morph('noseTip', d)
 
-    # 13. nasolabial: 3D forward volume fill along paranasal/nasolabial fold
-    wl, wr = sym_gaussian(0.024, mouth_c[1] + 0.014, mouth_c[2] - 0.006, [0.011, 0.018, 0.015])
+    # 13. nasolabial: 3D forward volume fill along paranasal/nasolabial fold & canine fossa
+    wl, wr = sym_gaussian(0.0235, mouth_c[1] + 0.016, mouth_c[2] - 0.005, [0.012, 0.019, 0.016])
     d = np.zeros_like(pos)
-    d[:, 2] = (wl + wr) * 0.0044
+    d[:, 2] = (wl + wr) * 0.0064
     set_morph('nasolabial', d)
 
-    # 14. smileLift: elevates mouth commissures gently upward & slightly outward
-    wl, wr = sym_gaussian(mouth_half_w + 0.002, mouth_c[1], mouth_c[2] - 0.008, [0.011, 0.010, 0.014])
+    # 14. smileLift: elevates mouth commissures upward & slightly outward
+    wl, wr = sym_gaussian(mouth_half_w + 0.0015, mouth_c[1], mouth_c[2] - 0.007, [0.0115, 0.011, 0.015])
     d = np.zeros_like(pos)
-    d[:, 1] = (wl + wr) * 0.0046
-    d[:, 0] = (wl - wr) * 0.0014
+    d[:, 1] = (wl + wr) * 0.0064
+    d[:, 0] = (wl - wr) * 0.0018
     set_morph('smileLift', d)
 
-    # 15. lipPlump: projects upper/lower lip vermilion subtly forward & fuller (visual philtrum balance)
-    w_ul = smooth_gaussian(pos, ulip_c, [0.018, 0.0075, 0.014])
-    w_ll = smooth_gaussian(pos, llip_c, [0.018, 0.0080, 0.014])
+    # 15. lipPlump: half-space gated upper vs lower vermilion so they NEVER cancel out!
+    lip_split_y = 0.5 * (ulip_c[1] + llip_c[1])
+    up_lip_gate = 1.0 / (1.0 + np.exp(np.clip(-(pos[:, 1] - lip_split_y) / 0.0014, -30.0, 30.0)))
+    lo_lip_gate = 1.0 - up_lip_gate
+    w_ul = smooth_gaussian(pos, [0.0, ulip_c[1] + 0.0015, ulip_c[2] + 0.003], [0.019, 0.0070, 0.015]) * up_lip_gate
+    w_ll = smooth_gaussian(pos, [0.0, llip_c[1] - 0.0015, llip_c[2] + 0.003], [0.019, 0.0075, 0.015]) * lo_lip_gate
     d = np.zeros_like(pos)
-    d[:, 2] = (w_ul + w_ll) * 0.0045
-    d[:, 1] = w_ul * 0.0022 - w_ll * 0.0016
+    d[:, 2] = (w_ul + w_ll) * 0.0066
+    d[:, 1] = w_ul * 0.0042 - w_ll * 0.0038
     set_morph('lipPlump', d)
 
     return basis

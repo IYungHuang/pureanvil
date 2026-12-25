@@ -7,8 +7,8 @@
  */
 
 import { detectCtxFilterSupport } from '../../makeup-ar/js/core/canvas-utils.js';
-import { getEffectiveParams } from './sculpt-presets.js';
-import { OpticalSculptPass } from './optical-sculpt-pass.js';
+import { getEffectiveParams } from './sculpt-presets.js?v=12';
+import { OpticalSculptPass } from './optical-sculpt-pass.js?v=12';
 
 const VERT_SRC = `
   attribute vec3 aPos;
@@ -352,8 +352,8 @@ export class GNM3DEngine {
     if (this.loadPromise) return this.loadPromise;
     this.loadPromise = (async () => {
       const [metaRes, binRes] = await Promise.all([
-        fetch('./assets/gnm-head-v4.json?v=11'),
-        fetch('./assets/gnm-head-v4.bin?v=11'),
+        fetch('./assets/gnm-head-v4.json?v=12'),
+        fetch('./assets/gnm-head-v4.bin?v=12'),
       ]);
       if (!metaRes.ok || !binRes.ok) throw new Error('Failed to load GNM Head v4 assets');
       this.meta = await metaRes.json();

@@ -17,11 +17,11 @@ import {
   getTierClass,
   getSeverityLabel,
   evaluateGuardrails,
-} from './sculpt-presets.js';
-import { SculptPipeline } from './sculpt-pipeline.js';
-import { GNM3DEngine } from './gnm-3d-engine.js';
-import { evaluateScanPose, drawScanReticle } from './scan-guide.js';
-import { exportConsultCard, drawFaceAwareCover } from './consult-card-exporter.js';
+} from './sculpt-presets.js?v=12';
+import { SculptPipeline } from './sculpt-pipeline.js?v=12';
+import { GNM3DEngine } from './gnm-3d-engine.js?v=12';
+import { evaluateScanPose, drawScanReticle } from './scan-guide.js?v=12';
+import { exportConsultCard, drawFaceAwareCover } from './consult-card-exporter.js?v=12';
 
 const DEMO_IMG = '../makeup-ar/assets/demo-bareface.jpg';
 const DEMO_LM = '../makeup-ar/assets/demo-landmarks.json';
@@ -283,6 +283,15 @@ function renderSliderGroups() {
 
       input.addEventListener('input', () => {
         state.activePresetId = null;
+        // Prevent the "0.0× Master Scale freeze trap": if user dragged Master Scale to 0 to clear a preset
+        // and then drags any individual part slider, materialize the 0% baseline and restore Master Scale to 1.0×!
+        if (state.master < 0.05) {
+          for (const s of SCULPT_SLIDERS) {
+            state.params[s.id] = Math.round((state.params[s.id] ?? 0) * state.master);
+          }
+          state.master = 1.0;
+          els.masterSlider.value = '100';
+        }
         state.params[def.id] = Number(input.value);
         if (
           state.mode === '3d' &&
@@ -334,7 +343,8 @@ function syncControlState() {
       syncSliderFill(input);
     }
     if (badge) {
-      badge.textContent = abs === 0 ? '0%' : `${eff > 0 && def.bipolar ? '+' : ''}${eff}% ${getSeverityLabel(abs)}`;
+      const scaleNote = Math.abs(state.master - 1) >= 0.05 ? ` · ${state.master.toFixed(1)}×` : '';
+      badge.textContent = abs === 0 ? '0%' : `${eff > 0 && def.bipolar ? '+' : ''}${eff}% ${getSeverityLabel(abs)}${scaleNote}`;
       badge.className = `slider-val ${getTierClass(abs)}`;
     }
     if (abs > 0) dirtyGroups.add(def.group);
@@ -1167,7 +1177,7 @@ if (/Line\/|Instagram|FBAN|FBAV|FB_IAB|YouTube/i.test(navigator.userAgent || '')
   els.inAppBanner.hidden = false;
 }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  navigator.serviceWorker.register('./sw.js?v=11').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=12').catch(() => {});
 }
 
 renderTabs();

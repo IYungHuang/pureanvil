@@ -80,6 +80,8 @@ const FRAG_SRC = `
 
     float diffKey = max(dot(N, Lkey), 0.0);
     float diffFill = max(dot(N, Lfill), 0.0);
+    // Warm upward skin bounce light (eliminates muddy dark shadows under nose wings & jaw)
+    float diffBounce = max(-N.y, 0.0);
     float fresnel = pow(1.0 - max(dot(N, vViewDir), 0.0), 2.6);
     float rim = max(dot(N, Lrim), 0.0) * 0.25 + fresnel * 0.22;
 
@@ -91,20 +93,34 @@ const FRAG_SRC = `
     if (uMode == 0 && uHasPhoto > 0.5) {
       // Base skin / multi-view projected photo color (front + optional side texture seamless blend!)
       vec3 texCol = texture2D(uPhotoTex, clamp(vUv, 0.002, 0.998)).rgb;
-      float lightFactor = 0.78 + 0.24 * diffKey + 0.08 * diffFill;
-      vec3 litTex = texCol * lightFactor + vec3(0.05) * spec * 0.35;
-      vec3 clayCol = uSkinBase * (0.46 + 0.44 * diffKey + 0.20 * diffFill) + vec3(0.94, 0.97, 0.95) * rim * 0.45;
+      // Avoid double-darkening already-shaded photo pixels (especially around nostrils/alar rims)
+      float lightFactor = 0.88 + 0.14 * diffKey + 0.06 * diffFill + 0.08 * diffBounce;
+      vec3 litTex = texCol * lightFactor + vec3(0.04) * spec * 0.30;
+      vec3 clayCol = uSkinBase * (0.62 + 0.30 * diffKey + 0.16 * diffFill + 0.22 * diffBounce) + vec3(0.94, 0.97, 0.95) * rim * 0.36;
 
       float wf = smoothstep(0.05, 0.92, vPhotoW);
       float ws = (uHasSide > 0.5) ? smoothstep(0.08, 0.88, vSideW) : 0.0;
       vec3 photoMix = litTex;
       if (ws > 0.001) {
-        vec3 sideCol = texture2D(uSideTex, clamp(vSideUv, 0.002, 0.998)).rgb * lightFactor + vec3(0.05) * spec * 0.35;
+        vec3 sideCol = texture2D(uSideTex, clamp(vSideUv, 0.002, 0.998)).rgb * lightFactor + vec3(0.04) * spec * 0.30;
         float wSum = max(wf + ws, 0.001);
         photoMix = (litTex * wf + sideCol * ws) / wSum;
       }
       float totalW = clamp(wf + ws, 0.0, 1.0);
       vec3 skinCol = mix(clayCol, photoMix, totalW);
+
+      // Smooth radial lift on dark nostril-rim pixels (zero hard box boundary)
+      if (vPartId < 0.5) {
+        vec3 nd = (vLocalPos - vec3(0.0, -0.015, 0.082)) / vec3(0.022, 0.010, 0.020);
+        float noseZone = exp(-0.5 * dot(nd, nd));
+        if (noseZone > 0.02) {
+          float skinLuma = dot(uSkinBase, vec3(0.299, 0.587, 0.114));
+          float curLuma = dot(skinCol, vec3(0.299, 0.587, 0.114));
+          float darkAlar = smoothstep(skinLuma * 0.76, skinLuma * 0.36, curLuma);
+          vec3 softNostril = uSkinBase * (0.76 + 0.16 * diffBounce);
+          skinCol = mix(skinCol, softNostril, darkAlar * noseZone * 0.78);
+        }
+      }
       if (vPartId > 0.5 && vPartId < 3.5) {
         skinCol += vec3(pow(max(dot(N, H), 0.0), 72.0) * 0.35);
       }

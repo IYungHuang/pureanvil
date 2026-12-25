@@ -17,11 +17,11 @@ import {
   getTierClass,
   getSeverityLabel,
   evaluateGuardrails,
-} from './sculpt-presets.js?v=13';
-import { SculptPipeline } from './sculpt-pipeline.js?v=13';
-import { GNM3DEngine } from './gnm-3d-engine.js?v=13';
-import { evaluateScanPose, drawScanReticle } from './scan-guide.js?v=13';
-import { exportConsultCard, drawFaceAwareCover } from './consult-card-exporter.js?v=13';
+} from './sculpt-presets.js?v=14';
+import { SculptPipeline } from './sculpt-pipeline.js?v=14';
+import { GNM3DEngine } from './gnm-3d-engine.js?v=14';
+import { evaluateScanPose, drawScanReticle } from './scan-guide.js?v=14';
+import { exportConsultCard, drawFaceAwareCover } from './consult-card-exporter.js?v=14';
 
 const DEMO_IMG = '../makeup-ar/assets/demo-bareface.jpg';
 const DEMO_LM = '../makeup-ar/assets/demo-landmarks.json';
@@ -140,6 +140,8 @@ const pipeline = new SculptPipeline();
 const gnm3d = new GNM3DEngine();
 const sliderInputs = {};
 const sliderBadges = {};
+const sliderResets = {};
+const sliderRows = {};
 
 function showStatus(msg, ms = 0) {
   els.stageStatus.textContent = msg;
@@ -165,7 +167,16 @@ function syncSliderFill(el) {
   const max = Number(el.max || 100);
   const val = Number(el.value || 0);
   const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
-  el.style.setProperty('--control-value', `${pct.toFixed(1)}%`);
+  if (min < 0 && max > 0) {
+    const zeroPct = ((0 - min) / (max - min)) * 100;
+    const start = Math.min(zeroPct, pct);
+    const end = Math.max(zeroPct, pct);
+    el.style.setProperty('--slider-start', `${start.toFixed(1)}%`);
+    el.style.setProperty('--slider-end', `${end.toFixed(1)}%`);
+  } else {
+    el.style.setProperty('--slider-start', '0%');
+    el.style.setProperty('--slider-end', `${pct.toFixed(1)}%`);
+  }
 }
 
 function syncSplitUI() {
@@ -199,25 +210,41 @@ function getCacheKey() {
 
 function renderTabs() {
   els.studioTabs.innerHTML = '';
-  for (const tab of SCULPT_TABS) {
+  SCULPT_TABS.forEach((tab, idx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'studio-tab-btn';
     btn.setAttribute('role', 'tab');
     btn.id = `tab-${tab.id}`;
     btn.dataset.tab = tab.id;
-    btn.setAttribute('aria-controls', `pane-${tab.id}`);
-    btn.setAttribute('aria-selected', String(state.activeTab === tab.id));
+    const isSel = state.activeTab === tab.id;
+    btn.setAttribute('aria-selected', String(isSel));
+    btn.tabIndex = isSel ? 0 : -1;
     btn.innerHTML = `<span>${tab.label}</span><i class="tab-dirty-dot" hidden aria-hidden="true"></i>`;
     btn.addEventListener('click', () => setActiveTab(tab.id));
+    btn.addEventListener('keydown', (e) => {
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % SCULPT_TABS.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + SCULPT_TABS.length) % SCULPT_TABS.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = SCULPT_TABS.length - 1;
+      if (nextIdx >= 0) {
+        e.preventDefault();
+        const nextTab = SCULPT_TABS[nextIdx];
+        setActiveTab(nextTab.id, true);
+      }
+    });
     els.studioTabs.appendChild(btn);
-  }
+  });
 }
 
-function setActiveTab(tabId) {
+function setActiveTab(tabId, moveFocus = false) {
   state.activeTab = tabId;
   for (const btn of els.studioTabs.querySelectorAll('.studio-tab-btn')) {
-    btn.setAttribute('aria-selected', String(btn.dataset.tab === tabId));
+    const isSel = btn.dataset.tab === tabId;
+    btn.setAttribute('aria-selected', String(isSel));
+    btn.tabIndex = isSel ? 0 : -1;
+    if (isSel && moveFocus) btn.focus();
   }
   for (const pane of document.querySelectorAll('.tab-pane')) {
     pane.hidden = pane.id !== `pane-${tabId}`;
@@ -232,8 +259,18 @@ function renderPresets() {
     btn.className = 'preset-card';
     btn.dataset.presetId = preset.id;
     btn.setAttribute('aria-pressed', String(state.activePresetId === preset.id));
-    btn.innerHTML = `<span class="preset-tag">${preset.tag}</span><span class="preset-name">${preset.name}</span><span class="preset-sub">${preset.sub}</span>`;
+    btn.innerHTML = `<div class="preset-card-top"><span class="preset-tag">${preset.tag}</span><span class="preset-check" aria-hidden="true">✓</span></div><span class="preset-name">${preset.name}</span><span class="preset-sub">${preset.sub}</span>`;
     btn.addEventListener('click', () => {
+      // Tap active preset again to toggle cleanly back to 0% bare original
+      if (state.activePresetId === preset.id) {
+        state.activePresetId = null;
+        state.params = emptyParams();
+        state.master = 1.0;
+        els.masterSlider.value = '100';
+        syncAllUI();
+        scheduleRender();
+        return;
+      }
       state.activePresetId = preset.id;
       state.params = { ...preset.params };
       state.master = 1.0;
@@ -260,6 +297,7 @@ function renderSliderGroups() {
     for (const def of SCULPT_SLIDERS.filter((s) => s.group === group)) {
       const row = document.createElement('div');
       row.className = 'slider-row';
+      sliderRows[def.id] = row;
 
       const line = document.createElement('div');
       line.className = 'slider-label-line';
@@ -267,19 +305,43 @@ function renderSliderGroups() {
       const lbl = document.createElement('label');
       lbl.htmlFor = `s-${def.id}`;
       lbl.textContent = def.label;
+      lbl.title = '連點兩下可單獨歸零此部位';
+
+      const badgeWrap = document.createElement('div');
+      badgeWrap.className = 'slider-badge-wrap';
 
       const badge = document.createElement('span');
       badge.className = 'slider-val tier-zero';
       sliderBadges[def.id] = badge;
 
+      const resetSingleBtn = document.createElement('button');
+      resetSingleBtn.type = 'button';
+      resetSingleBtn.className = 'slider-reset-btn';
+      resetSingleBtn.textContent = '↺';
+      resetSingleBtn.hidden = true;
+      resetSingleBtn.setAttribute('aria-label', `歸零${def.label}`);
+      resetSingleBtn.title = `歸零${def.label}`;
+      sliderResets[def.id] = resetSingleBtn;
+
       const input = document.createElement('input');
       input.type = 'range';
       input.id = `s-${def.id}`;
+      if (def.bipolar) input.classList.add('is-bipolar');
       input.min = String(def.min);
       input.max = String(def.max);
       input.step = '1';
       input.value = String(state.params[def.id] ?? 0);
       sliderInputs[def.id] = input;
+
+      const resetOne = () => {
+        if ((state.params[def.id] ?? 0) === 0) return;
+        state.activePresetId = null;
+        state.params[def.id] = 0;
+        syncControlState();
+        scheduleRender();
+      };
+      resetSingleBtn.addEventListener('click', resetOne);
+      lbl.addEventListener('dblclick', resetOne);
 
       input.addEventListener('input', () => {
         state.activePresetId = null;
@@ -300,7 +362,7 @@ function renderSliderGroups() {
           (def.id === 'noseBridge' || def.id === 'noseTip' || def.id === 'chinRatio')
         ) {
           state.shown3DProfileHint = true;
-          showStatus('💡 正面外，點上方「左45°／側90°」或「石膏」看山根與鼻尖高度更明顯', 3800);
+          showStatus('💡 點上方「左45°／側90°」或「石膏」看立體高度更明顯', 3800);
         }
         syncControlState();
         scheduleRender();
@@ -310,7 +372,8 @@ function renderSliderGroups() {
       hint.className = 'slider-hint';
       hint.textContent = def.hint;
 
-      line.append(lbl, badge);
+      badgeWrap.append(badge, resetSingleBtn);
+      line.append(lbl, badgeWrap);
       row.append(line, hint, input);
       container.appendChild(row);
     }
@@ -324,10 +387,13 @@ function syncControlState() {
   if (!hasAnyParam) {
     els.masterVal.textContent = '請先選範本或部位';
     els.masterVal.className = 'slider-val tier-zero';
+    els.masterSlider.setAttribute('aria-valuetext', '尚未選取微調部位');
   } else {
     const mTag = mPct === 0 ? '原圖' : mPct < 85 ? '輕微' : mPct <= 105 ? '預設' : '加強';
-    els.masterVal.textContent = `${state.master.toFixed(2).replace(/\.00$/, '.0')}× ${mTag}`;
+    const labelText = `${state.master.toFixed(2).replace(/\.00$/, '.0')}× ${mTag}`;
+    els.masterVal.textContent = labelText;
     els.masterVal.className = `slider-val ${mPct === 0 ? 'tier-zero' : mPct <= 105 ? 'tier-safe' : 'tier-mod'}`;
+    els.masterSlider.setAttribute('aria-valuetext', labelText);
   }
   syncSliderFill(els.masterSlider);
 
@@ -338,15 +404,21 @@ function syncControlState() {
     const abs = Math.abs(eff);
     const input = sliderInputs[def.id];
     const badge = sliderBadges[def.id];
+    const resetOneBtn = sliderResets[def.id];
+    const row = sliderRows[def.id];
+    const scaleNote = Math.abs(state.master - 1) >= 0.05 ? ` · ${state.master.toFixed(1)}×` : '';
+    const displayLabel = abs === 0 ? '0%' : `${eff > 0 && def.bipolar ? '+' : ''}${eff}% ${getSeverityLabel(abs)}${scaleNote}`;
     if (input) {
       input.value = String(val);
+      input.setAttribute('aria-valuetext', abs === 0 ? '0% 未微調' : displayLabel);
       syncSliderFill(input);
     }
     if (badge) {
-      const scaleNote = Math.abs(state.master - 1) >= 0.05 ? ` · ${state.master.toFixed(1)}×` : '';
-      badge.textContent = abs === 0 ? '0%' : `${eff > 0 && def.bipolar ? '+' : ''}${eff}% ${getSeverityLabel(abs)}${scaleNote}`;
+      badge.textContent = displayLabel;
       badge.className = `slider-val ${getTierClass(abs)}`;
     }
+    if (resetOneBtn) resetOneBtn.hidden = Math.abs(val) === 0;
+    if (row) row.classList.toggle('is-active', abs > 0);
     if (abs > 0) dirtyGroups.add(def.group);
   }
 
@@ -945,12 +1017,59 @@ function resetAll() {
   }
 }
 
+let supportsDisplayTransition;
+function canTransitionDisplay() {
+  if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+  if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+    supportsDisplayTransition = false;
+    return false;
+  }
+  const probe = document.createElement('div');
+  probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+  document.body.appendChild(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = 'none';
+  supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+  probe.remove();
+  return supportsDisplayTransition;
+}
+
+function supportsTopLayerExit() {
+  return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+}
+
+async function closeTopLayer(dialog) {
+  if (!dialog || !dialog.open) return;
+  if (!supportsTopLayerExit()) {
+    dialog.setAttribute('data-closing', '');
+    const animations = dialog.getAnimations?.({ subtree: true }) || [];
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map((a) => a.finished)),
+        new Promise((r) => setTimeout(r, 350)),
+      ]);
+    }
+    if (!dialog.hasAttribute('data-closing')) return;
+    dialog.removeAttribute('data-closing');
+  }
+  dialog.close();
+}
+
 function attachDialogHelpers(dialog) {
+  dialog.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    closeTopLayer(dialog);
+  });
   if (!('closedBy' in HTMLDialogElement.prototype)) {
     dialog.addEventListener('click', (e) => {
       if (e.target !== dialog) return;
       const r = dialog.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+      const isDialogContent =
+        r.top <= e.clientY &&
+        e.clientY <= r.top + r.height &&
+        r.left <= e.clientX &&
+        e.clientX <= r.left + r.width;
+      if (!isDialogContent) closeTopLayer(dialog);
     });
   }
 }
@@ -1092,11 +1211,11 @@ function bindEvents() {
   });
 
   els.resetParamsOnlyBtn.addEventListener('click', () => {
-    els.resetDialog.close();
+    closeTopLayer(els.resetDialog);
     performReset({ clearPhotos: false });
   });
   els.resetFullFreshBtn.addEventListener('click', () => {
-    els.resetDialog.close();
+    closeTopLayer(els.resetDialog);
     performReset({ clearPhotos: true });
   });
 
@@ -1170,16 +1289,21 @@ function bindEvents() {
   els.installGuideBtn.addEventListener('click', () => els.installDialog.showModal());
   els.dismissInAppBtn.addEventListener('click', () => { els.inAppBanner.hidden = true; });
   for (const b of document.querySelectorAll('[data-close]')) {
-    b.addEventListener('click', () => document.getElementById(b.dataset.close)?.close());
+    b.addEventListener('click', () => closeTopLayer(document.getElementById(b.dataset.close)));
   }
   for (const d of [els.consultDialog, els.collageDialog, els.installDialog, els.aboutDialog, els.resetDialog]) attachDialogHelpers(d);
+  if (!('switch' in HTMLInputElement.prototype)) {
+    for (const sw of document.querySelectorAll('input[type="checkbox"][switch]')) {
+      sw.setAttribute('role', 'switch');
+    }
+  }
 }
 
 if (/Line\/|Instagram|FBAN|FBAV|FB_IAB|YouTube/i.test(navigator.userAgent || '')) {
   els.inAppBanner.hidden = false;
 }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  navigator.serviceWorker.register('./sw.js?v=13').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=14').catch(() => {});
 }
 
 renderTabs();

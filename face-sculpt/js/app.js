@@ -20,6 +20,7 @@ import {
 } from './sculpt-presets.js';
 import { SculptPipeline } from './sculpt-pipeline.js';
 import { GNM3DEngine } from './gnm-3d-engine.js';
+import { evaluateScanPose, drawScanReticle } from './scan-guide.js';
 import { exportConsultCard } from './consult-card-exporter.js';
 
 const DEMO_IMG = '../makeup-ar/assets/demo-bareface.jpg';
@@ -43,7 +44,13 @@ const state = {
   cameraDirty: true,
   photoCanvas: null,
   photoDetection: null,
+  sideCanvas: null,
+  sideDetection: null,
   lastCameraDetection: null,
+  // Guided 2-step camera 3D scan state
+  scanStep: null, // null | 'front' | 'side'
+  scanHoldStart: 0,
+  scanFrontSnap: null,
   pendingRaf: null,
   // 3D GNM Head orbit state
   view3DMode: 'photo', // 'photo' | 'clay' | 'heatmap'
@@ -74,6 +81,8 @@ const els = {
   mode3DBtn: document.getElementById('mode3DBtn'),
   modeCameraBtn: document.getElementById('modeCameraBtn'),
   photoUpload: document.getElementById('photoUpload'),
+  sideUploadWrap: document.getElementById('sideUploadWrap'),
+  sidePhotoUpload: document.getElementById('sidePhotoUpload'),
   useDemoBtn: document.getElementById('useDemoBtn'),
   canvasFrame: document.getElementById('canvasFrame'),
   outputCanvas: document.getElementById('outputCanvas'),
@@ -163,6 +172,9 @@ function syncSplitUI() {
   els.compareToggleWrap.hidden = is3D;
   els.hairToggleWrap.hidden = !(is3D && state.view3DMode === 'photo');
   els.capture3DBtn.hidden = state.mode !== 'camera';
+  els.sideUploadWrap.hidden = !is3D;
+  els.sideUploadWrap.classList.toggle('has-side', Boolean(state.sideCanvas && state.sideDetection));
+  els.sideUploadWrap.querySelector('span').textContent = state.sideCanvas ? '✓ 已含側臉深度' : '+ 補傳側臉照';
   els.studio3DBar.hidden = !is3D;
   els.canvasFrame.classList.toggle('mode-3d', is3D);
   const pct = Math.round(state.splitRatio * 100);
@@ -324,7 +336,8 @@ function syncControlState() {
   }
 
   const pName = state.activePresetId ? getPresetById(state.activePresetId).name : '自訂微調';
-  const modeTag = state.mode === '3d' ? `（GNM 3D・${Math.round(state.yawDeg)}°）` : '';
+  const depthTag = state.sideCanvas && state.sideDetection ? '雙角度真實深度' : '正面推估';
+  const modeTag = state.mode === '3d' ? `（3D・${Math.round(state.yawDeg)}°・${depthTag}）` : '';
   els.currentMeta.textContent = state.barePreview ? `目前：原圖參考${modeTag}` : `目前：${pName}${modeTag}`;
   els.bareHoldBtn.setAttribute('aria-pressed', String(state.barePreview));
   els.useDemoBtn.hidden = state.mode === 'camera' || state.usingDemo;
@@ -350,7 +363,12 @@ function syncAllUI() {
 function render3DFrame() {
   if (!gnm3d.loaded) return;
   if (state.photoCanvas && state.photoDetection && state.fittedPhotoVersion !== state.photoVersion) {
-    gnm3d.fitFromPhoto({ photoCanvas: state.photoCanvas, landmarks: state.photoDetection.landmarks });
+    gnm3d.fitFromPhoto({
+      photoCanvas: state.photoCanvas,
+      landmarks: state.photoDetection.landmarks,
+      sideCanvas: state.sideCanvas,
+      sideLandmarks: state.sideDetection?.landmarks || null,
+    });
     state.fittedPhotoVersion = state.photoVersion;
     state.sculpt3DDirty = true;
   }
@@ -474,6 +492,8 @@ async function setPhotoSource(canvasSource, isDemo = false, requestId = null) {
     markOfflineReady();
     state.photoCanvas = canvasSource;
     state.photoDetection = det;
+    state.sideCanvas = null;
+    state.sideDetection = null;
     state.photoVersion += 1;
     state.usingDemo = isDemo;
     pipeline.invalidateCache();
@@ -506,6 +526,8 @@ async function loadDemoPhoto() {
     if (demoDet?.landmarks?.length >= 468) {
       state.photoCanvas = normalized;
       state.photoDetection = demoDet;
+      state.sideCanvas = null;
+      state.sideDetection = null;
       state.photoVersion += 1;
       state.usingDemo = true;
       pipeline.invalidateCache();
@@ -524,6 +546,42 @@ async function loadDemoPhoto() {
   }
 }
 
+function captureUnmirroredCameraFrame() {
+  const { w, h } = computeBoundedSize(els.cameraVideo.videoWidth, els.cameraVideo.videoHeight);
+  const snap = document.createElement('canvas');
+  snap.width = w;
+  snap.height = h;
+  snap.getContext('2d').drawImage(els.cameraVideo, 0, 0, w, h);
+  return {
+    canvas: snap,
+    detection: {
+      landmarks: state.lastCameraDetection.landmarks.map((p) => ({ x: p.x, y: p.y, z: p.z })),
+      blendshapes: state.lastCameraDetection.blendshapes || null,
+    },
+  };
+}
+
+async function finishGuidedScan(frontSnap, sideSnap = null) {
+  state.scanStep = null;
+  state.scanHoldStart = 0;
+  state.scanFrontSnap = null;
+  els.capture3DBtn.textContent = '📸 2步掃描建 3D';
+  state.photoCanvas = frontSnap.canvas;
+  state.photoDetection = frontSnap.detection;
+  state.sideCanvas = sideSnap ? sideSnap.canvas : null;
+  state.sideDetection = sideSnap ? sideSnap.detection : null;
+  state.photoVersion += 1;
+  state.usingDemo = false;
+  pipeline.invalidateCache();
+  await switchMode('3d');
+  showStatus(
+    sideSnap
+      ? '✓ 雙角度掃描完成！已用真實側臉深度建立專屬 3D 頭模'
+      : '已建立專屬 3D 頭模！點「+ 補傳側臉照」可升級真實鼻樑與下巴深度',
+    4500
+  );
+}
+
 function handleCameraFrame({ video, frameChanged, timestamp }) {
   const { w, h } = computeBoundedSize(video.videoWidth, video.videoHeight);
   if (els.outputCanvas.width !== w || els.outputCanvas.height !== h) {
@@ -532,18 +590,25 @@ function handleCameraFrame({ video, frameChanged, timestamp }) {
     els.canvasFrame.style.aspectRatio = `${w} / ${h}`;
     state.cameraDirty = true;
   }
+  let mirroredLm = null;
+  let yawDeg = 0;
   if (frameChanged) {
     try { state.lastCameraDetection = tracker.detectVideo(video, timestamp); } catch {}
-    showStatus(state.lastCameraDetection ? '' : '請將臉部置於畫面中央，保持光線均勻。');
+    showStatus(state.lastCameraDetection ? '' : '請將臉部置於中央橢圓框內，保持光線均勻。');
     if (state.lastCameraDetection?.landmarks?.length >= 468) {
-      const mirroredLm = state.lastCameraDetection.landmarks.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z }));
-      const { yawDeg } = pipeline.warper.estimateHeadYaw(mirroredLm, w, h);
+      mirroredLm = state.lastCameraDetection.landmarks.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z }));
+      yawDeg = pipeline.warper.estimateHeadYaw(mirroredLm, w, h).yawDeg;
       const absYaw = Math.abs(yawDeg);
-      if (absYaw > 48) {
+      if (state.scanStep) {
+        els.angleGuidePill.textContent = state.scanStep === 'front'
+          ? '步驟 1/2：正臉對準綠框（自動倒數擷取）'
+          : `步驟 2/2：慢轉 45° 側臉（目前 ${absYaw}°）`;
+        els.angleGuidePill.classList.remove('warn');
+      } else if (absYaw > 48) {
         els.angleGuidePill.textContent = `角度偏大（${yawDeg > 0 ? '右' : '左'} ${absYaw}°），建議轉回 ±45° 內`;
         els.angleGuidePill.classList.add('warn');
       } else if (absYaw < 8) {
-        els.angleGuidePill.textContent = '正臉 0°｜可左右慢轉 ±45° 檢視輪廓';
+        els.angleGuidePill.textContent = '正臉 0°｜可對準框內點「2步掃描建 3D」';
         els.angleGuidePill.classList.remove('warn');
       } else {
         els.angleGuidePill.textContent = `${yawDeg > 0 ? '右轉' : '左轉'} ${absYaw}°｜持續追蹤中`;
@@ -568,6 +633,45 @@ function handleCameraFrame({ video, frameChanged, timestamp }) {
       showGuides: state.showGuides,
       reuseCacheKey: null,
     });
+
+    // Always draw crisp clinic alignment reticle in camera mode (turns green when aligned!)
+    const activeStep = state.scanStep || 'front';
+    const lmForEval = mirroredLm || (state.lastCameraDetection?.landmarks?.length >= 468
+      ? state.lastCameraDetection.landmarks.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z }))
+      : null);
+    const evalYaw = lmForEval ? pipeline.warper.estimateHeadYaw(lmForEval, w, h).yawDeg : 0;
+    const poseStatus = evaluateScanPose(lmForEval, w, h, activeStep, evalYaw);
+
+    let holdProgress = 0;
+    if (state.scanStep && poseStatus.ready) {
+      if (!state.scanHoldStart) state.scanHoldStart = performance.now();
+      holdProgress = (performance.now() - state.scanHoldStart) / 850;
+      if (holdProgress >= 1) {
+        const snap = captureUnmirroredCameraFrame();
+        if (state.scanStep === 'front') {
+          state.scanFrontSnap = snap;
+          state.scanStep = 'side';
+          state.scanHoldStart = 0;
+          els.capture3DBtn.textContent = '⏭ 略過側臉直接建 3D';
+          showStatus('✓ 正臉擷取完成！現在請慢慢左轉或右轉約 45°', 3500);
+        } else {
+          const frontSnap = state.scanFrontSnap;
+          finishGuidedScan(frontSnap, snap);
+          return;
+        }
+      }
+    } else {
+      state.scanHoldStart = 0;
+    }
+
+    drawScanReticle({
+      ctx: outCtx,
+      w,
+      h,
+      step: activeStep,
+      status: poseStatus,
+      holdProgress,
+    });
     state.cameraDirty = false;
   }
 }
@@ -583,6 +687,10 @@ async function switchMode(nextMode) {
     camera.stop();
     tracker.resetStabilizer();
     state.lastCameraDetection = null;
+    state.scanStep = null;
+    state.scanHoldStart = 0;
+    state.scanFrontSnap = null;
+    els.capture3DBtn.textContent = '📸 2步掃描建 3D';
     els.angleGuidePill.hidden = true;
   }
   syncControlState();
@@ -764,29 +872,49 @@ function bindEvents() {
   els.mode3DBtn.addEventListener('click', () => switchMode('3d'));
   els.modeCameraBtn.addEventListener('click', () => switchMode('camera'));
 
-  // One-click: freeze current live camera frame + landmarks -> fit into 360° Google GNM 3D head
-  // IMPORTANT: Capture unmirrored video + unmirrored landmarks so MediaPipe L/R indices match GNM 1:1!
+  // Guided 2-step camera scan (Step 1 Front Reticle -> Step 2 45° Side Profile Depth -> 3D GNM Head)
   els.capture3DBtn.addEventListener('click', async () => {
-    if (state.mode !== 'camera' || els.cameraVideo.readyState < 2 || !state.lastCameraDetection) {
-      showStatus('請先對準正臉待偵測穩定後再擷取轉 3D。', 3000);
+    if (state.mode !== 'camera' || els.cameraVideo.readyState < 2) return;
+    if (state.scanStep === 'side' && state.scanFrontSnap) {
+      // Allow user to skip side step if they prefer instant front-only 3D
+      await finishGuidedScan(state.scanFrontSnap, null);
       return;
     }
-    const { w, h } = computeBoundedSize(els.cameraVideo.videoWidth, els.cameraVideo.videoHeight);
-    const snap = document.createElement('canvas');
-    snap.width = w;
-    snap.height = h;
-    snap.getContext('2d').drawImage(els.cameraVideo, 0, 0, w, h);
+    if (!state.lastCameraDetection) {
+      showStatus('請先將臉移入橢圓框內待偵測穩定。', 3000);
+      return;
+    }
+    state.scanStep = 'front';
+    state.scanHoldStart = 0;
+    state.scanFrontSnap = null;
+    els.capture3DBtn.textContent = '對準綠框中…';
+    showStatus('請對準橢圓框面向正前方，變綠框後將自動擷取！', 3500);
+  });
 
-    state.photoCanvas = snap;
-    state.photoDetection = {
-      landmarks: state.lastCameraDetection.landmarks.map((p) => ({ x: p.x, y: p.y, z: p.z })),
-      blendshapes: state.lastCameraDetection.blendshapes || null,
-    };
-    state.photoVersion += 1;
-    state.usingDemo = false;
-    pipeline.invalidateCache();
-    await switchMode('3d');
-    showStatus('已從即時鏡頭建立你的專屬 3D 頭模！拖曳即可 360° 旋轉', 4200);
+  // Optional side-profile photo upload in 3D mode (for true nose/forehead/lip/chin Z-depth!)
+  els.sidePhotoUpload.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+    setLoading(true, '正在分析側臉 3D 深度輪廓（本機運算不上傳）…');
+    try {
+      const normalized = await decodeAndNormalizeImage(file);
+      const det = await tracker.detectImage(normalized);
+      if (!det) {
+        showStatus('側臉照未偵測到五官，請改傳 45°–60° 斜側臉自然光照片。', 5000);
+        return;
+      }
+      state.sideCanvas = normalized;
+      state.sideDetection = det;
+      state.photoVersion += 1;
+      syncAllUI();
+      renderCurrentFrame();
+      showStatus('✓ 已融合側臉真實深度與膚質！轉到 45°／90° 檢視立體輪廓', 4500);
+    } catch {
+      showStatus('無法讀取側臉照，請改試 JPG 或 PNG。', 4500);
+    } finally {
+      setLoading(false);
+    }
   });
 
   // 3D studio toolbar (shading modes + quick angles)

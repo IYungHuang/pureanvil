@@ -13,6 +13,8 @@ const VERT_SRC = `
   attribute vec3 aNorm;
   attribute vec2 aUv;
   attribute float aPhotoW;
+  attribute vec2 aSideUv;
+  attribute float aSideW;
   attribute float aPartId;
   attribute float aDelta;
   attribute float aHairZone;
@@ -23,6 +25,8 @@ const VERT_SRC = `
   varying vec3 vNorm;
   varying vec2 vUv;
   varying float vPhotoW;
+  varying vec2 vSideUv;
+  varying float vSideW;
   varying float vPartId;
   varying float vDelta;
   varying float vHairZone;
@@ -35,6 +39,8 @@ const VERT_SRC = `
     vNorm = normalize(uNormMat * aNorm);
     vUv = aUv;
     vPhotoW = aPhotoW;
+    vSideUv = aSideUv;
+    vSideW = aSideW;
     vPartId = aPartId;
     vDelta = aDelta;
     vHairZone = aHairZone;
@@ -47,14 +53,18 @@ const FRAG_SRC = `
   precision mediump float;
 
   uniform sampler2D uPhotoTex;
+  uniform sampler2D uSideTex;
   uniform int uMode;          // 0 = photo, 1 = clay, 2 = heatmap
   uniform vec3 uSkinBase;     // sampled natural skin RGB (0..1)
   uniform float uHasPhoto;
+  uniform float uHasSide;
   uniform float uShowHair;
 
   varying vec3 vNorm;
   varying vec2 vUv;
   varying float vPhotoW;
+  varying vec2 vSideUv;
+  varying float vSideW;
   varying float vPartId;
   varying float vDelta;
   varying float vHairZone;
@@ -79,12 +89,22 @@ const FRAG_SRC = `
 
     vec3 col;
     if (uMode == 0 && uHasPhoto > 0.5) {
-      // Base skin / projected photo color
+      // Base skin / multi-view projected photo color (front + optional side texture seamless blend!)
       vec3 texCol = texture2D(uPhotoTex, clamp(vUv, 0.002, 0.998)).rgb;
       float lightFactor = 0.78 + 0.24 * diffKey + 0.08 * diffFill;
       vec3 litTex = texCol * lightFactor + vec3(0.05) * spec * 0.35;
       vec3 clayCol = uSkinBase * (0.46 + 0.44 * diffKey + 0.20 * diffFill) + vec3(0.94, 0.97, 0.95) * rim * 0.45;
-      vec3 skinCol = mix(clayCol, litTex, smoothstep(0.05, 0.92, vPhotoW));
+
+      float wf = smoothstep(0.05, 0.92, vPhotoW);
+      float ws = (uHasSide > 0.5) ? smoothstep(0.08, 0.88, vSideW) : 0.0;
+      vec3 photoMix = litTex;
+      if (ws > 0.001) {
+        vec3 sideCol = texture2D(uSideTex, clamp(vSideUv, 0.002, 0.998)).rgb * lightFactor + vec3(0.05) * spec * 0.35;
+        float wSum = max(wf + ws, 0.001);
+        photoMix = (litTex * wf + sideCol * ws) / wSum;
+      }
+      float totalW = clamp(wf + ws, 0.0, 1.0);
+      vec3 skinCol = mix(clayCol, photoMix, totalW);
       if (vPartId > 0.5 && vPartId < 3.5) {
         skinCol += vec3(pow(max(dot(N, H), 0.0), 72.0) * 0.35);
       }
@@ -276,6 +296,8 @@ export class GNM3DEngine {
     this.sculptNorm = null;
     this.uvs = null;
     this.photoW = null;
+    this.sideUvs = null;
+    this.sideW = null;
     this.partId = null;
     this.deltas = null;
     this.hairZone = null;
@@ -286,6 +308,7 @@ export class GNM3DEngine {
     this.bunMesh = null;
 
     this.hasPhoto = false;
+    this.hasSidePhoto = false;
     this.skinBase = [0.84, 0.72, 0.64];
     this.glReady = false;
   }
@@ -320,6 +343,8 @@ export class GNM3DEngine {
       this.sculptNorm = new Float32Array(V * 3);
       this.uvs = new Float32Array(V * 2);
       this.photoW = new Float32Array(V);
+      this.sideUvs = new Float32Array(V * 2);
+      this.sideW = new Float32Array(V);
       this.deltas = new Float32Array(V);
       this.hairZone = new Float32Array(V);
       this.hairOffset = new Float32Array(V);
@@ -355,15 +380,19 @@ export class GNM3DEngine {
       aNorm: gl.getAttribLocation(prog, 'aNorm'),
       aUv: gl.getAttribLocation(prog, 'aUv'),
       aPhotoW: gl.getAttribLocation(prog, 'aPhotoW'),
+      aSideUv: gl.getAttribLocation(prog, 'aSideUv'),
+      aSideW: gl.getAttribLocation(prog, 'aSideW'),
       aPartId: gl.getAttribLocation(prog, 'aPartId'),
       aDelta: gl.getAttribLocation(prog, 'aDelta'),
       aHairZone: gl.getAttribLocation(prog, 'aHairZone'),
       uMvp: gl.getUniformLocation(prog, 'uMvp'),
       uNormMat: gl.getUniformLocation(prog, 'uNormMat'),
       uPhotoTex: gl.getUniformLocation(prog, 'uPhotoTex'),
+      uSideTex: gl.getUniformLocation(prog, 'uSideTex'),
       uMode: gl.getUniformLocation(prog, 'uMode'),
       uSkinBase: gl.getUniformLocation(prog, 'uSkinBase'),
       uHasPhoto: gl.getUniformLocation(prog, 'uHasPhoto'),
+      uHasSide: gl.getUniformLocation(prog, 'uHasSide'),
       uShowHair: gl.getUniformLocation(prog, 'uShowHair'),
     };
 
@@ -378,6 +407,8 @@ export class GNM3DEngine {
     this.bufNorm = makeBuf(this.sculptNorm, gl.DYNAMIC_DRAW);
     this.bufUv = makeBuf(this.uvs, gl.DYNAMIC_DRAW);
     this.bufPhotoW = makeBuf(this.photoW, gl.DYNAMIC_DRAW);
+    this.bufSideUv = makeBuf(this.sideUvs, gl.DYNAMIC_DRAW);
+    this.bufSideW = makeBuf(this.sideW, gl.DYNAMIC_DRAW);
     this.bufPartId = makeBuf(this.partId, gl.STATIC_DRAW);
     this.bufDelta = makeBuf(this.deltas, gl.DYNAMIC_DRAW);
     this.bufHairZone = makeBuf(this.hairZone, gl.DYNAMIC_DRAW);
@@ -396,13 +427,21 @@ export class GNM3DEngine {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufIdx);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.indices, gl.STATIC_DRAW);
 
-    this.photoTex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, this.photoTex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    const makeTex = (unit) => {
+      const t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([215, 186, 168, 255]));
+      return t;
+    };
+    this.photoTex = makeTex(0);
+    this.sideTex = makeTex(1);
     gl.uniform1i(this.locs.uPhotoTex, 0);
+    gl.uniform1i(this.locs.uSideTex, 1);
 
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
@@ -559,7 +598,7 @@ export class GNM3DEngine {
    * smooth 61-landmark RBF UV alignment so ANY uploaded photo (even slightly tilted/turned)
    * maps eyes, brows, nose, and lips with sub-pixel accuracy onto the 3D GNM head.
    */
-  fitFromPhoto({ photoCanvas, landmarks }) {
+  fitFromPhoto({ photoCanvas, landmarks, sideCanvas = null, sideLandmarks = null }) {
     if (!this.loaded || !photoCanvas || !landmarks || landmarks.length < 468) return;
     const w = photoCanvas.width;
     const h = photoCanvas.height;
@@ -572,7 +611,7 @@ export class GNM3DEngine {
     this._sampleSkinTone(photoCanvas, landmarks);
 
     // Helper: convert MediaPipe normalized landmark to metric-aspect 3D point (X right, Y up, Z forward)
-    const toMp3 = (p) => [(p.x - 0.5) * aspect, -(p.y - 0.5), -p.z * aspect];
+    const toMp3 = (p, asp = aspect) => [(p.x - 0.5) * asp, -(p.y - 0.5), -p.z * asp];
     const mpPts = pairs.map(([mpIdx]) => toMp3(landmarks[mpIdx]));
     const gnmPts = pairs.map(([, gIdx]) => [
       this.basePos[gIdx * 3],
@@ -591,17 +630,20 @@ export class GNM3DEngine {
       a[0] * b[1] - a[1] * b[0],
     ];
 
-    const pEyeR = toMp3(landmarks[33]);   // viewer-left outer eye
-    const pEyeL = toMp3(landmarks[263]);  // viewer-right outer eye
-    const pBrow = toMp3(landmarks[9]);
-    const pChin = toMp3(landmarks[152]);
+    const buildPose = (lmArr, asp) => {
+      const pER = toMp3(lmArr[33], asp);
+      const pEL = toMp3(lmArr[263], asp);
+      const pBr = toMp3(lmArr[9], asp);
+      const pCh = toMp3(lmArr[152], asp);
+      let rxV = norm3([pEL[0] - pER[0], pEL[1] - pER[1], (pEL[2] - pER[2]) * 0.85]);
+      if (rxV[0] < 0) rxV = [-rxV[0], -rxV[1], -rxV[2]];
+      const upR = norm3([pBr[0] - pCh[0], pBr[1] - pCh[1], (pBr[2] - pCh[2]) * 0.65]);
+      const rzV = norm3(cross3(rxV, upR));
+      const ryV = norm3(cross3(rzV, rxV));
+      return { rxVec: rxV, ryVec: ryV, rzVec: rzV };
+    };
 
-    // Ensure rx points toward viewer-right (+X) even if an unusual mirrored landmark array is passed
-    let rxVec = norm3([pEyeL[0] - pEyeR[0], pEyeL[1] - pEyeR[1], (pEyeL[2] - pEyeR[2]) * 0.65]);
-    if (rxVec[0] < 0) rxVec = [-rxVec[0], -rxVec[1], -rxVec[2]];
-    const upRaw = norm3([pBrow[0] - pChin[0], pBrow[1] - pChin[1], (pBrow[2] - pChin[2]) * 0.55]);
-    const rzVec = norm3(cross3(rxVec, upRaw));
-    const ryVec = norm3(cross3(rzVec, rxVec));
+    const { rxVec, ryVec, rzVec } = buildPose(landmarks, aspect);
 
     // Centroids
     let mx = 0, my = 0, mz = 0, gx = 0, gy = 0, gz = 0;
@@ -634,42 +676,103 @@ export class GNM3DEngine {
     const mpToGnmScale = Math.max(0.05, denS > 1e-8 ? Math.abs(numS) / denS : 0.25);
     const gnmToMpScale = 1.0 / mpToGnmScale;
 
-    // Step 2: Solve Ridge-regularized 24-component GNM Identity PCA in canonical space
-    const resid = new Float64Array(N * 3);
-    for (let i = 0; i < N; i++) {
-      resid[i * 3 + 0] = mpCanon[i][0] * mpToGnmScale + gx - gnmPts[i][0];
-      resid[i * 3 + 1] = mpCanon[i][1] * mpToGnmScale + gy - gnmPts[i][1];
-      resid[i * 3 + 2] = (mpCanon[i][2] * mpToGnmScale + gz - gnmPts[i][2]) * 0.30;
-    }
-
+    // Step 2: Solve Ridge-regularized 24-component GNM Identity PCA
+    // When side view is provided, add true side-view 2D reprojection equations (triangulating real Z-depth
+    // of forehead, eye-socket, nose bridge height, nose tip, lip protrusion & chin E-line!).
     const AtA = new Float64Array(K * K);
     const Atb = new Float64Array(K);
     const inv32767 = 1.0 / 32767.0;
     const lambda = 0.00022;
 
-    const B = new Float64Array(N * 3 * K);
-    for (let k = 0; k < K; k++) {
-      const sc = idScales[k] * inv32767;
-      const kOff = k * V * 3;
-      for (let i = 0; i < N; i++) {
-        const gIdx = pairs[i][1] * 3;
-        B[(i * 3 + 0) * K + k] = this.idBasis[kOff + gIdx + 0] * sc;
-        B[(i * 3 + 1) * K + k] = this.idBasis[kOff + gIdx + 1] * sc;
-        B[(i * 3 + 2) * K + k] = this.idBasis[kOff + gIdx + 2] * sc * 0.30;
-      }
-    }
-
-    for (let r = 0; r < N * 3; r++) {
-      const rowOff = r * K;
-      const rv = resid[r];
+    const addConstraintRow = (rowVec, targetVal, weight = 1.0) => {
+      const w2 = weight * weight;
       for (let i = 0; i < K; i++) {
-        const bi = B[rowOff + i];
-        Atb[i] += bi * rv;
+        const bi = rowVec[i];
+        Atb[i] += bi * targetVal * w2;
         for (let j = i; j < K; j++) {
-          AtA[i * K + j] += bi * B[rowOff + j];
+          AtA[i * K + j] += bi * rowVec[j] * w2;
         }
       }
+    };
+
+    const rowTmp = new Float64Array(K);
+    for (let i = 0; i < N; i++) {
+      const gIdx = pairs[i][1] * 3;
+      const rxT = mpCanon[i][0] * mpToGnmScale + gx - gnmPts[i][0];
+      const ryT = mpCanon[i][1] * mpToGnmScale + gy - gnmPts[i][1];
+      const rzT = mpCanon[i][2] * mpToGnmScale + gz - gnmPts[i][2];
+
+      for (let k = 0; k < K; k++) rowTmp[k] = this.idBasis[k * V * 3 + gIdx + 0] * idScales[k] * inv32767;
+      addConstraintRow(rowTmp, rxT, 1.0);
+      for (let k = 0; k < K; k++) rowTmp[k] = this.idBasis[k * V * 3 + gIdx + 1] * idScales[k] * inv32767;
+      addConstraintRow(rowTmp, ryT, 1.0);
+      for (let k = 0; k < K; k++) rowTmp[k] = this.idBasis[k * V * 3 + gIdx + 2] * idScales[k] * inv32767;
+      addConstraintRow(rowTmp, rzT, sideLandmarks ? 0.15 : 0.30);
     }
+
+    // Optional Side-View Real-Depth Triangulation!
+    let sideMeta = null;
+    if (sideCanvas && sideLandmarks && sideLandmarks.length >= 468) {
+      const sw = sideCanvas.width;
+      const sh = sideCanvas.height;
+      const sAspect = sw / sh;
+      const sPose = buildPose(sideLandmarks, sAspect);
+      const sPts = pairs.map(([mpIdx]) => toMp3(sideLandmarks[mpIdx], sAspect));
+
+      let smx = 0, smy = 0, smz = 0;
+      for (let i = 0; i < N; i++) { smx += sPts[i][0]; smy += sPts[i][1]; smz += sPts[i][2]; }
+      smx /= N; smy /= N; smz /= N;
+
+      // Project GNM template into side-view 2D screen space to estimate sideScale
+      let sNum = 0, sDen = 0;
+      for (let i = 0; i < N; i++) {
+        const dx = gnmPts[i][0] - gx, dy = gnmPts[i][1] - gy, dz = gnmPts[i][2] - gz;
+        const projX = dx * sPose.rxVec[0] + dy * sPose.ryVec[0] + dz * sPose.rzVec[0];
+        const projY = dx * sPose.rxVec[1] + dy * sPose.ryVec[1] + dz * sPose.rzVec[1];
+        const ox = sPts[i][0] - smx, oy = sPts[i][1] - smy;
+        sNum += projX * ox + projY * oy;
+        sDen += projX * projX + projY * projY;
+      }
+      const gnmToSideScale = Math.max(0.5, sDen > 1e-8 ? Math.abs(sNum) / sDen : gnmToMpScale);
+      const sideToGnmScale = 1.0 / gnmToSideScale;
+
+      // Add high-weight 2D reprojection equations for midline profile & visible side landmarks
+      // Note: screen X in a 45°-65° side view is directly sensitive to Z-depth via sPose.rzVec[0]!
+      const profileSet = new Set([10, 151, 9, 168, 6, 197, 195, 5, 4, 2, 0, 13, 14, 17, 152, 33, 133, 263, 362]);
+      for (let i = 0; i < N; i++) {
+        const [mpIdx, gIdxRaw] = pairs[i];
+        const gIdx = gIdxRaw * 3;
+        const dx0 = gnmPts[i][0] - gx, dy0 = gnmPts[i][1] - gy, dz0 = gnmPts[i][2] - gz;
+        const predX = dx0 * sPose.rxVec[0] + dy0 * sPose.ryVec[0] + dz0 * sPose.rzVec[0];
+        const predY = dx0 * sPose.rxVec[1] + dy0 * sPose.ryVec[1] + dz0 * sPose.rzVec[1];
+        const obsX = (sPts[i][0] - smx) * sideToGnmScale;
+        const obsY = (sPts[i][1] - smy) * sideToGnmScale;
+        const wt = profileSet.has(mpIdx) ? 1.35 : 0.65;
+
+        for (let k = 0; k < K; k++) {
+          const sc = idScales[k] * inv32767;
+          const off = k * V * 3 + gIdx;
+          const bx = this.idBasis[off + 0] * sc;
+          const by = this.idBasis[off + 1] * sc;
+          const bz = this.idBasis[off + 2] * sc;
+          rowTmp[k] = bx * sPose.rxVec[0] + by * sPose.ryVec[0] + bz * sPose.rzVec[0];
+        }
+        addConstraintRow(rowTmp, obsX - predX, wt);
+
+        for (let k = 0; k < K; k++) {
+          const sc = idScales[k] * inv32767;
+          const off = k * V * 3 + gIdx;
+          const bx = this.idBasis[off + 0] * sc;
+          const by = this.idBasis[off + 1] * sc;
+          const bz = this.idBasis[off + 2] * sc;
+          rowTmp[k] = bx * sPose.rxVec[1] + by * sPose.ryVec[1] + bz * sPose.rzVec[1];
+        }
+        addConstraintRow(rowTmp, obsY - predY, wt * 0.75);
+      }
+
+      sideMeta = { sAspect, sPose, smx, smy, gnmToSideScale, sideCanvas, sideLandmarks };
+    }
+
     for (let i = 0; i < K; i++) {
       AtA[i * K + i] += lambda;
       for (let j = 0; j < i; j++) AtA[i * K + j] = AtA[j * K + i];
@@ -779,15 +882,65 @@ export class GNM3DEngine {
       this.photoW[i] = inBounds * frontFacing * depthMask * neckFade * topFade * alarClean;
     }
 
-    // Upload photo texture & UV/photoW buffers
+    // Step 4: Optional Dual-View Side Texture Projection
+    this.sideW.fill(0);
+    if (sideMeta) {
+      const { sAspect, sPose, smx, smy, gnmToSideScale } = sideMeta;
+      // Camera viewing direction of side photo in GNM canonical coords is the 3rd row of R: [rxVec[2], ryVec[2], rzVec[2]]
+      const camDirX = sPose.rxVec[2];
+      const camDirY = sPose.ryVec[2];
+      const camDirZ = sPose.rzVec[2];
+      for (let i = 0; i < V; i++) {
+        const vx = this.fittedPos[i * 3];
+        const vy = this.fittedPos[i * 3 + 1];
+        const vz = this.fittedPos[i * 3 + 2];
+        const nx = this.fittedNorm[i * 3];
+        const ny = this.fittedNorm[i * 3 + 1];
+        const nz = this.fittedNorm[i * 3 + 2];
+
+        const cx = (vx - gx) * gnmToSideScale;
+        const cy = (vy - gy) * gnmToSideScale;
+        const cz = (vz - gz) * gnmToSideScale;
+        const px = smx + cx * sPose.rxVec[0] + cy * sPose.ryVec[0] + cz * sPose.rzVec[0];
+        const py = smy + cx * sPose.rxVec[1] + cy * sPose.ryVec[1] + cz * sPose.rzVec[1];
+        const su = px / sAspect + 0.5;
+        const sv = 0.5 - py;
+        this.sideUvs[i * 2] = su;
+        this.sideUvs[i * 2 + 1] = sv;
+
+        const inB = su > 0.03 && su < 0.97 && sv > 0.03 && sv < 0.97 ? 1 : 0;
+        const facingSide = nx * camDirX + ny * camDirY + nz * camDirZ;
+        const sideVis = Math.max(0, Math.min(1, (facingSide - 0.25) / 0.45));
+        const neckF = Math.max(0, Math.min(1, (vy + 0.105) / 0.045));
+        const topF = Math.max(0, Math.min(1, (0.088 - vy) / 0.032));
+        // Favor side texture on lateral cheeks/jaw/nose-side where frontal normal weakens
+        const lateralBoost = Math.max(0.15, 1.0 - Math.max(0, nz - 0.55) * 1.6);
+        this.sideW[i] = inB * sideVis * neckF * topF * lateralBoost;
+      }
+    }
+
+    // Upload photo texture(s) & UV/weight buffers
     if (this.glReady) {
       const gl = this.gl;
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, this.photoTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photoCanvas);
+      if (sideMeta) {
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, this.sideTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sideMeta.sideCanvas);
+        this.hasSidePhoto = true;
+      } else {
+        this.hasSidePhoto = false;
+      }
       gl.bindBuffer(gl.ARRAY_BUFFER, this.bufUv);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.uvs);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.bufPhotoW);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.photoW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSideUv);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.sideUvs);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSideW);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.sideW);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.bufHairZone);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.hairZone);
       this.hasPhoto = true;
@@ -894,6 +1047,7 @@ export class GNM3DEngine {
     gl.uniform1i(this.locs.uMode, viewMode === 'clay' ? 1 : viewMode === 'heatmap' ? 2 : 0);
     gl.uniform3fv(this.locs.uSkinBase, this.skinBase);
     gl.uniform1f(this.locs.uHasPhoto, this.hasPhoto ? 1.0 : 0.0);
+    gl.uniform1f(this.locs.uHasSide, this.hasSidePhoto ? 1.0 : 0.0);
     gl.uniform1f(this.locs.uShowHair, activeHair ? 1.0 : 0.0);
 
     const bindAttr = (buf, loc, size, uploadArr = null) => {
@@ -908,12 +1062,16 @@ export class GNM3DEngine {
     bindAttr(this.bufNorm, this.locs.aNorm, 3, normArr);
     bindAttr(this.bufUv, this.locs.aUv, 2);
     bindAttr(this.bufPhotoW, this.locs.aPhotoW, 1);
+    bindAttr(this.bufSideUv, this.locs.aSideUv, 2);
+    bindAttr(this.bufSideW, this.locs.aSideW, 1);
     bindAttr(this.bufPartId, this.locs.aPartId, 1);
     bindAttr(this.bufDelta, this.locs.aDelta, 1, this.deltas);
     bindAttr(this.bufHairZone, this.locs.aHairZone, 1);
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.photoTex);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.sideTex);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufIdx);
     gl.drawElements(gl.TRIANGLES, this.indices.length, gl.UNSIGNED_SHORT, 0);
 
@@ -923,6 +1081,8 @@ export class GNM3DEngine {
       bindAttr(this.bunBufNorm, this.locs.aNorm, 3);
       bindAttr(this.bunBufUv, this.locs.aUv, 2);
       bindAttr(this.bunBufZero, this.locs.aPhotoW, 1);
+      bindAttr(this.bunBufUv, this.locs.aSideUv, 2);
+      bindAttr(this.bunBufZero, this.locs.aSideW, 1);
       bindAttr(this.bunBufZero, this.locs.aPartId, 1);
       bindAttr(this.bunBufZero, this.locs.aDelta, 1);
       bindAttr(this.bunBufZone, this.locs.aHairZone, 1);

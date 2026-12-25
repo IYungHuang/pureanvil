@@ -240,6 +240,11 @@ export class WebGLWarper {
       if (kn.kind === 0) {
         dx += kn.tx * w;
         dy += kn.ty * w;
+      } else if (kn.kind === 2) {
+        // 1D axis-projected pinch/expand (C∞ smooth across axis s = 0, zero vertical stretch!)
+        const s = (rx * kn.ax + ry * kn.ay) * kn.amount * w;
+        dx += kn.ax * s;
+        dy += kn.ay * s;
       } else {
         const f = kn.amount * w;
         dx += rx * f;
@@ -415,6 +420,23 @@ export class WebGLWarper {
         const sgn = inwardSign(pt);
         const m = mag * wMul * sideScale(pt);
         pushDir(pt, rf, rx * sgn * m, ry * sgn * m);
+      }
+    }
+
+    // 8.5 鼻樑立體感 (noseBridge — C∞-smooth lateral compression toward nasal midline, zero center seam & zero eye pull!)
+    const nBridge = (p.noseBridge || 0) / 100;
+    if (nBridge > 0.01) {
+      // Lateral-only radial pinch centered right ON the dorsal midline (displacement = 0 at s = 0, infinitely smooth across center!)
+      const amt = -nBridge * 0.145 * frontScale;
+      for (const [idx, rf, wMul] of [
+        [6,   0.082, 0.85], // radix (between inner eyes; tight radius 0.082*fw stops short of inner canthi 133/362)
+        [197, 0.095, 1.00], // upper nasal bone
+        [195, 0.098, 0.95], // mid nasal dorsum
+        [5,   0.090, 0.72], // supratip dorsum
+      ]) {
+        const pt = P(idx);
+        const rad = fw * rf;
+        out.push({ kind: 2, cx: pt.x, cy: pt.y, r2: rad * rad, amount: amt * wMul, ax: rx, ay: ry, soft: true });
       }
     }
 

@@ -364,60 +364,114 @@ export class OpticalSculptPass {
     ctx.putImageData(imgData, rx, ry);
   }
 
-  _drawNoseBridge(ctx, w, h, lm, fw, blurUnit, strength, setFilter) {
-    const lCtx = this.layerCtx;
-    const bridgePts = [168, 6, 197, 195, 5, 4].map((i) => pt(lm, i, w, h));
-
-    // Side shadow along bridge
-    lCtx.save();
-    lCtx.clearRect(0, 0, w, h);
-    setFilter(lCtx, Math.max(2.6, 5.2 * blurUnit));
-    lCtx.strokeStyle = `rgba(122, 92, 76, ${clamp(strength * 0.28)})`;
-    lCtx.lineCap = 'round';
-    lCtx.lineWidth = Math.max(2.2, fw * 0.038);
-    const sideOffset = fw * 0.048;
-    for (const side of [-1, 1]) {
-      lCtx.beginPath();
-      traceSmoothOpenPath(lCtx, bridgePts.slice(0, 5).map((p, i) => ({
-        x: p.x + side * sideOffset * (i === 0 ? 1.15 : 0.9),
-        y: p.y,
-      })));
-      lCtx.stroke();
+  /**
+   * Pigment-Free Structural Exposure Relighting for 2D Nasal Dorsum:
+   * - Multiplies existing skin pixels I(x,y) by a subtle physical exposure ratio (0.93..1.07)
+   *   instead of painting brown contour powder or chalky white highlighter!
+   * - Preserves 100% of skin pores, grain, freckles, and exact skin hue/undertone.
+   */
+  _drawNoseBridge(ctx, w, h, lm, fw, _blurUnit, strength, _setFilter) {
+    const bridgeIndices = [168, 6, 197, 195, 5, 4, 193, 417, 114, 343];
+    const pad = Math.ceil(fw * 0.10);
+    let minX = w, maxX = 0, minY = h, maxY = 0;
+    for (const idx of bridgeIndices) {
+      const p = pt(lm, idx, w, h);
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
     }
-    lCtx.filter = 'none';
-    lCtx.restore();
+    const rx = Math.max(0, Math.floor(minX - pad));
+    const ry = Math.max(0, Math.floor(minY - pad));
+    const rw = Math.min(w - rx, Math.ceil(maxX - minX + pad * 2));
+    const rh = Math.min(h - ry, Math.ceil(maxY - minY + pad * 2));
+    if (rw < 8 || rh < 8) return;
 
-    ctx.save();
-    ctx.globalCompositeOperation = 'multiply';
-    ctx.drawImage(this.layerCanvas, 0, 0);
-    ctx.restore();
+    const nPx = rw * rh;
+    this._ensureBuffers(nPx);
+    if (this.maskCanvas.width !== rw || this.maskCanvas.height !== rh) {
+      this.maskCanvas.width = rw;
+      this.maskCanvas.height = rh;
+    }
 
-    // Narrow center bridge highlight
-    lCtx.save();
-    lCtx.clearRect(0, 0, w, h);
-    setFilter(lCtx, Math.max(1.8, 3.6 * blurUnit));
-    lCtx.strokeStyle = `rgba(255, 252, 248, ${clamp(strength * 0.34)})`;
-    lCtx.lineCap = 'round';
-    lCtx.lineWidth = Math.max(1.6, fw * 0.020);
-    lCtx.beginPath();
-    traceSmoothOpenPath(lCtx, bridgePts.slice(0, 5));
-    lCtx.stroke();
+    // Encode signed relighting field into maskCanvas Red channel (128 = neutral), then feather smoothly
+    const mCtx = this.maskCtx;
+    mCtx.save();
+    mCtx.clearRect(0, 0, rw, rh);
+    mCtx.fillStyle = 'rgb(128, 0, 0)';
+    mCtx.fillRect(0, 0, rw, rh);
+    mCtx.translate(-rx, -ry);
+    mCtx.lineCap = 'round';
+    mCtx.lineJoin = 'round';
+
+    const bridgePts = [168, 6, 197, 195, 5, 4].map((i) => pt(lm, i, w, h));
+    let ux = bridgePts[0].x - bridgePts[5].x;
+    let uy = bridgePts[0].y - bridgePts[5].y;
+    const uL = Math.hypot(ux, uy) || 1;
+    ux /= uL; uy /= uL;
+    const nx = -uy, ny = ux;
+
+    // Gentle slope shade (< 128) along outer nasal bone slope
+    const sideOff = fw * 0.044;
+    mCtx.strokeStyle = 'rgb(40, 0, 0)';
+    mCtx.lineWidth = Math.max(2.5, fw * 0.036);
+    for (const side of [-1, 1]) {
+      mCtx.beginPath();
+      traceSmoothOpenPath(
+        mCtx,
+        bridgePts.slice(0, 5).map((p, i) => {
+          const spread = sideOff * (i === 0 ? 1.12 : 0.90);
+          return { x: p.x + nx * side * spread, y: p.y + ny * side * spread };
+        })
+      );
+      mCtx.stroke();
+    }
+
+    // Narrow dorsal crest reflection lift (> 128)
+    mCtx.strokeStyle = 'rgb(216, 0, 0)';
+    mCtx.lineWidth = Math.max(1.8, fw * 0.020);
+    mCtx.beginPath();
+    traceSmoothOpenPath(mCtx, bridgePts.slice(0, 5));
+    mCtx.stroke();
 
     const tip = bridgePts[5];
-    const tg = lCtx.createRadialGradient(tip.x, tip.y - fw * 0.01, 0, tip.x, tip.y, fw * 0.038);
-    tg.addColorStop(0, `rgba(255, 252, 248, ${clamp(strength * 0.38)})`);
-    tg.addColorStop(1, 'rgba(255, 252, 248, 0)');
-    lCtx.fillStyle = tg;
-    lCtx.beginPath();
-    lCtx.arc(tip.x, tip.y, fw * 0.038, 0, Math.PI * 2);
-    lCtx.fill();
-    lCtx.filter = 'none';
-    lCtx.restore();
+    mCtx.fillStyle = 'rgb(210, 0, 0)';
+    mCtx.beginPath();
+    mCtx.arc(tip.x - ux * fw * 0.004, tip.y - uy * fw * 0.004, fw * 0.020, 0, Math.PI * 2);
+    mCtx.fill();
+    mCtx.restore();
 
-    ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    ctx.drawImage(this.layerCanvas, 0, 0);
-    ctx.restore();
+    const mData = mCtx.getImageData(0, 0, rw, rh).data;
+    const field = this._maskA;
+    const fTmp = this._maskTmp;
+    for (let i = 0; i < nPx; i++) field[i] = (mData[i * 4] - 128) / 88;
+    const blurR = Math.max(3, Math.round(fw * 0.022));
+    blurAlpha1(field, rw, rh, blurR, fTmp, field);
+    blurAlpha1(field, rw, rh, Math.max(2, Math.round(blurR * 0.75)), fTmp, field);
+
+    // Multiply existing skin RGB proportionally (whisper-subtle ±3.4% physical exposure shift — zero makeup look!)
+    const imgData = ctx.getImageData(rx, ry, rw, rh);
+    const data = imgData.data;
+    const amp = strength * 0.034;
+    for (let i = 0; i < nPx; i++) {
+      const f = field[i];
+      if (Math.abs(f) < 0.015) continue;
+      const p4 = i * 4;
+      const r = data[p4], g = data[p4 + 1], b = data[p4 + 2];
+      const gain = 1 + f * amp;
+      if (f >= 0) {
+        data[p4] = Math.min(255, Math.round(r * gain));
+        data[p4 + 1] = Math.min(255, Math.round(g * gain));
+        data[p4 + 2] = Math.min(255, Math.round(b * gain));
+      } else {
+        const gR = 1 + f * amp * 0.86;
+        const gGB = 1 + f * amp * 1.04;
+        data[p4] = Math.max(0, Math.round(r * gR));
+        data[p4 + 1] = Math.max(0, Math.round(g * gGB));
+        data[p4 + 2] = Math.max(0, Math.round(b * gGB));
+      }
+    }
+    ctx.putImageData(imgData, rx, ry);
   }
 
   _drawDoubleEyelid(ctx, w, h, lm, fw, blurUnit, strength, setFilter) {

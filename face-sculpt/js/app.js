@@ -1,0 +1,905 @@
+import { FaceTracker } from '../../makeup-ar/js/core/face-tracker.js';
+import {
+  CameraController,
+  computeBoundedSize,
+  decodeAndNormalizeImage,
+  loadImageUrl,
+} from '../../makeup-ar/js/core/media-controller.js';
+import { exportCollageCanvas } from '../../makeup-ar/js/core/collage-exporter.js';
+import {
+  SCULPT_TABS,
+  SCULPT_SLIDERS,
+  SCULPT_PRESETS,
+  STYLE_PREFS,
+  emptyParams,
+  getPresetById,
+  getTopConcerns,
+  getTierClass,
+  getSeverityLabel,
+  evaluateGuardrails,
+} from './sculpt-presets.js';
+import { SculptPipeline } from './sculpt-pipeline.js';
+import { GNM3DEngine } from './gnm-3d-engine.js';
+import { exportConsultCard } from './consult-card-exporter.js';
+
+const DEMO_IMG = '../makeup-ar/assets/demo-bareface.jpg';
+const DEMO_LM = '../makeup-ar/assets/demo-landmarks.json';
+
+const state = {
+  mode: 'photo', // 'photo' | '3d' | 'camera'
+  activeTab: 'presets',
+  activePresetId: 'naturalGlow',
+  params: { ...getPresetById('naturalGlow').params },
+  master: 1.0,
+  preference: STYLE_PREFS[0],
+  barePreview: false,
+  showCompare: false,
+  showGuides: false,
+  splitRatio: 0.5,
+  usingDemo: true,
+  photoVersion: 0,
+  fittedPhotoVersion: -1,
+  photoRequestId: 0,
+  cameraDirty: true,
+  photoCanvas: null,
+  photoDetection: null,
+  lastCameraDetection: null,
+  pendingRaf: null,
+  // 3D GNM Head orbit state
+  view3DMode: 'photo', // 'photo' | 'clay' | 'heatmap'
+  showHair: true,
+  yawDeg: 0,
+  pitchDeg: 0,
+  zoom3D: 1.0,
+  targetYawDeg: 0,
+  targetPitchDeg: 0,
+  orbitAnimRaf: null,
+  sculpt3DDirty: true,
+  consultDataUrl: '',
+  consultBlobPromise: null,
+  collageDataUrl: '',
+  collageBlobPromise: null,
+};
+
+const els = {
+  inAppBanner: document.getElementById('inAppBanner'),
+  dismissInAppBtn: document.getElementById('dismissInAppBtn'),
+  privacyInfoBtn: document.getElementById('privacyInfoBtn'),
+  offlineBadgeText: document.getElementById('offlineBadgeText'),
+  installGuideBtn: document.getElementById('installGuideBtn'),
+  mobileCollageBtn: document.getElementById('mobileCollageBtn'),
+  mobileConsultBtn: document.getElementById('mobileConsultBtn'),
+  mobileResetBtn: document.getElementById('mobileResetBtn'),
+  modePhotoBtn: document.getElementById('modePhotoBtn'),
+  mode3DBtn: document.getElementById('mode3DBtn'),
+  modeCameraBtn: document.getElementById('modeCameraBtn'),
+  photoUpload: document.getElementById('photoUpload'),
+  useDemoBtn: document.getElementById('useDemoBtn'),
+  canvasFrame: document.getElementById('canvasFrame'),
+  outputCanvas: document.getElementById('outputCanvas'),
+  cameraVideo: document.getElementById('cameraVideo'),
+  studio3DBar: document.getElementById('studio3DBar'),
+  splitLine: document.getElementById('splitLine'),
+  splitHandle: document.getElementById('splitHandle'),
+  beforeTag: document.getElementById('beforeTag'),
+  afterTag: document.getElementById('afterTag'),
+  angleGuidePill: document.getElementById('angleGuidePill'),
+  guardrailBanner: document.getElementById('guardrailBanner'),
+  stageStatus: document.getElementById('stageStatus'),
+  loadingOverlay: document.getElementById('loadingOverlay'),
+  loadingText: document.getElementById('loadingText'),
+  bareHoldBtn: document.getElementById('bareHoldBtn'),
+  compareToggleWrap: document.getElementById('compareToggleWrap'),
+  compareSwitch: document.getElementById('compareSwitch'),
+  hairToggleWrap: document.getElementById('hairToggleWrap'),
+  hairSwitch: document.getElementById('hairSwitch'),
+  guidesSwitch: document.getElementById('guidesSwitch'),
+  currentMeta: document.getElementById('currentMeta'),
+  studioTabs: document.getElementById('studioTabs'),
+  presetGrid: document.getElementById('presetGrid'),
+  masterSlider: document.getElementById('masterSlider'),
+  masterVal: document.getElementById('masterVal'),
+  consultBtn: document.getElementById('consultBtn'),
+  collageBtn: document.getElementById('collageBtn'),
+  resetBtn: document.getElementById('resetBtn'),
+  consultDialog: document.getElementById('consultDialog'),
+  prefChips: document.getElementById('prefChips'),
+  consultPreviewImg: document.getElementById('consultPreviewImg'),
+  shareConsultBtn: document.getElementById('shareConsultBtn'),
+  downloadConsultBtn: document.getElementById('downloadConsultBtn'),
+  collageDialog: document.getElementById('collageDialog'),
+  collagePreviewImg: document.getElementById('collagePreviewImg'),
+  shareCollageBtn: document.getElementById('shareCollageBtn'),
+  downloadCollageBtn: document.getElementById('downloadCollageBtn'),
+  installDialog: document.getElementById('installDialog'),
+  aboutDialog: document.getElementById('aboutDialog'),
+};
+
+const outCtx = els.outputCanvas.getContext('2d');
+const tracker = new FaceTracker({
+  wasmBase: '../makeup-ar/vendor/mediapipe/wasm',
+  modelPath: '../makeup-ar/vendor/mediapipe/face_landmarker.task',
+});
+const camera = new CameraController(els.cameraVideo);
+const pipeline = new SculptPipeline();
+const gnm3d = new GNM3DEngine();
+const sliderInputs = {};
+const sliderBadges = {};
+
+function showStatus(msg, ms = 0) {
+  els.stageStatus.textContent = msg;
+  els.stageStatus.hidden = !msg;
+  if (ms > 0) {
+    window.setTimeout(() => {
+      if (els.stageStatus.textContent === msg) els.stageStatus.hidden = true;
+    }, ms);
+  }
+}
+
+function setLoading(show, text = '') {
+  els.loadingOverlay.hidden = !show;
+  if (text) els.loadingText.textContent = text;
+}
+
+function markOfflineReady() {
+  if (els.offlineBadgeText) els.offlineBadgeText.textContent = '素顏不上傳・離線就緒';
+}
+
+function syncSliderFill(el) {
+  const min = Number(el.min || 0);
+  const max = Number(el.max || 100);
+  const val = Number(el.value || 0);
+  const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+  el.style.setProperty('--control-value', `${pct.toFixed(1)}%`);
+}
+
+function syncSplitUI() {
+  const is3D = state.mode === '3d';
+  const showSplit = !is3D && state.showCompare && !state.barePreview;
+  els.splitLine.hidden = !showSplit;
+  els.afterTag.hidden = !showSplit;
+  els.beforeTag.hidden = !showSplit && !state.barePreview;
+  els.compareToggleWrap.hidden = is3D;
+  els.hairToggleWrap.hidden = !(is3D && state.view3DMode === 'photo');
+  els.studio3DBar.hidden = !is3D;
+  els.canvasFrame.classList.toggle('mode-3d', is3D);
+  const pct = Math.round(state.splitRatio * 100);
+  els.splitLine.style.left = `${(state.splitRatio * 100).toFixed(2)}%`;
+  els.splitHandle.setAttribute('aria-valuenow', String(pct));
+}
+
+function getEffectiveSplit() {
+  if (state.barePreview) return 1;
+  return state.showCompare ? state.splitRatio : 0;
+}
+
+function getCacheKey() {
+  return JSON.stringify({ v: state.photoVersion, p: state.params, m: state.master });
+}
+
+function renderTabs() {
+  els.studioTabs.innerHTML = '';
+  for (const tab of SCULPT_TABS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'studio-tab-btn';
+    btn.setAttribute('role', 'tab');
+    btn.id = `tab-${tab.id}`;
+    btn.dataset.tab = tab.id;
+    btn.setAttribute('aria-controls', `pane-${tab.id}`);
+    btn.setAttribute('aria-selected', String(state.activeTab === tab.id));
+    btn.innerHTML = `<span>${tab.label}</span><i class="tab-dirty-dot" hidden aria-hidden="true"></i>`;
+    btn.addEventListener('click', () => setActiveTab(tab.id));
+    els.studioTabs.appendChild(btn);
+  }
+}
+
+function setActiveTab(tabId) {
+  state.activeTab = tabId;
+  for (const btn of els.studioTabs.querySelectorAll('.studio-tab-btn')) {
+    btn.setAttribute('aria-selected', String(btn.dataset.tab === tabId));
+  }
+  for (const pane of document.querySelectorAll('.tab-pane')) {
+    pane.hidden = pane.id !== `pane-${tabId}`;
+  }
+}
+
+function renderPresets() {
+  els.presetGrid.innerHTML = '';
+  for (const preset of SCULPT_PRESETS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'preset-card';
+    btn.dataset.presetId = preset.id;
+    btn.setAttribute('aria-pressed', String(state.activePresetId === preset.id));
+    btn.innerHTML = `<span class="preset-tag">${preset.tag}</span><span class="preset-name">${preset.name}</span><span class="preset-sub">${preset.sub}</span>`;
+    btn.addEventListener('click', () => {
+      state.activePresetId = preset.id;
+      state.params = { ...preset.params };
+      state.master = 1.0;
+      els.masterSlider.value = '100';
+      syncAllUI();
+      scheduleRender();
+    });
+    els.presetGrid.appendChild(btn);
+  }
+}
+
+function renderSliderGroups() {
+  for (const group of ['contour', 'eyes', 'nose', 'lower']) {
+    const container = document.getElementById(`sliders-${group}`);
+    container.innerHTML = '';
+    for (const def of SCULPT_SLIDERS.filter((s) => s.group === group)) {
+      const row = document.createElement('div');
+      row.className = 'slider-row';
+
+      const line = document.createElement('div');
+      line.className = 'slider-label-line';
+
+      const lbl = document.createElement('label');
+      lbl.htmlFor = `s-${def.id}`;
+      lbl.textContent = def.label;
+
+      const badge = document.createElement('span');
+      badge.className = 'slider-val tier-zero';
+      sliderBadges[def.id] = badge;
+
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.id = `s-${def.id}`;
+      input.min = String(def.min);
+      input.max = String(def.max);
+      input.step = '1';
+      input.value = String(state.params[def.id] ?? 0);
+      sliderInputs[def.id] = input;
+
+      input.addEventListener('input', () => {
+        state.activePresetId = null;
+        state.params[def.id] = Number(input.value);
+        syncControlState();
+        scheduleRender();
+      });
+
+      const hint = document.createElement('span');
+      hint.className = 'slider-hint';
+      hint.textContent = def.hint;
+
+      line.append(lbl, badge);
+      row.append(line, hint, input);
+      container.appendChild(row);
+    }
+  }
+}
+
+function syncControlState() {
+  const mPct = Math.round(state.master * 100);
+  els.masterVal.textContent = `${mPct}%`;
+  els.masterVal.className = `slider-val ${mPct === 0 ? 'tier-zero' : mPct <= 100 ? 'tier-safe' : 'tier-mod'}`;
+  syncSliderFill(els.masterSlider);
+
+  const dirtyGroups = new Set();
+  for (const def of SCULPT_SLIDERS) {
+    const val = state.params[def.id] ?? 0;
+    const eff = Math.round(val * state.master);
+    const abs = Math.abs(eff);
+    const input = sliderInputs[def.id];
+    const badge = sliderBadges[def.id];
+    if (input) {
+      input.value = String(val);
+      syncSliderFill(input);
+    }
+    if (badge) {
+      badge.textContent = abs === 0 ? '0%' : `${eff > 0 && def.bipolar ? '+' : ''}${eff}% ${getSeverityLabel(abs)}`;
+      badge.className = `slider-val ${getTierClass(abs)}`;
+    }
+    if (abs > 0) dirtyGroups.add(def.group);
+  }
+
+  for (const btn of els.studioTabs.querySelectorAll('.studio-tab-btn')) {
+    const dot = btn.querySelector('.tab-dirty-dot');
+    if (dot) dot.hidden = !dirtyGroups.has(btn.dataset.tab);
+  }
+
+  for (const btn of els.presetGrid.querySelectorAll('.preset-card')) {
+    btn.setAttribute('aria-pressed', String(state.activePresetId === btn.dataset.presetId));
+  }
+
+  const guard = evaluateGuardrails(state.params, state.master);
+  if (guard) {
+    els.guardrailBanner.textContent = `💡 ${guard.text}`;
+    els.guardrailBanner.hidden = false;
+  } else {
+    els.guardrailBanner.hidden = true;
+  }
+
+  const pName = state.activePresetId ? getPresetById(state.activePresetId).name : '自訂微調';
+  const modeTag = state.mode === '3d' ? `（GNM 3D・${Math.round(state.yawDeg)}°）` : '';
+  els.currentMeta.textContent = state.barePreview ? `目前：原圖參考${modeTag}` : `目前：${pName}${modeTag}`;
+  els.bareHoldBtn.setAttribute('aria-pressed', String(state.barePreview));
+  els.useDemoBtn.hidden = state.mode === 'camera' || state.usingDemo;
+  syncSplitUI();
+  sync3DBarUI();
+}
+
+function sync3DBarUI() {
+  if (!els.studio3DBar) return;
+  for (const b of els.studio3DBar.querySelectorAll('[data-3d-mode]')) {
+    b.setAttribute('aria-pressed', String(b.dataset['3dMode'] === state.view3DMode));
+  }
+  for (const b of els.studio3DBar.querySelectorAll('[data-3d-yaw]')) {
+    const target = Number(b.dataset['3dYaw']);
+    b.setAttribute('aria-pressed', String(Math.abs(state.yawDeg - target) < 8 && Math.abs(state.pitchDeg) < 8));
+  }
+}
+
+function syncAllUI() {
+  syncControlState();
+}
+
+function render3DFrame() {
+  if (!gnm3d.loaded) return;
+  if (state.photoCanvas && state.photoDetection && state.fittedPhotoVersion !== state.photoVersion) {
+    gnm3d.fitFromPhoto({ photoCanvas: state.photoCanvas, landmarks: state.photoDetection.landmarks });
+    state.fittedPhotoVersion = state.photoVersion;
+    state.sculpt3DDirty = true;
+  }
+  if (state.sculpt3DDirty) {
+    gnm3d.updateSculpt(state.params, state.master);
+    state.sculpt3DDirty = false;
+  }
+  const w = state.photoCanvas ? state.photoCanvas.width : 768;
+  const h = state.photoCanvas ? state.photoCanvas.height : 1024;
+  if (els.outputCanvas.width !== w || els.outputCanvas.height !== h) {
+    els.outputCanvas.width = w;
+    els.outputCanvas.height = h;
+    els.canvasFrame.style.aspectRatio = `${w} / ${h}`;
+  }
+  gnm3d.render({
+    dstCtx: outCtx,
+    width: w,
+    height: h,
+    yawDeg: state.yawDeg,
+    pitchDeg: state.pitchDeg,
+    zoom: state.zoom3D,
+    viewMode: state.view3DMode,
+    showBare: state.barePreview,
+    showGuides: state.showGuides,
+    showHair: state.showHair,
+  });
+}
+
+function animateOrbitTo(yawDeg, pitchDeg = 0) {
+  state.targetYawDeg = yawDeg;
+  state.targetPitchDeg = pitchDeg;
+  if (state.orbitAnimRaf) cancelAnimationFrame(state.orbitAnimRaf);
+  const step = () => {
+    const dy = state.targetYawDeg - state.yawDeg;
+    const dp = state.targetPitchDeg - state.pitchDeg;
+    if (Math.abs(dy) < 0.35 && Math.abs(dp) < 0.35) {
+      state.yawDeg = state.targetYawDeg;
+      state.pitchDeg = state.targetPitchDeg;
+      state.orbitAnimRaf = null;
+      syncControlState();
+      render3DFrame();
+      return;
+    }
+    state.yawDeg += dy * 0.22;
+    state.pitchDeg += dp * 0.22;
+    render3DFrame();
+    state.orbitAnimRaf = requestAnimationFrame(step);
+  };
+  state.orbitAnimRaf = requestAnimationFrame(step);
+}
+
+function renderCurrentFrame({ compositeOnly = false } = {}) {
+  state.cameraDirty = true;
+  if (!compositeOnly) state.sculpt3DDirty = true;
+  if (state.mode === '3d') {
+    render3DFrame();
+    return;
+  }
+  if (state.mode !== 'photo' || !state.photoCanvas) return;
+  const w = state.photoCanvas.width;
+  const h = state.photoCanvas.height;
+  if (els.outputCanvas.width !== w || els.outputCanvas.height !== h) {
+    els.outputCanvas.width = w;
+    els.outputCanvas.height = h;
+    els.canvasFrame.style.aspectRatio = `${w} / ${h}`;
+  }
+  if (compositeOnly && pipeline.cacheKey === getCacheKey()) {
+    pipeline.renderCompositeOnly(outCtx, w, h, getEffectiveSplit(), state.showGuides);
+    return;
+  }
+  pipeline.render({
+    targetCtx: outCtx,
+    source: state.photoCanvas,
+    width: w,
+    height: h,
+    detection: state.photoDetection,
+    params: state.params,
+    master: state.master,
+    mirror: false,
+    splitRatio: getEffectiveSplit(),
+    showGuides: state.showGuides,
+    reuseCacheKey: getCacheKey(),
+  });
+}
+
+function scheduleRender({ compositeOnly = false } = {}) {
+  if (state.mode === 'camera') {
+    state.cameraDirty = true;
+    return;
+  }
+  if (state.pendingRaf !== null) return;
+  state.pendingRaf = requestAnimationFrame(() => {
+    state.pendingRaf = null;
+    renderCurrentFrame({ compositeOnly });
+  });
+}
+
+function prewarmEngineInBackground() {
+  if (tracker.imageLandmarker) {
+    markOfflineReady();
+    return;
+  }
+  window.setTimeout(() => {
+    if (tracker.imageLandmarker) { markOfflineReady(); return; }
+    els.offlineBadgeText.textContent = '載入離線引擎中…';
+    tracker.initImage()
+      .then(() => markOfflineReady())
+      .catch(() => { els.offlineBadgeText.textContent = '素顏不上傳・本機運行'; });
+  }, 300);
+}
+
+async function setPhotoSource(canvasSource, isDemo = false, requestId = null) {
+  const reqId = requestId ?? ++state.photoRequestId;
+  const msg = tracker.imageLandmarker
+    ? '正在定位五官特徵點（本機運算不上傳）…'
+    : '首次下載本機離線 AI 引擎（約 13 MB，僅需一次，完成後開飛航也能用）…';
+  setLoading(true, msg);
+  try {
+    const det = await tracker.detectImage(canvasSource);
+    if (reqId !== state.photoRequestId || state.mode === 'camera') return;
+    markOfflineReady();
+    state.photoCanvas = canvasSource;
+    state.photoDetection = det;
+    state.photoVersion += 1;
+    state.usingDemo = isDemo;
+    pipeline.invalidateCache();
+    showStatus(det ? '' : '未偵測到清晰正臉，請換一張正面自然光照片。', det ? 0 : 5000);
+    syncAllUI();
+    renderCurrentFrame();
+  } catch (err) {
+    console.error('Detect failed:', err);
+    showStatus('辨識引擎載入失敗，請重新整理後再試。', 5000);
+  } finally {
+    if (reqId === state.photoRequestId) setLoading(false);
+  }
+}
+
+async function loadDemoPhoto() {
+  const reqId = ++state.photoRequestId;
+  setLoading(true, '正在載入本機範例照…');
+  try {
+    const [img, demoDet] = await Promise.all([
+      loadImageUrl(DEMO_IMG),
+      fetch(DEMO_LM).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
+    if (reqId !== state.photoRequestId || state.mode === 'camera') return;
+    const normalized = await decodeAndNormalizeImage(img);
+    if (demoDet?.landmarks?.length >= 468) {
+      state.photoCanvas = normalized;
+      state.photoDetection = demoDet;
+      state.photoVersion += 1;
+      state.usingDemo = true;
+      pipeline.invalidateCache();
+      showStatus('');
+      syncAllUI();
+      renderCurrentFrame();
+      setLoading(false);
+      prewarmEngineInBackground();
+      return;
+    }
+    await setPhotoSource(normalized, true, reqId);
+  } catch (err) {
+    console.error('Demo load failed:', err);
+    setLoading(false);
+    showStatus('範例照載入失敗，請直接上傳正面照。');
+  }
+}
+
+function handleCameraFrame({ video, frameChanged, timestamp }) {
+  const { w, h } = computeBoundedSize(video.videoWidth, video.videoHeight);
+  if (els.outputCanvas.width !== w || els.outputCanvas.height !== h) {
+    els.outputCanvas.width = w;
+    els.outputCanvas.height = h;
+    els.canvasFrame.style.aspectRatio = `${w} / ${h}`;
+    state.cameraDirty = true;
+  }
+  if (frameChanged) {
+    try { state.lastCameraDetection = tracker.detectVideo(video, timestamp); } catch {}
+    showStatus(state.lastCameraDetection ? '' : '請將臉部置於畫面中央，保持光線均勻。');
+    if (state.lastCameraDetection?.landmarks?.length >= 468) {
+      const mirroredLm = state.lastCameraDetection.landmarks.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z }));
+      const { yawDeg } = pipeline.warper.estimateHeadYaw(mirroredLm, w, h);
+      const absYaw = Math.abs(yawDeg);
+      if (absYaw > 48) {
+        els.angleGuidePill.textContent = `角度偏大（${yawDeg > 0 ? '右' : '左'} ${absYaw}°），建議轉回 ±45° 內`;
+        els.angleGuidePill.classList.add('warn');
+      } else if (absYaw < 8) {
+        els.angleGuidePill.textContent = '正臉 0°｜可左右慢轉 ±45° 檢視輪廓';
+        els.angleGuidePill.classList.remove('warn');
+      } else {
+        els.angleGuidePill.textContent = `${yawDeg > 0 ? '右轉' : '左轉'} ${absYaw}°｜持續追蹤中`;
+        els.angleGuidePill.classList.remove('warn');
+      }
+      els.angleGuidePill.hidden = false;
+    } else {
+      els.angleGuidePill.hidden = true;
+    }
+  }
+  if (frameChanged || state.cameraDirty) {
+    pipeline.render({
+      targetCtx: outCtx,
+      source: video,
+      width: w,
+      height: h,
+      detection: state.lastCameraDetection,
+      params: state.params,
+      master: state.master,
+      mirror: true,
+      splitRatio: getEffectiveSplit(),
+      showGuides: state.showGuides,
+      reuseCacheKey: null,
+    });
+    state.cameraDirty = false;
+  }
+}
+
+async function switchMode(nextMode) {
+  if (state.mode === nextMode) return;
+  const prevMode = state.mode;
+  state.mode = nextMode;
+  els.modePhotoBtn.setAttribute('aria-pressed', String(nextMode === 'photo'));
+  els.mode3DBtn.setAttribute('aria-pressed', String(nextMode === '3d'));
+  els.modeCameraBtn.setAttribute('aria-pressed', String(nextMode === 'camera'));
+  if (prevMode === 'camera') {
+    camera.stop();
+    tracker.resetStabilizer();
+    state.lastCameraDetection = null;
+    els.angleGuidePill.hidden = true;
+  }
+  syncControlState();
+  if (nextMode === 'camera') {
+    if (!camera.isSupported()) {
+      showStatus('此瀏覽器不支援相機存取，請改用 Safari / Chrome。', 4500);
+      return switchMode('photo');
+    }
+    setLoading(true, tracker.videoLandmarker ? '正在開啟本機鏡頭…' : '首次開啟鏡頭並載入本機離線 AI 引擎…');
+    try {
+      const res = await camera.start(() => state.mode === 'camera');
+      if (!res.active) return;
+      await tracker.initVideo();
+      if (state.mode !== 'camera') { camera.stop(); return; }
+      markOfflineReady();
+      setLoading(false);
+      camera.startLoop(res.sessionId, handleCameraFrame, () => showStatus('相機已中斷，請重新切換鏡頭。', 5000));
+    } catch {
+      setLoading(false);
+      showStatus('無法取得相機權限，請改用「上傳正面照」。', 4500);
+      await switchMode('photo');
+    }
+  } else if (nextMode === '3d') {
+    if (!gnm3d.loaded) {
+      setLoading(true, '正在載入 Google GNM Head v4 真 3D 頭模（3.3 MB，本機運行）…');
+      try {
+        await gnm3d.load();
+      } catch (err) {
+        console.error('GNM 3D load failed:', err);
+        setLoading(false);
+        showStatus('3D 頭模載入失敗，已切回 2D 照片模式。', 4500);
+        return switchMode('photo');
+      }
+      setLoading(false);
+    }
+    if (state.mode !== '3d') return;
+    if (!state.photoCanvas) await loadDemoPhoto();
+    state.sculpt3DDirty = true;
+    render3DFrame();
+    showStatus('拖曳畫面可 360° 自由旋轉，點擊「石膏」或「側90°」看立體輪廓', 3600);
+  } else {
+    pipeline.invalidateCache();
+    if (state.photoCanvas) renderCurrentFrame();
+    else await loadDemoPhoto();
+  }
+}
+
+function getActiveSnapshot() {
+  if (state.mode === 'camera' && els.cameraVideo.readyState >= 2 && state.lastCameraDetection) {
+    const { w, h } = computeBoundedSize(els.cameraVideo.videoWidth, els.cameraVideo.videoHeight);
+    const snap = document.createElement('canvas');
+    snap.width = w; snap.height = h;
+    snap.getContext('2d').drawImage(els.cameraVideo, 0, 0, w, h);
+    return { source: snap, width: w, height: h, detection: state.lastCameraDetection, mirror: true };
+  }
+  if (state.photoCanvas && state.photoDetection) {
+    return { source: state.photoCanvas, width: state.photoCanvas.width, height: state.photoCanvas.height, detection: state.photoDetection, mirror: false };
+  }
+  return null;
+}
+
+function renderPrefChips() {
+  els.prefChips.innerHTML = '';
+  for (const pref of STYLE_PREFS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pref-chip';
+    btn.textContent = pref;
+    btn.setAttribute('aria-pressed', String(state.preference === pref));
+    btn.addEventListener('click', () => {
+      state.preference = pref;
+      renderPrefChips();
+      refreshConsultCard();
+    });
+    els.prefChips.appendChild(btn);
+  }
+}
+
+function refreshConsultCard() {
+  const snap = getActiveSnapshot();
+  if (!snap) return;
+  const bare = document.createElement('canvas');
+  const sculpted = document.createElement('canvas');
+  bare.width = sculpted.width = snap.width;
+  bare.height = sculpted.height = snap.height;
+  pipeline.render({
+    targetCtx: bare.getContext('2d'), source: snap.source, width: snap.width, height: snap.height,
+    detection: snap.detection, params: emptyParams(), master: 0, mirror: snap.mirror, splitRatio: 1, reuseCacheKey: null,
+  });
+  pipeline.render({
+    targetCtx: sculpted.getContext('2d'), source: snap.source, width: snap.width, height: snap.height,
+    detection: snap.detection, params: state.params, master: state.master, mirror: snap.mirror, splitRatio: 0, reuseCacheKey: null,
+  });
+  pipeline.invalidateCache();
+
+  const card = exportConsultCard({
+    bareCanvas: bare,
+    sculptCanvas: sculpted,
+    topConcerns: getTopConcerns(state.params, state.master),
+    preference: state.preference,
+  });
+  state.consultDataUrl = card.toDataURL('image/png');
+  els.consultPreviewImg.src = state.consultDataUrl;
+  state.consultBlobPromise = new Promise((r) => card.toBlob(r, 'image/png'));
+}
+
+function openConsultModal() {
+  if (!getActiveSnapshot()) { showStatus('請等待人臉偵測完成後再產生溝通卡。', 3500); return; }
+  renderPrefChips();
+  refreshConsultCard();
+  if (!els.consultDialog.open) els.consultDialog.showModal();
+}
+
+function openCollageModal() {
+  const snap = getActiveSnapshot();
+  if (!snap) { showStatus('請等待人臉偵測完成後再產生對比圖。', 3500); return; }
+  const collage = exportCollageCanvas({
+    title: '4 種自然微調方向對比',
+    subtitle: '原比例對照・僅供個人審美溝通參考',
+    footer: 'PureAnvil 免費臉部微調模擬器・$0 免註冊・素顏零上傳',
+    tiles: SCULPT_PRESETS.map((p) => ({ id: p.id, label: p.name })),
+    renderTile: (tCtx, tile, w, h) => {
+      const p = getPresetById(tile.id);
+      pipeline.render({
+        targetCtx: tCtx, source: snap.source, width: w, height: h,
+        detection: snap.detection, params: p.params, master: 1, mirror: snap.mirror, splitRatio: 0, reuseCacheKey: null,
+      });
+    },
+  });
+  pipeline.invalidateCache();
+  state.collageDataUrl = collage.toDataURL('image/png');
+  els.collagePreviewImg.src = state.collageDataUrl;
+  state.collageBlobPromise = new Promise((r) => collage.toBlob(r, 'image/png'));
+  if (!els.collageDialog.open) els.collageDialog.showModal();
+}
+
+function downloadDataUrl(url, filename) {
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+async function shareOrDownload(blobPromise, dataUrl, filename, title) {
+  const blob = blobPromise ? await blobPromise : null;
+  if (blob && navigator.canShare) {
+    const file = new File([blob], filename, { type: 'image/png' });
+    if (navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title }); return; } catch (e) { if (e?.name === 'AbortError') return; }
+    }
+  }
+  if (dataUrl) downloadDataUrl(dataUrl, filename);
+}
+
+function resetAll() {
+  state.activePresetId = null;
+  state.params = emptyParams();
+  state.master = 1.0;
+  state.showCompare = false;
+  state.barePreview = false;
+  state.splitRatio = 0.5;
+  els.masterSlider.value = '100';
+  els.compareSwitch.checked = false;
+  syncAllUI();
+  scheduleRender();
+}
+
+function attachDialogHelpers(dialog) {
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    dialog.addEventListener('click', (e) => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+    });
+  }
+}
+
+function bindEvents() {
+  els.modePhotoBtn.addEventListener('click', () => switchMode('photo'));
+  els.mode3DBtn.addEventListener('click', () => switchMode('3d'));
+  els.modeCameraBtn.addEventListener('click', () => switchMode('camera'));
+
+  // 3D studio toolbar (shading modes + quick angles)
+  for (const b of els.studio3DBar.querySelectorAll('[data-3d-mode]')) {
+    b.addEventListener('click', () => {
+      state.view3DMode = b.dataset['3dMode'];
+      syncSplitUI();
+      sync3DBarUI();
+      render3DFrame();
+    });
+  }
+  for (const b of els.studio3DBar.querySelectorAll('[data-3d-yaw]')) {
+    b.addEventListener('click', () => {
+      animateOrbitTo(Number(b.dataset['3dYaw']), 0);
+    });
+  }
+
+  // Interactive 360° orbit drag & wheel zoom in 3D mode
+  let orbiting = false;
+  let orbitLastX = 0;
+  let orbitLastY = 0;
+  els.outputCanvas.addEventListener('pointerdown', (e) => {
+    if (state.mode !== '3d' || e.button !== 0) return;
+    orbiting = true;
+    orbitLastX = e.clientX;
+    orbitLastY = e.clientY;
+    if (state.orbitAnimRaf) { cancelAnimationFrame(state.orbitAnimRaf); state.orbitAnimRaf = null; }
+    els.outputCanvas.setPointerCapture?.(e.pointerId);
+  });
+  els.outputCanvas.addEventListener('pointermove', (e) => {
+    if (!orbiting || state.mode !== '3d') return;
+    const dx = e.clientX - orbitLastX;
+    const dy = e.clientY - orbitLastY;
+    orbitLastX = e.clientX;
+    orbitLastY = e.clientY;
+    state.yawDeg = ((state.yawDeg + dx * 0.55 + 180) % 360 + 360) % 360 - 180;
+    state.pitchDeg = Math.max(-35, Math.min(35, state.pitchDeg + dy * 0.35));
+    syncControlState();
+    render3DFrame();
+  });
+  const endOrbit = () => { orbiting = false; };
+  els.outputCanvas.addEventListener('pointerup', endOrbit);
+  els.outputCanvas.addEventListener('pointercancel', endOrbit);
+  els.outputCanvas.addEventListener('wheel', (e) => {
+    if (state.mode !== '3d') return;
+    e.preventDefault();
+    state.zoom3D = Math.max(0.75, Math.min(1.5, state.zoom3D * (e.deltaY > 0 ? 0.94 : 1.06)));
+    render3DFrame();
+  }, { passive: false });
+
+  els.photoUpload.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+    const reqId = ++state.photoRequestId;
+    if (state.mode === 'camera') await switchMode('photo');
+    try {
+      const normalized = await decodeAndNormalizeImage(file);
+      await setPhotoSource(normalized, false, reqId);
+    } catch {
+      showStatus('無法讀取這張照片，請改試 JPG 或 PNG 圖檔。', 4500);
+    }
+  });
+
+  els.useDemoBtn.addEventListener('click', async () => {
+    if (state.mode === 'camera') await switchMode('photo');
+    await loadDemoPhoto();
+  });
+
+  els.masterSlider.addEventListener('input', () => {
+    state.master = Number(els.masterSlider.value) / 100;
+    syncControlState();
+    scheduleRender();
+  });
+
+  els.compareSwitch.addEventListener('change', () => {
+    state.showCompare = els.compareSwitch.checked;
+    syncSplitUI();
+    scheduleRender({ compositeOnly: true });
+  });
+
+  els.hairSwitch.addEventListener('change', () => {
+    state.showHair = els.hairSwitch.checked;
+    render3DFrame();
+  });
+
+  els.guidesSwitch.addEventListener('change', () => {
+    state.showGuides = els.guidesSwitch.checked;
+    scheduleRender({ compositeOnly: true });
+  });
+
+  // Pure hold-to-compare
+  const startBare = (e) => {
+    if (e.type === 'pointerdown' && e.button !== 0) return;
+    state.barePreview = true;
+    syncControlState();
+    scheduleRender({ compositeOnly: true });
+  };
+  const endBare = () => {
+    if (!state.barePreview) return;
+    state.barePreview = false;
+    syncControlState();
+    scheduleRender({ compositeOnly: true });
+  };
+  els.bareHoldBtn.addEventListener('pointerdown', startBare);
+  els.bareHoldBtn.addEventListener('pointerup', endBare);
+  els.bareHoldBtn.addEventListener('pointercancel', endBare);
+  els.bareHoldBtn.addEventListener('pointerleave', endBare);
+
+  // Split drag
+  let dragging = false;
+  const moveSplit = (x) => {
+    const r = els.canvasFrame.getBoundingClientRect();
+    if (r.width <= 0) return;
+    state.splitRatio = Math.min(0.96, Math.max(0.04, (x - r.left) / r.width));
+    syncSplitUI();
+    scheduleRender({ compositeOnly: true });
+  };
+  els.splitHandle.addEventListener('pointerdown', (e) => { dragging = true; els.splitHandle.setPointerCapture?.(e.pointerId); moveSplit(e.clientX); });
+  els.splitHandle.addEventListener('pointermove', (e) => { if (dragging) moveSplit(e.clientX); });
+  els.splitHandle.addEventListener('pointerup', () => { dragging = false; });
+  els.splitHandle.addEventListener('pointercancel', () => { dragging = false; });
+
+  els.consultBtn.addEventListener('click', openConsultModal);
+  els.mobileConsultBtn.addEventListener('click', openConsultModal);
+  els.collageBtn.addEventListener('click', openCollageModal);
+  els.mobileCollageBtn.addEventListener('click', openCollageModal);
+  els.resetBtn.addEventListener('click', resetAll);
+  els.mobileResetBtn.addEventListener('click', resetAll);
+
+  els.downloadConsultBtn.addEventListener('click', () => downloadDataUrl(state.consultDataUrl, 'pureanvil-consult-card.png'));
+  els.shareConsultBtn.addEventListener('click', () => shareOrDownload(state.consultBlobPromise, state.consultDataUrl, 'pureanvil-consult-card.png', 'PureAnvil 審美溝通參考卡'));
+  els.downloadCollageBtn.addEventListener('click', () => downloadDataUrl(state.collageDataUrl, 'pureanvil-sculpt-4grid.png'));
+  els.shareCollageBtn.addEventListener('click', () => shareOrDownload(state.collageBlobPromise, state.collageDataUrl, 'pureanvil-sculpt-4grid.png', '4 格微調方向對比圖'));
+
+  els.privacyInfoBtn.addEventListener('click', () => els.aboutDialog.showModal());
+  els.installGuideBtn.addEventListener('click', () => els.installDialog.showModal());
+  els.dismissInAppBtn.addEventListener('click', () => { els.inAppBanner.hidden = true; });
+  for (const b of document.querySelectorAll('[data-close]')) {
+    b.addEventListener('click', () => document.getElementById(b.dataset.close)?.close());
+  }
+  for (const d of [els.consultDialog, els.collageDialog, els.installDialog, els.aboutDialog]) attachDialogHelpers(d);
+}
+
+if (/Line\/|Instagram|FBAN|FBAV|FB_IAB|YouTube/i.test(navigator.userAgent || '')) {
+  els.inAppBanner.hidden = false;
+}
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+renderTabs();
+renderPresets();
+renderSliderGroups();
+syncAllUI();
+bindEvents();
+loadDemoPhoto();

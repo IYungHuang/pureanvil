@@ -7,7 +7,7 @@
   <title>PureAnvil 免費臉部微調模擬器｜審美溝通參考・零上傳</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
-  <link rel="stylesheet" href="./styles.css?v=14">
+  <link rel="stylesheet" href="./styles.css?v=15">
 </head>
 <body>
   <div id="inAppBanner" class="inapp-banner" hidden role="status">
@@ -140,6 +140,15 @@
 
       <div class="panel-scroll-body">
         <section class="tab-pane" id="pane-presets" role="tabpanel" aria-labelledby="tab-presets">
+          <div class="proportion-card" id="proportionCard" aria-live="polite">
+            <div class="proportion-head">
+              <span class="proportion-title">📊 三庭五眼實測比例依據</span>
+              <span class="proportion-ref" id="proportionSourceTag">本機 478 點量測</span>
+            </div>
+            <div class="proportion-grid" id="proportionGrid"></div>
+          </div>
+          <div class="preset-grid" id="presetGrid"></div>
+          <p class="pane-tip" id="presetBasisBox">預設為 0% 原圖未套用；上方為實測三庭五眼比例，點選方案可查看微調依據（再點一次取消）。</p>
           <div class="slider-row master-slider-card">
             <div class="slider-label-line">
               <label for="masterSlider">整體比例縮放</label>
@@ -147,8 +156,6 @@
             </div>
             <input id="masterSlider" type="range" min="0" max="125" value="100" step="1" disabled>
           </div>
-          <div class="preset-grid" id="presetGrid"></div>
-          <p class="pane-tip">預設為 0% 原圖未套用；點選範本（再點一次可取消）或切換部位分頁即可開始微調。</p>
         </section>
 
         <section class="tab-pane" id="pane-contour" role="tabpanel" aria-labelledby="tab-contour" hidden>
@@ -246,6 +253,6 @@
     <button type="button" class="primary-btn" data-close="aboutDialog" style="width:100%;">了解了</button>
   </dialog>
 
-  <script type="module" src="./js/app.js?v=14"></script>
+  <script type="module" src="./js/app.js?v=15"></script>
 </body>
 </html>

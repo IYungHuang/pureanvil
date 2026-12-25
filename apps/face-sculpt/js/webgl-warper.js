@@ -284,10 +284,10 @@ export class WebGLWarper {
     const fw = Math.hypot(faceR.x - faceL.x, faceR.y - faceL.y);
     if (fw < 24) return { kernels: [], fw: 0 };
 
-    // Yaw-aware side attenuation keeps ±45° live camera turns smooth without far-side tearing
+    // Yaw-aware side attenuation using screen-space viewer-left / viewer-right (mirror-invariant!)
     const { yawNorm } = this.estimateHeadYaw(lm, w, h);
-    const leftScale = Math.max(0.15, Math.min(1, 1 - Math.max(0, -yawNorm - 0.15) * 1.15));
-    const rightScale = Math.max(0.15, Math.min(1, 1 - Math.max(0, yawNorm - 0.15) * 1.15));
+    const viewerLeftScale = Math.max(0.15, Math.min(1, 1 - Math.max(0, -yawNorm - 0.15) * 1.15));
+    const viewerRightScale = Math.max(0.15, Math.min(1, 1 - Math.max(0, yawNorm - 0.15) * 1.15));
     const frontScale = Math.max(0.25, Math.min(1, 1 - Math.max(0, Math.abs(yawNorm) - 0.55) * 1.6));
 
     const center = P(1);
@@ -303,6 +303,14 @@ export class WebGLWarper {
     const rx = -uy;
     const ry = ux;
 
+    // Geometry-truth inward sign toward facial midline:
+    // +1 if point is on viewer's left of midline (moves +r = inward),
+    // -1 if point is on viewer's right of midline (moves -r = inward).
+    // 100% invariant to unmirrored 2D photos vs mirrored Live Camera!
+    const midAxisPt = { x: (noseTop.x + chin.x) * 0.5, y: (noseTop.y + chin.y) * 0.5 };
+    const inwardSign = (pt) => (((midAxisPt.x - pt.x) * rx + (midAxisPt.y - pt.y) * ry) >= 0 ? 1 : -1);
+    const sideScale = (pt) => (inwardSign(pt) > 0 ? viewerLeftScale : viewerRightScale);
+
     const out = [];
     const pushDir = (pt, rFrac, tx, ty, soft = true) => {
       const rad = fw * rFrac;
@@ -313,29 +321,30 @@ export class WebGLWarper {
       out.push({ kind: 1, cx: pt.x, cy: pt.y, r2: rad * rad, amount, soft: true });
     };
 
-    // 1. 咀嚼肌柔化 (jawSlim — noticeable yet smooth inward contour)
+    // 1. 咀嚼肌柔化 (jawSlim — mirror-invariant smooth inward masseter contour)
     const jaw = (p.jawSlim || 0) / 100;
     if (jaw > 0.01) {
-      const mag = jaw * fw * 0.048;
-      for (const [idx, sgn, rf, sc] of [
-        [172, 1, 0.26, leftScale], [58, 1, 0.27, leftScale], [136, 1, 0.24, leftScale],
-        [397, -1, 0.26, rightScale], [288, -1, 0.27, rightScale], [365, -1, 0.24, rightScale],
+      const mag = jaw * fw * 0.044;
+      for (const [idx, rf] of [
+        [172, 0.26], [58, 0.28], [136, 0.23],
+        [397, 0.26], [288, 0.28], [365, 0.23],
       ]) {
-        const m = mag * sc;
-        pushDir(P(idx), rf, rx * sgn * m, ry * sgn * m);
+        const pt = P(idx);
+        const sgn = inwardSign(pt);
+        const m = mag * sideScale(pt);
+        pushDir(pt, rf, rx * sgn * m, ry * sgn * m);
       }
     }
 
-    // 2. 嘴邊肉／下顎線拉提 (jowlLift — lifts outer jowl upward & slightly inward without shearing chin center)
+    // 2. 嘴邊肉／下顎線拉提 (jowlLift — lifts outer jowl upward & gently inward)
     const jowl = (p.jowlLift || 0) / 100;
     if (jowl > 0.01) {
-      const lift = jowl * fw * 0.038;
-      for (const [idx, sgn, sc] of [
-        [136, 1, leftScale], [150, 1, leftScale], [149, 1, leftScale],
-        [365, -1, rightScale], [379, -1, rightScale], [378, -1, rightScale],
-      ]) {
-        const l = lift * sc;
-        pushDir(P(idx), 0.25, rx * sgn * l * 0.34 + ux * l * 0.86, ry * sgn * l * 0.34 + uy * l * 0.86);
+      const lift = jowl * fw * 0.036;
+      for (const idx of [136, 150, 149, 365, 379, 378]) {
+        const pt = P(idx);
+        const sgn = inwardSign(pt);
+        const l = lift * sideScale(pt);
+        pushDir(pt, 0.25, rx * sgn * l * 0.34 + ux * l * 0.86, ry * sgn * l * 0.34 + uy * l * 0.86);
       }
     }
 
@@ -346,15 +355,23 @@ export class WebGLWarper {
       pushDir(chin, 0.38, -ux * shift, -uy * shift);
     }
 
-    // 4. 太陽穴／外輪廓順修 (templeSmooth — gentle fill at hollows + soft smoothing at outer zygoma)
+    // 4. 太陽穴／外輪廓順修 (templeSmooth — outward fill at temple hollows + gentle inward smoothing at zygoma)
     const temple = (p.templeSmooth || 0) / 100;
     if (temple > 0.01) {
-      const fill = temple * fw * 0.026;
-      pushDir(P(162), 0.24, -rx * fill * leftScale, -ry * fill * leftScale);
-      pushDir(P(389), 0.24, rx * fill * rightScale, ry * fill * rightScale);
-      const zig = temple * fw * 0.022;
-      pushDir(P(234), 0.22, rx * zig * leftScale, ry * zig * leftScale);
-      pushDir(P(454), 0.22, -rx * zig * rightScale, -ry * zig * rightScale);
+      const fill = temple * fw * 0.025;
+      for (const idx of [162, 389]) {
+        const pt = P(idx);
+        const outSgn = -inwardSign(pt);
+        const f = fill * sideScale(pt);
+        pushDir(pt, 0.24, rx * outSgn * f, ry * outSgn * f);
+      }
+      const zig = temple * fw * 0.020;
+      for (const idx of [234, 454]) {
+        const pt = P(idx);
+        const inSgn = inwardSign(pt);
+        const z = zig * sideScale(pt);
+        pushDir(pt, 0.22, rx * inSgn * z, ry * inSgn * z);
+      }
     }
 
     // 5. 眼神明亮（眼裂微開）(eyeOpen)
@@ -363,38 +380,42 @@ export class WebGLWarper {
       const amt = eyeO * 0.095;
       const rEye = { x: (P(159).x + P(145).x) * 0.5, y: (P(159).y + P(145).y) * 0.5 };
       const lEye = { x: (P(386).x + P(374).x) * 0.5, y: (P(386).y + P(374).y) * 0.5 };
-      pushRadial(rEye, 0.16, amt * leftScale);
-      pushRadial(lEye, 0.16, amt * rightScale);
+      pushRadial(rEye, 0.16, amt * sideScale(rEye));
+      pushRadial(lEye, 0.16, amt * sideScale(lEye));
     }
 
     // 6. 眼尾弧度 (eyeTilt — bipolar -100..100)
     const tilt = (p.eyeTilt || 0) / 100;
     if (Math.abs(tilt) > 0.01) {
       const dy = tilt * fw * 0.034;
-      pushDir(P(33), 0.11, ux * dy * leftScale, uy * dy * leftScale);
-      pushDir(P(263), 0.11, ux * dy * rightScale, uy * dy * rightScale);
+      for (const idx of [33, 263]) {
+        const pt = P(idx);
+        const d = dy * sideScale(pt);
+        pushDir(pt, 0.11, ux * d, uy * d);
+      }
     }
 
     // 7. 眉眼輕提拉 (browLift)
     const brow = (p.browLift || 0) / 100;
     if (brow > 0.01) {
       const lift = brow * fw * 0.042;
-      for (const idx of [70, 105, 107]) {
-        pushDir(P(idx), 0.15, ux * lift * leftScale, uy * lift * leftScale);
-      }
-      for (const idx of [336, 334, 300]) {
-        pushDir(P(idx), 0.15, ux * lift * rightScale, uy * lift * rightScale);
+      for (const idx of [70, 105, 107, 336, 334, 300]) {
+        const pt = P(idx);
+        const l = lift * sideScale(pt);
+        pushDir(pt, 0.15, ux * l, uy * l);
       }
     }
 
-    // 8. 鼻翼微收 (noseWing — widened falloff to prevent vertical nostril creases)
+    // 8. 鼻翼微收 (noseWing — mirror-invariant inward narrowing of outer alar flare)
     const nWing = (p.noseWing || 0) / 100;
     if (nWing > 0.01) {
       const mag = nWing * fw * 0.028;
-      pushDir(P(129), 0.16, rx * mag * leftScale, ry * mag * leftScale);
-      pushDir(P(49), 0.15, rx * mag * 0.65 * leftScale, ry * mag * 0.65 * leftScale);
-      pushDir(P(358), 0.16, -rx * mag * rightScale, -ry * mag * rightScale);
-      pushDir(P(279), 0.15, -rx * mag * 0.65 * rightScale, -ry * mag * 0.65 * rightScale);
+      for (const [idx, rf, wMul] of [[129, 0.16, 1.0], [49, 0.15, 0.65], [358, 0.16, 1.0], [279, 0.15, 0.65]]) {
+        const pt = P(idx);
+        const sgn = inwardSign(pt);
+        const m = mag * wMul * sideScale(pt);
+        pushDir(pt, rf, rx * sgn * m, ry * sgn * m);
+      }
     }
 
     // 9. 鼻頭微精緻 (noseTip)
@@ -405,14 +426,16 @@ export class WebGLWarper {
       pushDir(P(4), 0.12, ux * lift, uy * lift);
     }
 
-    // 10. 微笑嘴角 (smileLift)
+    // 10. 微笑嘴角 (smileLift — mirror-invariant gentle upward & slightly outward commissure lift)
     const smile = (p.smileLift || 0) / 100;
     if (smile > 0.01) {
       const lift = smile * fw * 0.036;
-      const l = lift * leftScale;
-      const r = lift * rightScale;
-      pushDir(P(61), 0.10, -rx * l * 0.25 + ux * l, -ry * l * 0.25 + uy * l);
-      pushDir(P(291), 0.10, rx * r * 0.25 + ux * r, ry * r * 0.25 + uy * r);
+      for (const idx of [61, 291]) {
+        const pt = P(idx);
+        const outSgn = -inwardSign(pt);
+        const l = lift * sideScale(pt);
+        pushDir(pt, 0.10, rx * outSgn * l * 0.24 + ux * l, ry * outSgn * l * 0.24 + uy * l);
+      }
     }
 
     // 11. 唇形豐潤／微翹 (lipPlump — subtle outward expansion + gentle upper-lip lift for visual philtrum balance)

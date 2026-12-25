@@ -93,11 +93,12 @@ def build_sculpt_basis(pos, normals, skin_mask, vg_map):
         idx = SCULPT_IDS.index(name)
         basis[idx] = disp * ext_f[:, None]
 
-    # 1. jawSlim: inward 3D contour of masseter/mandible angle (parotid + lower jaw sides)
-    wl, wr = sym_gaussian(0.058, chin_bot[1] + 0.032, chin_bot[2] - 0.022, [0.026, 0.032, 0.038])
+    # 1. jawSlim: inward 3D contour centered directly on true masseter / parotid region [±0.063, -0.036, +0.022]
+    # (avoids pinching lower front chin while leaving upper masseter wide!)
+    wl, wr = sym_gaussian(0.063, -0.036, 0.022, [0.024, 0.029, 0.036])
     d = np.zeros_like(pos)
-    d[:, 0] = (-wl + wr) * 0.0112
-    d[:, 2] = (wl + wr) * 0.0022  # slight forward taper keeps jawline crisp from 45°/90°
+    d[:, 0] = (-wl + wr) * 0.0092
+    d[:, 1] = (wl + wr) * 0.0012
     set_morph('jawSlim', d)
 
     # 2. jowlLift: lifts lower cheek / jowl upward & gently inward along jawline

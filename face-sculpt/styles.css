@@ -89,10 +89,15 @@ button, input { font: inherit; color: inherit; }
 }
 
 .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
 .brand img { inline-size: 32px; block-size: 32px; border-radius: 9px; flex-shrink: 0; }
 .brand-title {
-  margin: 0; font-size: 1.02rem; font-weight: 700;
+  margin: 0; font-size: 1.02rem; font-weight: 700; line-height: 1.2;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mobile-privacy-sub {
+  display: none; font-size: 0.66rem; font-weight: 600; color: var(--accent);
+  line-height: 1.15; white-space: nowrap;
 }
 
 .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -303,6 +308,8 @@ button, input { font: inherit; color: inherit; }
 }
 
 .float-pill[aria-pressed="true"] { background: var(--accent); color: #FFFFFF; }
+.capture-3d-pill { background: var(--accent); color: #FFFFFF; }
+.capture-3d-pill:hover { background: var(--accent-hover); }
 .mobile-only-reset { display: none; }
 
 .stage-meta-line {
@@ -351,7 +358,7 @@ button, input { font: inherit; color: inherit; }
   scrollbar-width: thin; scrollbar-color: var(--border) transparent;
 }
 
-.tab-pane { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
+.tab-pane { display: flex; flex-direction: column; gap: 12px; padding-bottom: 16px; }
 .slider-list { display: flex; flex-direction: column; gap: 10px; }
 
 .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -476,9 +483,10 @@ dialog::backdrop { background: rgba(34, 48, 41, 0.45); backdrop-filter: blur(3px
 
 /* Mobile Split-Stage Dock (<= 860px) */
 @media (max-width: 860px) {
-  .app-header { padding: 6px 10px; min-height: 44px; gap: 6px; }
+  .app-header { padding: 5px 10px; min-height: 44px; gap: 6px; }
   .brand img { inline-size: 28px; block-size: 28px; }
-  .brand-title { font-size: 0.88rem; }
+  .brand-title { font-size: 0.86rem; }
+  .mobile-privacy-sub { display: block; }
   .privacy-badge, #installGuideBtn { display: none; }
   .mobile-export-btn { display: inline-flex; min-height: 34px; padding: 4px 10px; font-size: 0.76rem; }
 

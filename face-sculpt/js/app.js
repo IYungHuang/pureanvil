@@ -89,6 +89,7 @@ const els = {
   loadingOverlay: document.getElementById('loadingOverlay'),
   loadingText: document.getElementById('loadingText'),
   bareHoldBtn: document.getElementById('bareHoldBtn'),
+  capture3DBtn: document.getElementById('capture3DBtn'),
   compareToggleWrap: document.getElementById('compareToggleWrap'),
   compareSwitch: document.getElementById('compareSwitch'),
   hairToggleWrap: document.getElementById('hairToggleWrap'),
@@ -161,6 +162,7 @@ function syncSplitUI() {
   els.beforeTag.hidden = !showSplit && !state.barePreview;
   els.compareToggleWrap.hidden = is3D;
   els.hairToggleWrap.hidden = !(is3D && state.view3DMode === 'photo');
+  els.capture3DBtn.hidden = state.mode !== 'camera';
   els.studio3DBar.hidden = !is3D;
   els.canvasFrame.classList.toggle('mode-3d', is3D);
   const pct = Math.round(state.splitRatio * 100);
@@ -218,6 +220,14 @@ function renderPresets() {
       state.params = { ...preset.params };
       state.master = 1.0;
       els.masterSlider.value = '100';
+      // Keep Consultation Card preference aligned with the chosen preset
+      const prefMap = {
+        naturalGlow: STYLE_PREFS[0],
+        koreanContour: STYLE_PREFS[1],
+        photogenicBone: STYLE_PREFS[3],
+        youthfulFresh: STYLE_PREFS[2],
+      };
+      if (prefMap[preset.id]) state.preference = prefMap[preset.id];
       syncAllUI();
       scheduleRender();
     });
@@ -273,8 +283,9 @@ function renderSliderGroups() {
 
 function syncControlState() {
   const mPct = Math.round(state.master * 100);
-  els.masterVal.textContent = `${mPct}%`;
-  els.masterVal.className = `slider-val ${mPct === 0 ? 'tier-zero' : mPct <= 100 ? 'tier-safe' : 'tier-mod'}`;
+  const mTag = mPct === 0 ? '原圖' : mPct < 85 ? '輕微' : mPct <= 105 ? '預設' : '加強';
+  els.masterVal.textContent = `${state.master.toFixed(2).replace(/\.00$/, '.0')}× ${mTag}`;
+  els.masterVal.className = `slider-val ${mPct === 0 ? 'tier-zero' : mPct <= 105 ? 'tier-safe' : 'tier-mod'}`;
   syncSliderFill(els.masterSlider);
 
   const dirtyGroups = new Set();
@@ -466,7 +477,12 @@ async function setPhotoSource(canvasSource, isDemo = false, requestId = null) {
     state.photoVersion += 1;
     state.usingDemo = isDemo;
     pipeline.invalidateCache();
-    showStatus(det ? '' : '未偵測到清晰正臉，請換一張正面自然光照片。', det ? 0 : 5000);
+    showStatus(
+      det
+        ? (isDemo ? '' : (state.mode === '3d' ? '已將你的照片建為專屬 3D 頭模！拖曳可 360° 旋轉' : '已套用你的照片！點上方「3D 頭模」可 360° 旋轉檢視'))
+        : '未偵測到清晰正臉，請換一張正面自然光照片。',
+      det ? (isDemo ? 0 : 4200) : 5000
+    );
     syncAllUI();
     renderCurrentFrame();
   } catch (err) {
@@ -747,6 +763,31 @@ function bindEvents() {
   els.modePhotoBtn.addEventListener('click', () => switchMode('photo'));
   els.mode3DBtn.addEventListener('click', () => switchMode('3d'));
   els.modeCameraBtn.addEventListener('click', () => switchMode('camera'));
+
+  // One-click: freeze current live camera frame + landmarks -> fit into 360° Google GNM 3D head
+  els.capture3DBtn.addEventListener('click', async () => {
+    if (state.mode !== 'camera' || els.cameraVideo.readyState < 2 || !state.lastCameraDetection) {
+      showStatus('請先對準正臉待偵測穩定後再擷取轉 3D。', 3000);
+      return;
+    }
+    const { w, h } = computeBoundedSize(els.cameraVideo.videoWidth, els.cameraVideo.videoHeight);
+    const snap = document.createElement('canvas');
+    snap.width = w;
+    snap.height = h;
+    const sCtx = snap.getContext('2d');
+    sCtx.translate(w, 0);
+    sCtx.scale(-1, 1);
+    sCtx.drawImage(els.cameraVideo, 0, 0, w, h);
+
+    const mirroredLm = state.lastCameraDetection.landmarks.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z }));
+    state.photoCanvas = snap;
+    state.photoDetection = { ...state.lastCameraDetection, landmarks: mirroredLm };
+    state.photoVersion += 1;
+    state.usingDemo = false;
+    pipeline.invalidateCache();
+    await switchMode('3d');
+    showStatus('已從即時鏡頭建立你的專屬 3D 頭模！拖曳即可 360° 旋轉', 4200);
+  });
 
   // 3D studio toolbar (shading modes + quick angles)
   for (const b of els.studio3DBar.querySelectorAll('[data-3d-mode]')) {

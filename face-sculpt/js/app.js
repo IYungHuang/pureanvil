@@ -21,7 +21,7 @@ import {
 import { SculptPipeline } from './sculpt-pipeline.js';
 import { GNM3DEngine } from './gnm-3d-engine.js';
 import { evaluateScanPose, drawScanReticle } from './scan-guide.js';
-import { exportConsultCard } from './consult-card-exporter.js';
+import { exportConsultCard, drawFaceAwareCover } from './consult-card-exporter.js';
 
 const DEMO_IMG = '../makeup-ar/assets/demo-bareface.jpg';
 const DEMO_LM = '../makeup-ar/assets/demo-landmarks.json';
@@ -62,6 +62,7 @@ const state = {
   targetPitchDeg: 0,
   orbitAnimRaf: null,
   sculpt3DDirty: true,
+  shown3DProfileHint: false,
   consultDataUrl: '',
   consultBlobPromise: null,
   collageDataUrl: '',
@@ -283,6 +284,15 @@ function renderSliderGroups() {
       input.addEventListener('input', () => {
         state.activePresetId = null;
         state.params[def.id] = Number(input.value);
+        if (
+          state.mode === '3d' &&
+          !state.shown3DProfileHint &&
+          Math.abs(state.yawDeg) < 15 &&
+          (def.id === 'noseBridge' || def.id === 'noseTip' || def.id === 'chinRatio')
+        ) {
+          state.shown3DProfileHint = true;
+          showStatus('💡 正面外，點上方「左45°／側90°」或「石膏」看山根與鼻尖高度更明顯', 3800);
+        }
         syncControlState();
         scheduleRender();
       });
@@ -800,11 +810,15 @@ function refreshConsultCard() {
   });
   pipeline.invalidateCache();
 
+  const cardLm = snap.detection?.landmarks?.length >= 468
+    ? (snap.mirror ? snap.detection.landmarks.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z })) : snap.detection.landmarks)
+    : null;
   const card = exportConsultCard({
     bareCanvas: bare,
     sculptCanvas: sculpted,
     topConcerns: getTopConcerns(state.params, state.master),
     preference: state.preference,
+    landmarks: cardLm,
   });
   state.consultDataUrl = card.toDataURL('image/png');
   els.consultPreviewImg.src = state.consultDataUrl;
@@ -821,6 +835,13 @@ function openConsultModal() {
 function openCollageModal() {
   const snap = getActiveSnapshot();
   if (!snap) { showStatus('請等待人臉偵測完成後再產生對比圖。', 3500); return; }
+  const fullTile = document.createElement('canvas');
+  fullTile.width = snap.width;
+  fullTile.height = snap.height;
+  const fullTileCtx = fullTile.getContext('2d');
+  const collageLm = snap.detection?.landmarks?.length >= 468
+    ? (snap.mirror ? snap.detection.landmarks.map((p) => ({ x: 1 - p.x, y: p.y, z: p.z })) : snap.detection.landmarks)
+    : null;
   const collage = exportCollageCanvas({
     title: '4 種自然微調方向對比',
     subtitle: '原比例對照・僅供個人審美溝通參考',
@@ -828,10 +849,12 @@ function openCollageModal() {
     tiles: SCULPT_PRESETS.map((p) => ({ id: p.id, label: p.name })),
     renderTile: (tCtx, tile, w, h) => {
       const p = getPresetById(tile.id);
+      fullTileCtx.clearRect(0, 0, snap.width, snap.height);
       pipeline.render({
-        targetCtx: tCtx, source: snap.source, width: w, height: h,
+        targetCtx: fullTileCtx, source: snap.source, width: snap.width, height: snap.height,
         detection: snap.detection, params: p.params, master: 1, mirror: snap.mirror, splitRatio: 0, reuseCacheKey: null,
       });
+      drawFaceAwareCover(tCtx, fullTile, collageLm, 0, 0, w, h);
     },
   });
   pipeline.invalidateCache();
@@ -1144,7 +1167,7 @@ if (/Line\/|Instagram|FBAN|FBAV|FB_IAB|YouTube/i.test(navigator.userAgent || '')
   els.inAppBanner.hidden = false;
 }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=11').catch(() => {});
 }
 
 renderTabs();

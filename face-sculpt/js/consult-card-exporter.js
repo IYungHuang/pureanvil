@@ -8,11 +8,51 @@
 
 import { roundRect } from '../../makeup-ar/js/core/canvas-utils.js';
 
+export function drawFaceAwareCover(ctx, src, landmarks, dx, dy, dw, dh) {
+  const sr = src.width / src.height;
+  const dr = dw / dh;
+  let sw = src.width;
+  let sh = src.height;
+  if (sr > dr) {
+    sw = src.height * dr;
+  } else {
+    sh = src.width / dr;
+  }
+  let sx = (src.width - sw) / 2;
+  let sy = (src.height - sh) / 2;
+
+  if (landmarks && landmarks.length >= 468) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i < 468; i++) {
+      const px = landmarks[i].x * src.width;
+      const py = landmarks[i].y * src.height;
+      if (px < minX) minX = px;
+      if (px > maxX) maxX = px;
+      if (py < minY) minY = py;
+      if (py > maxY) maxY = py;
+    }
+    const faceW = maxX - minX;
+    const faceH = maxY - minY;
+    const cx = (minX + maxX) * 0.5;
+    const cy = (minY + maxY) * 0.47;
+    // Zoom cleanly on wide 16:9 webcam captures so the face isn't tiny in portrait/square cards
+    const wantH = Math.max(faceH * 2.35, (faceW * 2.15) / dr, Math.min(src.width, src.height) * 0.48);
+    if (wantH < sh) {
+      sh = wantH;
+      sw = sh * dr;
+    }
+    sx = Math.max(0, Math.min(src.width - sw, cx - sw * 0.5));
+    sy = Math.max(0, Math.min(src.height - sh, cy - sh * 0.5));
+  }
+  ctx.drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh);
+}
+
 export function exportConsultCard({
   bareCanvas,
   sculptCanvas,
   topConcerns,
   preference,
+  landmarks = null,
 }) {
   const W = 1200;
   const H = 1580;
@@ -66,21 +106,7 @@ export function exportConsultCard({
     ctx.save();
     roundRect(ctx, x, imgY, imgW, imgH, 24);
     ctx.clip();
-    // Cover-crop center portrait cleanly
-    const sr = src.width / src.height;
-    const dr = imgW / imgH;
-    let sw = src.width;
-    let sh = src.height;
-    let sx = 0;
-    let sy = 0;
-    if (sr > dr) {
-      sw = src.height * dr;
-      sx = (src.width - sw) / 2;
-    } else {
-      sh = src.width / dr;
-      sy = (src.height - sh) / 2;
-    }
-    ctx.drawImage(src, sx, sy, sw, sh, x, imgY, imgW, imgH);
+    drawFaceAwareCover(ctx, src, landmarks, x, imgY, imgW, imgH);
     ctx.restore();
 
     ctx.save();

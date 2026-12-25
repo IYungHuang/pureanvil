@@ -6,7 +6,9 @@
  * - Projects real 3D Ricketts E-line & profile contour guides when showGuides=true
  */
 
+import { detectCtxFilterSupport } from '../../makeup-ar/js/core/canvas-utils.js';
 import { getEffectiveParams } from './sculpt-presets.js';
+import { OpticalSculptPass } from './optical-sculpt-pass.js';
 
 const VERT_SRC = `
   attribute vec3 aPos;
@@ -93,9 +95,9 @@ const FRAG_SRC = `
     if (uMode == 0 && uHasPhoto > 0.5) {
       // Base skin / multi-view projected photo color (front + optional side texture seamless blend!)
       vec3 texCol = texture2D(uPhotoTex, clamp(vUv, 0.002, 0.998)).rgb;
-      // Avoid double-darkening already-shaded photo pixels (especially around nostrils/alar rims)
-      float lightFactor = 0.88 + 0.14 * diffKey + 0.06 * diffFill + 0.08 * diffBounce;
-      vec3 litTex = texCol * lightFactor + vec3(0.04) * spec * 0.30;
+      // Balanced 3D sculptural relief on nasal dorsum/cheekbones while upward bounce light keeps nostril rims clean
+      float lightFactor = 0.80 + 0.22 * diffKey + 0.08 * diffFill + 0.10 * diffBounce;
+      vec3 litTex = texCol * lightFactor + vec3(0.055) * spec * 0.42;
       vec3 clayCol = uSkinBase * (0.62 + 0.30 * diffKey + 0.16 * diffFill + 0.22 * diffBounce) + vec3(0.94, 0.97, 0.95) * rim * 0.36;
 
       float wf = smoothstep(0.05, 0.92, vPhotoW);
@@ -336,6 +338,13 @@ export class GNM3DEngine {
     this.hasSidePhoto = false;
     this.skinBase = [0.84, 0.72, 0.64];
     this.glReady = false;
+    this.optical = new OpticalSculptPass();
+    this.supportsCtxFilter = detectCtxFilterSupport();
+    this.texWorkCanvas = document.createElement('canvas');
+    this.texWorkCtx = this.texWorkCanvas.getContext('2d');
+    this.rawPhotoCanvas = null;
+    this.rawLandmarks = null;
+    this.lastOpticalKey = '';
   }
 
   async load() {
@@ -343,8 +352,8 @@ export class GNM3DEngine {
     if (this.loadPromise) return this.loadPromise;
     this.loadPromise = (async () => {
       const [metaRes, binRes] = await Promise.all([
-        fetch('./assets/gnm-head-v4.json'),
-        fetch('./assets/gnm-head-v4.bin'),
+        fetch('./assets/gnm-head-v4.json?v=11'),
+        fetch('./assets/gnm-head-v4.bin?v=11'),
       ]);
       if (!metaRes.ok || !binRes.ok) throw new Error('Failed to load GNM Head v4 assets');
       this.meta = await metaRes.json();
@@ -463,6 +472,7 @@ export class GNM3DEngine {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([215, 186, 168, 255]));
       return t;
     };
+    this.barePhotoTex = makeTex(0);
     this.photoTex = makeTex(0);
     this.sideTex = makeTex(1);
     gl.uniform1i(this.locs.uPhotoTex, 0);
@@ -992,10 +1002,16 @@ export class GNM3DEngine {
       }
     }
 
+    this.rawPhotoCanvas = photoCanvas;
+    this.rawLandmarks = landmarks;
+    this.lastOpticalKey = '';
+
     // Upload photo texture(s) & UV/weight buffers
     if (this.glReady) {
       const gl = this.gl;
       gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.barePhotoTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photoCanvas);
       gl.bindTexture(gl.TEXTURE_2D, this.photoTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photoCanvas);
       if (sideMeta) {
@@ -1055,6 +1071,42 @@ export class GNM3DEngine {
     } else {
       this.deltas.fill(0);
       this.sculptNorm.set(this.fittedNorm);
+    }
+
+    // Apply real-time 2D OpticalSculptPass onto 3D photo texture so tearTrough, nasolabial,
+    // doubleEyelid & frontal 0° noseBridge highlight/contour respond visibly in 膚質 3D mode!
+    if (this.glReady && this.hasPhoto && this.rawPhotoCanvas && this.rawLandmarks) {
+      const oTear = eff ? Math.round(eff.tearTrough || 0) : 0;
+      const oNaso = eff ? Math.round(eff.nasolabial || 0) : 0;
+      const oBridge = eff ? Math.round(eff.noseBridge || 0) : 0;
+      const oLid = eff ? Math.round(eff.doubleEyelid || 0) : 0;
+      const optKey = `${oTear},${oNaso},${oBridge},${oLid}`;
+      if (optKey !== this.lastOpticalKey) {
+        this.lastOpticalKey = optKey;
+        const gl = this.gl;
+        const rw = this.rawPhotoCanvas.width;
+        const rh = this.rawPhotoCanvas.height;
+        if (this.texWorkCanvas.width !== rw || this.texWorkCanvas.height !== rh) {
+          this.texWorkCanvas.width = rw;
+          this.texWorkCanvas.height = rh;
+        }
+        this.texWorkCtx.clearRect(0, 0, rw, rh);
+        this.texWorkCtx.drawImage(this.rawPhotoCanvas, 0, 0);
+        if (oTear > 0 || oNaso > 0 || oBridge > 0 || oLid > 0) {
+          this.optical.apply({
+            ctx: this.texWorkCtx,
+            w: rw,
+            h: rh,
+            lm: this.rawLandmarks,
+            // Scale optical nose contour softly in 3D since 3D mesh normals already add real studio shading
+            params: { ...eff, noseBridge: (eff.noseBridge || 0) * 0.42 },
+            supportsCtxFilter: this.supportsCtxFilter,
+          });
+        }
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, this.photoTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.texWorkCanvas);
+      }
     }
   }
 
@@ -1142,7 +1194,7 @@ export class GNM3DEngine {
     bindAttr(this.bufHairZone, this.locs.aHairZone, 1);
 
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.photoTex);
+    gl.bindTexture(gl.TEXTURE_2D, showBare ? this.barePhotoTex : this.photoTex);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.sideTex);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufIdx);

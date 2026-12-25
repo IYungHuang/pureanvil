@@ -603,9 +603,31 @@ function scheduleRender({ compositeOnly = false } = {}) {
   });
 }
 
+function prewarmEngineInBackground() {
+  if (tracker.imageLandmarker) {
+    markOfflineReady();
+    return;
+  }
+  window.setTimeout(() => {
+    if (tracker.imageLandmarker) {
+      markOfflineReady();
+      return;
+    }
+    if (els.offlineBadgeText) els.offlineBadgeText.textContent = '載入離線引擎中…';
+    tracker.initImage()
+      .then(() => markOfflineReady())
+      .catch(() => {
+        if (els.offlineBadgeText) els.offlineBadgeText.textContent = '素顏不上傳・本機運行';
+      });
+  }, 300);
+}
+
 async function setPhotoSource(canvasSource, isDemo = false, requestId = null) {
   const reqId = requestId ?? ++state.photoRequestId;
-  setLoading(true, '正在定位人臉 478 個特徵點並分析膚色…');
+  const msg = tracker.imageLandmarker
+    ? '正在分析這張照片的五官與膚色（本機運算不上傳）…'
+    : '首次下載本機離線 AI 引擎（約 13 MB，僅需一次，完成後開飛航也能用）…';
+  setLoading(true, msg);
   try {
     const det = await tracker.detectImage(canvasSource);
     if (reqId !== state.photoRequestId || state.mode !== 'photo') return;
@@ -638,9 +660,30 @@ async function loadDemoPhoto() {
   const reqId = ++state.photoRequestId;
   setLoading(true, '正在載入本機範例素顏照…');
   try {
-    const img = await loadImageUrl('./assets/demo-bareface.jpg');
+    const [img, demoDet] = await Promise.all([
+      loadImageUrl('./assets/demo-bareface.jpg'),
+      fetch('./assets/demo-landmarks.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ]);
     if (reqId !== state.photoRequestId || state.mode !== 'photo') return;
     const normalized = await decodeAndNormalizeImage(img);
+    if (demoDet?.landmarks?.length >= 468) {
+      state.photoCanvas = normalized;
+      state.photoDetection = demoDet;
+      state.photoVersion += 1;
+      state.usingDemo = true;
+      state.skinAnalysis = analyzeSkinTone(normalized, demoDet.landmarks);
+      syncActionLabels();
+      pipeline.invalidateCache();
+      showStatus('');
+      renderSkinAnalysisBar();
+      updateTabDirtyDots();
+      renderCurrentFrame();
+      setLoading(false);
+      prewarmEngineInBackground();
+      return;
+    }
     await setPhotoSource(normalized, true, reqId);
   } catch (err) {
     if (reqId !== state.photoRequestId) return;
@@ -690,7 +733,10 @@ async function startCamera() {
     await switchMode('photo');
     return;
   }
-  setLoading(true, '正在開啟本機 AR 鏡頭…');
+  const camMsg = tracker.videoLandmarker
+    ? '正在開啟本機 AR 鏡頭…'
+    : '正在開啟鏡頭並準備本機離線 AI 引擎（素顏不上傳）…';
+  setLoading(true, camMsg);
   try {
     const res = await camera.start(() => state.mode === 'camera');
     if (!res.active) return;

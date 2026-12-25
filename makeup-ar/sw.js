@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pureanvil-makeup-ar-v9';
+const CACHE_NAME = 'pureanvil-makeup-ar-v10';
 
 // Lightweight App Shell only (< 1 MB). Heavy MediaPipe WASM/task cached at runtime.
 const CORE_ASSETS = [
@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   './assets/icon-512.png',
   './assets/icon-maskable-512.png',
   './assets/demo-bareface.jpg',
+  './assets/demo-landmarks.json',
   './js/one-euro.js',
   './js/presets.js',
   './js/makeup-pipeline.js',

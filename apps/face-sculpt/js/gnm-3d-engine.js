@@ -7,12 +7,13 @@
  */
 
 import { detectCtxFilterSupport } from '../../makeup-ar/js/core/canvas-utils.js';
-import { getEffectiveParams } from './sculpt-presets.js?v=16';
-import { OpticalSculptPass } from './optical-sculpt-pass.js?v=16';
+import { getEffectiveParams } from './sculpt-presets.js?v=17';
+import { OpticalSculptPass } from './optical-sculpt-pass.js?v=17';
 
 const VERT_SRC = `
   attribute vec3 aPos;
   attribute vec3 aNorm;
+  attribute vec3 aBaseNorm;
   attribute vec2 aUv;
   attribute float aPhotoW;
   attribute vec2 aSideUv;
@@ -25,6 +26,7 @@ const VERT_SRC = `
   uniform mat3 uNormMat;
 
   varying vec3 vNorm;
+  varying vec3 vBaseNorm;
   varying vec2 vUv;
   varying float vPhotoW;
   varying vec2 vSideUv;
@@ -39,6 +41,7 @@ const VERT_SRC = `
     vec4 clipPos = uMvp * vec4(aPos, 1.0);
     gl_Position = clipPos;
     vNorm = normalize(uNormMat * aNorm);
+    vBaseNorm = normalize(uNormMat * aBaseNorm);
     vUv = aUv;
     vPhotoW = aPhotoW;
     vSideUv = aSideUv;
@@ -63,6 +66,7 @@ const FRAG_SRC = `
   uniform float uShowHair;
 
   varying vec3 vNorm;
+  varying vec3 vBaseNorm;
   varying vec2 vUv;
   varying float vPhotoW;
   varying vec2 vSideUv;
@@ -93,11 +97,21 @@ const FRAG_SRC = `
 
     vec3 col;
     if (uMode == 0 && uHasPhoto > 0.5) {
-      // Base skin / multi-view projected photo color (front + optional side texture seamless blend!)
+      // Symmetric frontal-top differential 3D normal relighting: avoids harsh one-sided dark nose stripe
+      // while subtly reflecting true 3D elevation & sidewall contour on the user's OWN skin pixels!
+      vec3 N0 = normalize(vBaseNorm);
+      vec3 Lsym = normalize(vec3(0.0, 0.34, 0.94));
+      float baseIrr = max(dot(N0, Lsym), 0.0);
+      float curIrr = max(dot(N, Lsym), 0.0);
+      float deltaRelight = clamp((curIrr - baseIrr) * 0.44, -0.065, 0.075);
+      vec3 Hsym = normalize(Lsym + vViewDir);
+      float baseSpec = pow(max(dot(N0, Hsym), 0.0), 24.0);
+      float curSpec = pow(max(dot(N, Hsym), 0.0), 24.0);
+      float deltaSpec = max(0.0, curSpec - baseSpec);
+
       vec3 texCol = texture2D(uPhotoTex, clamp(vUv, 0.002, 0.998)).rgb;
-      // Balanced 3D sculptural relief on nasal dorsum/cheekbones while upward bounce light keeps nostril rims clean
-      float lightFactor = 0.80 + 0.22 * diffKey + 0.08 * diffFill + 0.10 * diffBounce;
-      vec3 litTex = texCol * lightFactor + vec3(0.055) * spec * 0.42;
+      float lightFactor = (0.83 + 0.18 * diffKey + 0.09 * diffFill + 0.10 * diffBounce) * (1.0 + deltaRelight);
+      vec3 litTex = texCol * lightFactor + texCol * deltaSpec * 0.09 + vec3(0.025) * spec * 0.22;
       vec3 clayCol = uSkinBase * (0.62 + 0.30 * diffKey + 0.16 * diffFill + 0.22 * diffBounce) + vec3(0.94, 0.97, 0.95) * rim * 0.36;
 
       float wf = smoothstep(0.05, 0.92, vPhotoW);
@@ -352,8 +366,8 @@ export class GNM3DEngine {
     if (this.loadPromise) return this.loadPromise;
     this.loadPromise = (async () => {
       const [metaRes, binRes] = await Promise.all([
-        fetch('./assets/gnm-head-v4.json?v=16'),
-        fetch('./assets/gnm-head-v4.bin?v=16'),
+        fetch('./assets/gnm-head-v4.json?v=17'),
+        fetch('./assets/gnm-head-v4.bin?v=17'),
       ]);
       if (!metaRes.ok || !binRes.ok) throw new Error('Failed to load GNM Head v4 assets');
       this.meta = await metaRes.json();
@@ -412,6 +426,7 @@ export class GNM3DEngine {
     this.locs = {
       aPos: gl.getAttribLocation(prog, 'aPos'),
       aNorm: gl.getAttribLocation(prog, 'aNorm'),
+      aBaseNorm: gl.getAttribLocation(prog, 'aBaseNorm'),
       aUv: gl.getAttribLocation(prog, 'aUv'),
       aPhotoW: gl.getAttribLocation(prog, 'aPhotoW'),
       aSideUv: gl.getAttribLocation(prog, 'aSideUv'),
@@ -439,6 +454,7 @@ export class GNM3DEngine {
 
     this.bufPos = makeBuf(this.sculptPos, gl.DYNAMIC_DRAW);
     this.bufNorm = makeBuf(this.sculptNorm, gl.DYNAMIC_DRAW);
+    this.bufBaseNorm = makeBuf(this.fittedNorm, gl.DYNAMIC_DRAW);
     this.bufUv = makeBuf(this.uvs, gl.DYNAMIC_DRAW);
     this.bufPhotoW = makeBuf(this.photoW, gl.DYNAMIC_DRAW);
     this.bufSideUv = makeBuf(this.sideUvs, gl.DYNAMIC_DRAW);
@@ -1032,6 +1048,8 @@ export class GNM3DEngine {
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.sideW);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.bufHairZone);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.hairZone);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.bufBaseNorm);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.fittedNorm);
       this.hasPhoto = true;
     }
   }
@@ -1073,14 +1091,13 @@ export class GNM3DEngine {
       this.sculptNorm.set(this.fittedNorm);
     }
 
-    // Apply real-time 2D OpticalSculptPass onto 3D photo texture so tearTrough, nasolabial,
-    // doubleEyelid & frontal 0° noseBridge highlight/contour respond visibly in 膚質 3D mode!
+    // Apply real-time frequency-separation shadow lift (tearTrough & nasolabial) + doubleEyelid on 3D texture;
+    // noseBridge in 3D relies 100% on true 3D vertex geometry + 3D differential normal relighting (zero painted nose makeup!)
     if (this.glReady && this.hasPhoto && this.rawPhotoCanvas && this.rawLandmarks) {
       const oTear = eff ? Math.round(eff.tearTrough || 0) : 0;
       const oNaso = eff ? Math.round(eff.nasolabial || 0) : 0;
-      const oBridge = eff ? Math.round(eff.noseBridge || 0) : 0;
       const oLid = eff ? Math.round(eff.doubleEyelid || 0) : 0;
-      const optKey = `${oTear},${oNaso},${oBridge},${oLid}`;
+      const optKey = `${oTear},${oNaso},${oLid}`;
       if (optKey !== this.lastOpticalKey) {
         this.lastOpticalKey = optKey;
         const gl = this.gl;
@@ -1092,14 +1109,13 @@ export class GNM3DEngine {
         }
         this.texWorkCtx.clearRect(0, 0, rw, rh);
         this.texWorkCtx.drawImage(this.rawPhotoCanvas, 0, 0);
-        if (oTear > 0 || oNaso > 0 || oBridge > 0 || oLid > 0) {
+        if (oTear > 0 || oNaso > 0 || oLid > 0) {
           this.optical.apply({
             ctx: this.texWorkCtx,
             w: rw,
             h: rh,
             lm: this.rawLandmarks,
-            // Scale optical nose contour softly in 3D since 3D mesh normals already add real studio shading
-            params: { ...eff, noseBridge: (eff.noseBridge || 0) * 0.42 },
+            params: { ...eff, noseBridge: 0 },
             supportsCtxFilter: this.supportsCtxFilter,
           });
         }
@@ -1185,6 +1201,7 @@ export class GNM3DEngine {
 
     bindAttr(this.bufPos, this.locs.aPos, 3, posArr);
     bindAttr(this.bufNorm, this.locs.aNorm, 3, normArr);
+    bindAttr(this.bufBaseNorm, this.locs.aBaseNorm, 3);
     bindAttr(this.bufUv, this.locs.aUv, 2);
     bindAttr(this.bufPhotoW, this.locs.aPhotoW, 1);
     bindAttr(this.bufSideUv, this.locs.aSideUv, 2);
@@ -1204,6 +1221,7 @@ export class GNM3DEngine {
     if (activeHair && this.bunMesh) {
       bindAttr(this.bunBufPos, this.locs.aPos, 3);
       bindAttr(this.bunBufNorm, this.locs.aNorm, 3);
+      bindAttr(this.bunBufNorm, this.locs.aBaseNorm, 3);
       bindAttr(this.bunBufUv, this.locs.aUv, 2);
       bindAttr(this.bunBufZero, this.locs.aPhotoW, 1);
       bindAttr(this.bunBufUv, this.locs.aSideUv, 2);

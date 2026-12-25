@@ -27,7 +27,7 @@ export const SCULPT_SLIDERS = [
 
   // 鼻型立體 (3)
   { id: 'noseWing', group: 'nose', label: '鼻翼微收', min: 0, max: 100, default: 0, hint: '內收兩側寬度' },
-  { id: 'noseBridge', group: 'nose', label: '鼻樑立體感', min: 0, max: 100, default: 0, hint: '光影立體收斂' },
+  { id: 'noseBridge', group: 'nose', label: '鼻樑立體感', min: 0, max: 100, default: 0, hint: '收窄山根鼻骨基底・立體挺拔' },
   { id: 'noseTip', group: 'nose', label: '鼻頭微精緻', min: 0, max: 100, default: 0, hint: '柔和集中微翹' },
 
   // 中下臉與唇 (3)

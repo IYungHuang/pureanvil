@@ -170,14 +170,14 @@ def build_sculpt_basis(pos, normals, skin_mask, vg_map):
     d[:, 2] = -(wl + wr) * 0.0008
     set_morph('noseWing', d)
 
-    # 11. noseBridge: natural clinic-grade radix (山根) + upper/mid dorsum elevation without overlapping noseTip!
-    w_radix = smooth_gaussian(pos, [0.0, 0.0355, 0.0910], [0.0110, 0.0135, 0.0180])
-    w_mid = smooth_gaussian(pos, [0.0, 0.0205, 0.1005], [0.0102, 0.0115, 0.0170])
+    # 11. noseBridge: natural rounded anatomical radix (山根) + upper/mid dorsum elevation (wide enough sigma_x for smooth bone dome, zero sharp tent crease!)
+    w_radix = smooth_gaussian(pos, [0.0, 0.0355, 0.0910], [0.0150, 0.0145, 0.0190])
+    w_mid = smooth_gaussian(pos, [0.0, 0.0200, 0.1005], [0.0142, 0.0125, 0.0180])
     d = np.zeros_like(pos)
-    d[:, 2] = w_radix * 0.0076 + w_mid * 0.0046
-    # Gentle upper nasal-bone sidewall refinement (high at y=+0.025 so it never stacks with noseWing/noseTip)
-    w_side_l, w_side_r = sym_gaussian(0.0130, 0.0250, 0.0940, [0.0085, 0.0155, 0.0155])
-    d[:, 0] = (-w_side_l + w_side_r) * 0.0023
+    d[:, 2] = w_radix * 0.0074 + w_mid * 0.0046
+    # Gentle upper nasal-bone base narrowing (wide smooth falloff so dorsal ridge stays smoothly rounded)
+    w_side_l, w_side_r = sym_gaussian(0.0155, 0.0245, 0.0930, [0.0105, 0.0165, 0.0165])
+    d[:, 0] = (-w_side_l + w_side_r) * 0.0022
     set_morph('noseBridge', d)
 
     # 12. noseTip: natural refined nasal tip projection + subtle upward rotation (gated above nostril floor so zero columella fold)

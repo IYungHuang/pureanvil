@@ -50,10 +50,9 @@
             <input id="photoUpload" type="file" accept="image/*" class="sr-only">
           </label>
           <label class="upload-label secondary-upload" id="sideUploadWrap" for="sidePhotoUpload" hidden>
-            <span>+ 補傳側臉照</span>
+            <span>+ 側臉深度</span>
             <input id="sidePhotoUpload" type="file" accept="image/*" class="sr-only">
           </label>
-          <button type="button" class="ghost-btn" id="useDemoBtn" hidden>範例照</button>
         </div>
       </div>
 
@@ -106,8 +105,12 @@
           </div>
         </div>
 
+        <div class="camera-scan-bar" id="cameraScanBar" hidden>
+          <button type="button" class="float-pill capture-3d-pill" id="capture3DBtn">📸 2步掃描建 3D</button>
+          <button type="button" class="float-pill cancel-scan-pill" id="cancelScanBtn" hidden>✕ 取消</button>
+        </div>
+
         <div class="stage-float-bar">
-          <button type="button" class="float-pill capture-3d-pill" id="capture3DBtn" hidden>📸 2步掃描建 3D</button>
           <button type="button" class="float-pill" id="bareHoldBtn" aria-pressed="false">按住看原圖</button>
           <label class="float-pill compare-toggle" id="compareToggleWrap">
             <input type="checkbox" id="compareSwitch" switch>
@@ -145,7 +148,7 @@
             <input id="masterSlider" type="range" min="0" max="125" value="100" step="1">
           </div>
           <div class="preset-grid" id="presetGrid"></div>
-          <p class="pane-tip">4 款範本皆落於自然區間，上傳自己的正面照即可同步套用 2D 與 3D 頭模。</p>
+          <p class="pane-tip">4 款皆為自然起點，上傳正面照即同步套用 2D／3D。</p>
         </section>
 
         <section class="tab-pane" id="pane-contour" role="tabpanel" aria-labelledby="tab-contour" hidden>
@@ -169,7 +172,7 @@
         </button>
         <div class="secondary-row">
           <button type="button" class="secondary-btn" id="collageBtn">4 格方案對比</button>
-          <button type="button" class="secondary-btn" id="resetBtn">重置全部</button>
+          <button type="button" class="secondary-btn" id="resetBtn">完整重置</button>
         </div>
       </div>
     </aside>
@@ -214,6 +217,19 @@
       <li><strong>Android（Chrome）</strong>：點右上角「⋮」→「<strong>加到主畫面 / 安裝應用程式</strong>」。</li>
     </ol>
     <button type="button" class="primary-btn" data-close="installDialog" style="width:100%;">好，知道了</button>
+  </dialog>
+
+  <!-- Smart Full Reset Dialog -->
+  <dialog id="resetDialog" closedby="any" aria-labelledby="resetDialogTitle">
+    <div class="dialog-head">
+      <h2 id="resetDialogTitle">選擇重置範圍</h2>
+      <button type="button" class="dialog-close" data-close="resetDialog" aria-label="關閉">✕</button>
+    </div>
+    <p style="margin:0 0 14px; font-size:0.88rem; color:#5A6C63;">你可以只歸零微調與 3D 角度，或是清除已上傳的照片完全重新開始。</p>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button type="button" class="secondary-btn" id="resetParamsOnlyBtn" style="min-height:44px;">僅歸零微調與 3D 視角（保留目前照片）</button>
+      <button type="button" class="primary-btn" id="resetFullFreshBtn">清除照片並完整重置回初始狀態</button>
+    </div>
   </dialog>
 
   <!-- Privacy & Medical Disclaimer -->

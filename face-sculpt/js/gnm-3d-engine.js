@@ -874,10 +874,10 @@ export class GNM3DEngine {
       const neckFade = Math.max(0, Math.min(1, (vy + 0.115) / 0.045));
       const topFade = Math.max(0, Math.min(1, (0.092 - vy) / 0.032));
 
-      // Only soften the steep nostril-rim underside so dark nostril holes never smear, keeping nose bridge 100% textured
+      // Soften the steep nostril-rim underside & nostril-floor shadows so 0° & 45° look clean while keeping nose bridge textured
       let alarClean = 1.0;
-      if (Math.abs(vx) < 0.026 && vy > -0.028 && vy < -0.004 && vz > 0.072 && ny < -0.14) {
-        alarClean = Math.max(0, Math.min(1, (ny + 0.42) / 0.28));
+      if (Math.abs(vx) < 0.024 && vy > -0.026 && vy < -0.006 && vz > 0.072 && ny < -0.05) {
+        alarClean = Math.max(0, Math.min(1, (ny + 0.32) / 0.27));
       }
       this.photoW[i] = inBounds * frontFacing * depthMask * neckFade * topFade * alarClean;
     }

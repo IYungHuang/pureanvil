@@ -1,0 +1,20 @@
+{
+  "title": "只有30KB！滾輪一轉，大理石牆變4D通道？實測Gemini神級單檔",
+  "description": "不到 30KB（30,411 bytes）、零貼圖、零外部函式庫，全部由 Google Gemini 生成——打開卻是一座可以漫遊的 4D 大理石神殿！滑鼠滾輪轉動 XW 平面角度，0.0° 的圓拱門轉到 88.2° 直接重組成方形黃銅走廊，真實 Chrome 跑出 75.1 FPS。我們拆開檢查它怎麼做到不撞上空氣，並打了 1,000 個座標實測：把碰撞鎖死 3D 會出現 44.2% 失誤，而原版 GPU＋CPU 雙端同步 4D 公式則 1,000 / 1,000 全對零失誤！\n\n⏱️ 章節時間軸\n00:00 冷開場｜不到 30KB 的 4D 大理石神殿\n00:25 白話原理｜像蘋果斷層掃描：XW 0° → 88.2°\n00:53 1,000 點碰撞實測｜鎖死 3D 失誤 44.2% vs 原版 100%\n01:32 誠實限制｜雕塑無碰撞、匈牙利語介面與單檔代價\n02:04 鐵砧三指標體檢\n02:29 不寫程式也能抄的三步口訣\n\n📋 不寫程式也能直接抄（ChatGPT / Claude / Gemini 皆適用）：\n1. 告訴 AI：顯示給我看的，跟計算結果的，必須用同一份數字\n2. 複雜規則拆開講，別全塞進同一句\n3. 做出來一定要自己走一遍、撞一遍、測一遍\n\n📌 資料與畫面來源\n• 原作：《Hyper-Palace 4D》作者 Jeboldman（GitHub @jeboldman-rgb）\n• 實機畫面：取自 jeboldman-rgb.github.io/hyper-palace-4d 於真實有畫面 Chrome 錄製擷取\n• A/B 實測：PureAnvil 自行抽取 GPU map(vec4 p) 與 CPU mapCollision(x,y,z,w) 進行 1,000 點碰撞探測（鎖死 3D 失誤 442/1,000 vs 原版 0/1,000）\n• 數據截至錄影當下（2026 年 12 月）\n\n🔗 相關連結\n• 《Hyper-Palace 4D》線上試玩：https://jeboldman-rgb.github.io/hyper-palace-4d/\n• GitHub 原始碼：https://github.com/jeboldman-rgb/hyper-palace-4d\n• Show HN 原討論串：https://news.ycombinator.com/item?id=50970312\n• 訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI\n• 追蹤 Threads（更多 AI 實測筆記）：https://www.threads.com/@pureanvilai\n• PureAnvil 實測專案庫：https://github.com/IYungHuang/pureanvil\n\n#AI遊戲 #Gemini #PureAnvil #AI實測 #4D空間",
+  "tags": [
+    "PureAnvil",
+    "純AI實測室",
+    "Gemini",
+    "Hyper-Palace 4D",
+    "4D空間",
+    "WebGL2",
+    "GLSL",
+    "30KB",
+    "Vibe Coding",
+    "AI實測",
+    "A/B測試"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-TW",
+  "privacyStatus": "private"
+}

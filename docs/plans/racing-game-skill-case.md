@@ -71,5 +71,6 @@ Skill 條文大量使用「Never …」，每一條都能對回一個具體的�
 
 ## 五、待辦
 
-- [ ] checkout `0767d62`、`2b6aa1b`、`9903a83` 實跑並截圖（需確認本機啟動方式與是否需要後端／Firebase）
+- [x] 實跑截圖（2026-12-17）：`git archive` 匯出 `0767d62`／`f22492b`／`3a5b478`／`2b6aa1b`／`9903a83`，`FIRESTORE_ENABLED=false DB_PATH=:memory: PORT=… tsx src/cli/cloud-server.ts` 起本機伺服器，開 `/arcade?tab=race`（單機試玩免驗簽，Macau／夕陽海岸／東京灣，駕駛艙用「切換視角」），輸出在 `assets/racing/`；不需 Firebase／後端。未拍到：煙、海浪、雨刷回程閃爍、車頂漏天空；使用者決定不補拍，影片稿不提這幾項
+- [x] 已核（2026-12-17）：Skill 資料夾 02:43 建立、`references/simulation-vfx-and-physics.md` 10:06 建立、四檔 12:27 最後修改；條文轉述與 `SKILL.md` 原文相符
 - [ ] Skill 本身沒進 git（位於 `~/.agents/skills`），02:43→12:27 之間的條文差異無法還原；若有對話紀錄或備份可補「Skill v1 vs v2」對照

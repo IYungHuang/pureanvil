@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4E7A66">
+  <title>PureAnvil 免費臉部微調模擬器｜審美溝通參考・零上傳</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./styles.css?v=19">
+</head>
+<body>
+  <div id="inAppBanner" class="inapp-banner" hidden role="status">
+    <span>偵測到 App 內建瀏覽器，可能無法開啟相機或加入主畫面。請點右下角「改用 Safari／Chrome 開啟」。</span>
+    <button type="button" id="dismissInAppBtn">知道了</button>
+  </div>
+
+  <header class="app-header">
+    <div class="brand">
+      <img src="./assets/icon.svg" alt="" width="34" height="34">
+      <div class="brand-text">
+        <h1 class="brand-title">PureAnvil 臉部微調模擬器</h1>
+        <button type="button" class="mobile-privacy-sub" id="mobilePrivacyBtn" aria-label="隱私保護與合規聲明">🔒 零上傳・審美參考非醫療保證 ⓘ</button>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="privacy-badge" id="privacyInfoBtn" aria-label="隱私與合規說明">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.6-4"/></svg>
+        <span id="offlineBadgeText">素顏不上傳・本機運行</span>
+      </button>
+      <button type="button" class="ghost-btn" id="installGuideBtn">存到主畫面</button>
+      <button type="button" class="mobile-export-btn" id="mobileCollageBtn" aria-label="4 格對比">4格</button>
+      <button type="button" class="mobile-export-btn primary" id="mobileConsultBtn" aria-label="產生審美溝通參考卡">溝通卡</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left (Desktop) / Top (Mobile): Locked Mirror Stage -->
+    <section class="stage-card" aria-label="臉部微調預覽畫面">
+      <div class="mode-bar">
+        <div class="mode-tabs" role="group" aria-label="模擬模式">
+          <button type="button" class="mode-btn" id="modePhotoBtn" aria-pressed="true">2D 照片</button>
+          <button type="button" class="mode-btn" id="mode3DBtn" aria-pressed="false">3D 頭模</button>
+          <button type="button" class="mode-btn" id="modeCameraBtn" aria-pressed="false">即時鏡頭</button>
+        </div>
+        <div class="photo-actions">
+          <label class="upload-label" for="photoUpload">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/></svg>
+            <span>上傳正面照</span>
+            <input id="photoUpload" type="file" accept="image/*" class="sr-only">
+          </label>
+          <label class="upload-label secondary-upload" id="sideUploadWrap" for="sidePhotoUpload" hidden>
+            <span>+ 側臉深度</span>
+            <input id="sidePhotoUpload" type="file" accept="image/*" class="sr-only">
+          </label>
+        </div>
+      </div>
+
+      <div class="viewport-wrap" id="viewportWrap">
+        <div class="canvas-frame" id="canvasFrame">
+          <canvas id="outputCanvas" width="768" height="1024"></canvas>
+          <video id="cameraVideo" class="visually-hidden-video" playsinline autoplay muted></video>
+
+          <span class="split-tag before" id="beforeTag" hidden>原圖參考</span>
+          <span class="split-tag after" id="afterTag" hidden>審美方向模擬</span>
+
+          <div class="split-line" id="splitLine" hidden>
+            <div
+              class="split-handle"
+              id="splitHandle"
+              role="slider"
+              tabindex="0"
+              aria-label="拖曳比較原圖與模擬"
+              aria-valuemin="4"
+              aria-valuemax="96"
+              aria-valuenow="50"
+              aria-valuetext="50% 分割對照"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>
+            </div>
+          </div>
+
+          <div class="angle-guide-pill" id="angleGuidePill" hidden role="status"></div>
+          <div class="guardrail-toast" id="guardrailBanner" hidden role="status"></div>
+          <div class="stage-status" id="stageStatus" hidden role="status"></div>
+
+          <div class="loading-overlay" id="loadingOverlay">
+            <div class="spinner" aria-hidden="true"></div>
+            <p id="loadingText" style="margin:0; font-weight:600;">正在載入本機範例照…</p>
+            <p style="margin:0; font-size:0.8rem; color:#5B6E64;">純娛樂與審美溝通參考，所有運算皆在本機完成</p>
+          </div>
+        </div>
+
+        <div class="studio-3d-bar" id="studio3DBar" hidden role="toolbar" aria-label="3D 檢視模式與角度">
+          <div class="studio-3d-group" role="group" aria-label="3D 材質模式">
+            <button type="button" class="s3d-btn" data-3d-mode="photo" aria-pressed="true">膚質</button>
+            <button type="button" class="s3d-btn" data-3d-mode="clay" aria-pressed="false">石膏</button>
+            <button type="button" class="s3d-btn" data-3d-mode="heatmap" aria-pressed="false">熱力</button>
+          </div>
+          <div class="studio-3d-group" role="group" aria-label="快速角度">
+            <button type="button" class="s3d-btn" data-3d-yaw="0" aria-pressed="true">0°</button>
+            <button type="button" class="s3d-btn" data-3d-yaw="-45" aria-pressed="false">左45°</button>
+            <button type="button" class="s3d-btn" data-3d-yaw="45" aria-pressed="false">右45°</button>
+            <button type="button" class="s3d-btn" data-3d-yaw="88" aria-pressed="false">側90°</button>
+          </div>
+        </div>
+
+        <div class="camera-scan-bar" id="cameraScanBar" hidden>
+          <button type="button" class="float-pill capture-3d-pill" id="capture3DBtn">📸 2步掃描建 3D</button>
+          <button type="button" class="float-pill cancel-scan-pill" id="cancelScanBtn" hidden>✕ 取消</button>
+        </div>
+
+        <div class="stage-float-bar">
+          <button type="button" class="float-pill" id="bareHoldBtn" aria-pressed="false">按住看原圖</button>
+          <label class="float-pill compare-toggle" id="compareToggleWrap">
+            <input type="checkbox" id="compareSwitch" switch>
+            <span>對比拉桿</span>
+          </label>
+          <label class="float-pill compare-toggle" id="hairToggleWrap" hidden>
+            <input type="checkbox" id="hairSwitch" switch checked>
+            <span>髮帶</span>
+          </label>
+          <label class="float-pill compare-toggle">
+            <input type="checkbox" id="guidesSwitch" switch>
+            <span>比例線</span>
+          </label>
+          <button type="button" class="float-pill mobile-only-reset" id="mobileResetBtn" aria-label="重置全部微調">重置</button>
+        </div>
+      </div>
+
+      <div class="stage-meta-line">
+        <span class="section-meta" id="currentMeta">目前：原圖（未微調）</span>
+        <span class="section-meta">純娛樂與審美溝通參考，非醫療效果保證</span>
+      </div>
+    </section>
+
+    <!-- Right (Desktop) / Bottom (Mobile): 5-Tab Studio Dock -->
+    <aside class="panel-card" aria-label="微調部位工作台">
+      <nav class="studio-tabs" id="studioTabs" role="tablist" aria-label="微調部位分頁"></nav>
+
+      <div class="panel-scroll-body">
+        <section class="tab-pane" id="pane-presets" role="tabpanel" aria-labelledby="tab-presets">
+          <div class="proportion-card" id="proportionCard" aria-live="polite">
+            <div class="proportion-head">
+              <span class="proportion-title">📊 三庭五眼實測比例依據</span>
+              <span class="proportion-ref" id="proportionSourceTag">本機 478 點量測</span>
+            </div>
+            <div class="proportion-grid" id="proportionGrid"></div>
+          </div>
+          <div class="preset-grid" id="presetGrid"></div>
+          <p class="pane-tip" id="presetBasisBox">預設為 0% 原圖未套用；上方為實測三庭五眼比例，點選方案可查看微調依據（再點一次取消）。</p>
+          <div class="slider-row master-slider-card">
+            <div class="slider-label-line">
+              <label for="masterSlider">整體比例縮放</label>
+              <span class="slider-val tier-zero" id="masterVal">請先選範本或部位</span>
+            </div>
+            <input id="masterSlider" type="range" min="0" max="125" value="100" step="1" disabled>
+          </div>
+        </section>
+
+        <section class="tab-pane" id="pane-contour" role="tabpanel" aria-labelledby="tab-contour" hidden>
+          <div class="slider-list" id="sliders-contour"></div>
+        </section>
+        <section class="tab-pane" id="pane-eyes" role="tabpanel" aria-labelledby="tab-eyes" hidden>
+          <div class="slider-list" id="sliders-eyes"></div>
+        </section>
+        <section class="tab-pane" id="pane-nose" role="tabpanel" aria-labelledby="tab-nose" hidden>
+          <div class="slider-list" id="sliders-nose"></div>
+        </section>
+        <section class="tab-pane" id="pane-lower" role="tabpanel" aria-labelledby="tab-lower" hidden>
+          <div class="slider-list" id="sliders-lower"></div>
+        </section>
+      </div>
+
+      <div class="cta-stack">
+        <button type="button" class="primary-btn" id="consultBtn">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          <span>產生審美溝通參考卡</span>
+        </button>
+        <div class="secondary-row">
+          <button type="button" class="secondary-btn" id="collageBtn">4 格方案對比</button>
+          <button type="button" class="secondary-btn" id="resetBtn">完整重置</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Aesthetic Consultation Card Modal -->
+  <dialog id="consultDialog" closedby="any" aria-labelledby="consultDialogTitle">
+    <div class="dialog-head">
+      <h2 id="consultDialogTitle">審美溝通參考卡</h2>
+      <button type="button" class="dialog-close" data-close="consultDialog" aria-label="關閉">✕</button>
+    </div>
+    <div class="pref-chips" id="prefChips" role="group" aria-label="審美偏好標籤"></div>
+    <img id="consultPreviewImg" class="modal-preview-img" alt="審美溝通參考卡預覽">
+    <div class="secondary-row">
+      <button type="button" class="secondary-btn" id="shareConsultBtn">傳給親友／LINE</button>
+      <button type="button" class="primary-btn" id="downloadConsultBtn" style="min-height:42px; padding:8px 14px;">下載高畫質圖卡</button>
+    </div>
+  </dialog>
+
+  <!-- 4-Preset Comparison Collage Modal -->
+  <dialog id="collageDialog" closedby="any" aria-labelledby="collageDialogTitle">
+    <div class="dialog-head">
+      <h2 id="collageDialogTitle">4 格微調方向對比圖</h2>
+      <button type="button" class="dialog-close" data-close="collageDialog" aria-label="關閉">✕</button>
+    </div>
+    <img id="collagePreviewImg" class="modal-preview-img" alt="四款微調方案對比圖">
+    <div class="secondary-row">
+      <button type="button" class="secondary-btn" id="shareCollageBtn">傳給親友／LINE</button>
+      <button type="button" class="primary-btn" id="downloadCollageBtn" style="min-height:42px; padding:8px 14px;">下載圖檔</button>
+    </div>
+  </dialog>
+
+  <!-- Install Guide -->
+  <dialog id="installDialog" closedby="any" aria-labelledby="installDialogTitle">
+    <div class="dialog-head">
+      <h2 id="installDialogTitle">存到手機主畫面（斷網也能用）</h2>
+      <button type="button" class="dialog-close" data-close="installDialog" aria-label="關閉">✕</button>
+    </div>
+    <ol class="install-steps">
+      <li>從 YouTube / LINE / IG 點進來，請先點右下角「<strong>改用 Safari 或 Chrome 開啟</strong>」。</li>
+      <li><strong>iPhone（Safari）</strong>：點底部中間「分享」→「<strong>加入主畫面</strong>」。</li>
+      <li><strong>Android（Chrome）</strong>：點右上角「⋮」→「<strong>加到主畫面 / 安裝應用程式</strong>」。</li>
+    </ol>
+    <button type="button" class="primary-btn" data-close="installDialog" style="width:100%;">好，知道了</button>
+  </dialog>
+
+  <!-- Smart Full Reset Dialog -->
+  <dialog id="resetDialog" closedby="any" aria-labelledby="resetDialogTitle">
+    <div class="dialog-head">
+      <h2 id="resetDialogTitle">選擇重置範圍</h2>
+      <button type="button" class="dialog-close" data-close="resetDialog" aria-label="關閉">✕</button>
+    </div>
+    <p style="margin:0 0 14px; font-size:0.88rem; color:#5A6C63;">你可以只歸零微調與 3D 角度，或是清除已上傳的照片完全重新開始。</p>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button type="button" class="secondary-btn" id="resetParamsOnlyBtn" style="min-height:44px;">僅歸零微調與 3D 視角（保留目前照片）</button>
+      <button type="button" class="primary-btn" id="resetFullFreshBtn">清除照片並完整重置回初始狀態</button>
+    </div>
+  </dialog>
+
+  <!-- Privacy & Medical Disclaimer -->
+  <dialog id="aboutDialog" closedby="any" aria-labelledby="aboutDialogTitle">
+    <div class="dialog-head">
+      <h2 id="aboutDialogTitle">隱私保護與合規聲明</h2>
+      <button type="button" class="dialog-close" data-close="aboutDialog" aria-label="關閉">✕</button>
+    </div>
+    <ul class="install-steps">
+      <li><strong>素顏零上傳</strong>：臉部偵測、WebGL 網格變形與光影模擬 100% 在你的裝置完成，零外部伺服器連線。</li>
+      <li><strong>醫療合規聲明</strong>：本工具僅為個人審美偏好與視覺溝通參考，非醫療診斷、療程建議或實際效果保證；實際骨骼與皮膚條件評估請諮詢合格醫療院所之專科醫師。</li>
+      <li>Made by <strong>PureAnvil 免費視覺工具箱</strong>（$0 免註冊・無廣告）。</li>
+    </ul>
+    <button type="button" class="primary-btn" data-close="aboutDialog" style="width:100%;">了解了</button>
+  </dialog>
+
+  <script type="module" src="./js/app.js?v=19"></script>
+</body>
+</html>

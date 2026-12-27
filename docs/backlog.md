@@ -104,6 +104,7 @@
 - **EP.18 100KB 夜市撈金魚**：同規格 7 條條件（Gemini 一次交卷 vs 機器裁判＋Claude 隔離看截圖連開 10 槍修 1 輪）。**已上傳排程公開（2026-12-26 21:00）**：長片 https://youtu.be/PmgJcmzbqMY ／ Shorts https://youtu.be/VuJ_kGEUZj4。企劃見 [goldfish-100kb.md](plans/goldfish-100kb.md)。
 - **開源免費模型 vs 付費頂規 AI（30 秒短片）**：Colab Ultra 跑開源模型，方案 A／B 待定；需先做可行性測試。
 - **過度主動的 AI 如何縮減人類意識判斷能力（2026-12-24 收錄材料）**：整理自 [Gemini Canvas 分享頁](https://share.gemini.google/VNOrsbFFua1U)（原檔已存 [proactive-ai-judgment-source.html](plans/assets/proactive-ai-judgment-source.html)），涵蓋五階段退化機制、PNAS/Anthropic/Wharton/Lancet/MIT/Purdue 實證、UX 與判斷力悖論及 5 大防禦法則；可串聯 EP.24 大腸鏡與 AI Harness 系列。**開拍前須逐篇事實查核連結與數據**。材料見 [proactive-ai-judgment-erosion.md](plans/proactive-ai-judgment-erosion.md)。
+- **Google `GNM Head v4` 3D 人頭模型實測心得：一天從 v1 改到 v19 的實戰翻車與進化（2026-12-27 收錄企劃）**：對應禮物 #2（`apps/face-sculpt/`）開發實錄，適合先發 **Threads 技術 × 翻車長串文**，並作為禮物 #2 長片中段 60 秒進化蒙太奇素材。核心看點：① 把 Google 2026-12-17 開源的 `GNM Head v4`（Apache 2.0，官方完整推論套件 `1.9 GB`、`gnm_head.npz` `51.3 MB`）瘦身壓成 **`3.27 MB`** 純前端 WebGL 360° 頭模（13,238 頂點＋24 維骨相 PCA＋15 組 3D 雕刻基底）；② 真實翻車現場（光頭假人出戲→程式畫鼠尾草綠滾邊護膚髮帶＋包頭；鏡頭擷取只翻畫面忘換左右點→整個人縮到鼻頭上；熱力圖正負跳變鋸齒白邊→連續法線投影；鏡像下 `jawSlim` 方向寫反越拉越寬）；③ 破除單圖 3D 迷思（正面物理上量不到鼻樑／額頭／嘴唇真實深度→補上 16:9 動態橢圓瞄準框＋正臉/45° 側臉雙視角真實深度擬合，並消滅雙唇重影、瀏海糊額與鼻翼暗圈）；④ 從修圖濾鏡進化到物理光學（`v16` 頻率分離提亮淚溝與法令紋、100% 保留真實毛孔；`v17` 砍掉假鼻影，改用 $C^\infty$ 鼻骨收斂＋對稱 3D 法線重打光）；⑤ 兩輪資深醫美護理師 Agent 終審（合規措辭、E-Line 判讀、0% 原圖起步與手機隱私標章），附 `https://iyunghuang.github.io/pureanvil/face-sculpt/` 免費試玩連結。
 
 ## 🥊 新破圈系列《$0 訂閱踢館賽》（2026-12-24 新增）
 - **EP.25 Antigravity 零訂閱剪片引擎實戰（2026-12-25 企劃定案｜暫定 `2027-01-04/05`）**：新破圈系列《$0 訂閱踢館賽》首發，排於兩支旗艦合集（1/2–1/3）之後；對標 YouTube 近 30 天 32 萬觀看（29.5x）Antigravity 免費剪片熱潮，以 Apple M1 Pro 16GB ＋ 24 集實戰發布包證據 ＋ repo 外 15 秒同題 One-Shot 盲剪對決 ＋ 真實隱藏帳單與 3 次翻車紀錄拆解零訂閱引擎，說明欄附精簡版檢查表。企劃見 [ep25-antigravity-zero-sub-video-engine.md](plans/ep25-antigravity-zero-sub-video-engine.md)。
@@ -123,6 +124,26 @@
 > **核心路線**：以「0 月費、免註冊、資料不離手機」踢館訂閱制美妝／修圖／造型 App，優先打磨高顏值＋可分享對比圖。
 
 1. **禮物 #1（2027 新年禮物｜已部署上線 v10＋全套腳本就緒）**：**女性不同風格妝感 AR 軟體（PureAnvil 免費美妝試妝鏡）** — 雙模式（即時 AR 鏡頭＋本機素顏照試妝）、`100dvh` 鎖定試妝鏡＋7 分頁單手工作台、12 款明星與日常妝造、本機膚色偵測與 7 色粉底（含防假面羽化與淚溝遮瑕）、獨立眉妝（3 眉型＋6 眉色）、100% 本機 MediaPipe 478 點（0 素顏上傳，飛航模式可用）、預烘培 `demo-landmarks.json` 冷啟動從 >32s 壓至 4.9s、一鍵生成 4 格對比圖傳 LINE 問閨蜜。**公開網址**：`https://iyunghuang.github.io/pureanvil/makeup-ar/`（工具箱總入口：`https://iyunghuang.github.io/pureanvil/`）｜**腳本**：[youtube-ny2027-free-makeup-ar.md](youtube/youtube-ny2027-free-makeup-ar.md)／[shorts-ny2027-free-makeup-ar.md](shorts/shorts-ny2027-free-makeup-ar.md)／[threads-ny2027-free-makeup-ar.md](threads/threads-ny2027-free-makeup-ar.md)｜對照組：`apps/makeup-ar-group-a/index.html`｜企劃：[gift-app-01-makeup-ar.md](plans/gift-app-01-makeup-ar.md)｜雙覆核：[gift-app-01-makeup-ar-audit-2026-12-25.md](plans/gift-app-01-makeup-ar-audit-2026-12-25.md)。
-2. **禮物 #2（收錄排隊）**：**臉部微整形模擬** — 本機 MediaPipe 478 點網格液化／形變 WebGL shader（鼻樑、下巴、咀嚼肌小臉、法令紋、雙眼皮等拉桿微調與前後對比）；必附「純娛樂與溝通參考，非醫療保證」免責提醒，主打 0 素顏上傳隱私痛點。
+2. **禮物 #2（已部署上線 v19｜待拍影片與 Threads 心得分享）**：**PureAnvil 免費臉部微調模擬器（Google GNM 3D 版）** — 2D 照片（頻率分離保留毛孔＋$C^\infty$ 鼻骨收斂＋三庭五眼比例分析儀）、360° 真 3D 頭模（Google `GNM Head v4` 瘦身至 `3.27 MB`，支援膚質／石膏／熱力三模式、診所護膚髮帶包頭、61 點 RBF 對齊、正／側雙視角真實深度擬合與側面 E-Line 美學線）與即時鏡頭（動態橢圓瞄準框＋2 步掃描）三合一；15 項護理師覆核自然拉桿與符合台灣《醫療法》之「審美溝通參考卡」，100% 本機運行零上傳。**公開網址**：`https://iyunghuang.github.io/pureanvil/face-sculpt/`（烘焙腳本：`scripts/bake_gnm_head.py`；相關心得企劃見上方「自製實測選題」）。
 3. **禮物 #3（收錄排隊）**：**試衣模擬** — 純前端 2D 姿勢貼圖難做到真實布料垂墜，開拍前需技術評估「純前端 MediaPipe Pose 貼圖 vs 免費額度／BYOK 虛擬試穿生成模型（VTON）」，嚴守 0 伺服器帳單底線。
 4. **禮物 #4（收錄排隊）**：**貓狗寵物美容模擬** — 高社群轉傳破圈力（泰迪熊／丸子頭／柴犬／柯基剪法與配件）；因寵物無標準人臉 478 點網格，開拍前需評估「本機貼飾＋免費生圖／BYOK 換造型」雙軌方案。
+5. **禮物 #5（2026-12-27 收錄排隊）**：**男女通用髮型／鬍型與染髮模擬器** — **技術路線不預設綁定 3D（開發前視實際效果決定採 2D、3D 或混合方案）**，可結合現有三庭五眼臉型分析做推薦，並匯出「美髮／理容溝通參考卡」。**已實測可及性之免費／開源資源（2026-12-27 HTTP 200 查核）**：
+   - **即時頭髮分割（換髮色＋收舊髮邊）**：[MediaPipe `hair_segmenter.tflite`](https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/latest/hair_segmenter.tflite)（`HTTP 200`、免登入直下載、`781,618 B` / ~763 KB、Apache 2.0，可直接共用現有 `vision_bundle.mjs` 的 `ImageSegmenter`；備援鏡像 [HF `litert-community/MediaPipe-ImageSegmenter-Hair`](https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Hair) `HTTP 200`）。
+   - **自產零版權素材路線（100% 自主可控）**：鬍型可用 MediaPipe 478 點下半臉網格＋程式化多層毛流（可調濃密度／長度／灰白度）；髮型可在開發期自製透明去背 WebP 髮片庫（依特徵點做輕量貼合與羽化）。
+   - **開源 CC0 參考資產（選配 3D／貼圖）**：MakeHuman / MPFB2 系統髮型包（CC0，可經 [kblood/CharacterCreator](https://github.com/kblood/CharacterCreator) `HTTP 200` 免登入取得，需本機 Blender/MPFB 匯出 `.glb`）、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（`HTTP 200` 免登入，WebGPU 轉頭髮／鬍鬚髮束）、[madjin/awesome-cc0](https://github.com/madjin/awesome-cc0)（`HTTP 200` CC0 索引）與 [OpenGameArt.org](https://opengameart.org/)（`HTTP 200` 免登入瀏覽，需手動篩選 CC0 標籤且風格偏低模遊戲風）。
+
+## 🎯 反向包裝主力選題線：「日常疑問外殼 × 工程細節內核」（2026-12-27 新增）
+> **策略背景（依 12/07–12/25 YouTube 數據調整）**：頻道程式／工程類長片留存高（24.7%–27.7%），但「推薦影片」版位曝光點閱率僅 `0.84%`；反之，低門檻、強反差、一般人看得懂的日常問題包裝（如《ONE MORE HOUR》CTR `7.77%`、`$169 vs $2.57` Shorts 續看率 `78.02%`）明顯更容易破圈。因此將主力選題改為**「特洛伊木馬」反向包裝**：**標題與封面 100% 用一般人共鳴的日常疑問、崩潰瞬間或 CP 值對比切入（零技術名詞）**，影片前 30 秒直奔翻車／盲測對比，中段再把真正的 AI 工程細節當成「破案解釋」拆出來，片尾收斂成一般人可截圖帶走的防呆／使用指南。
+
+1. **【優先 1｜首發破圈】《免費 AI 跟付費頂規模型做出來的東西到底差在哪？》**
+   - **日常外殼**：延續頻道最高表現的價格對比題材（`Arcay` `$169 vs $2.57`），直擊一般人最在意的「到底該不該花錢買付費版／頂規模型」。
+   - **工程內核**：Reasoning Tokens（推理算力）、Model Routing（模型路由）與成本效益權衡（Cost-Quality Trade-off）。
+   - **實測與畫面設計**：用同一個三階日常＋進階任務做盲測（例：① 寫一封客訴／職場信件 → ② 整理混亂長資料抓漏 → ③ 做出一個能直接用的互動小工具），反直覺揭曉「前兩題免費版就夠打、只有第三題才看得出貴在哪」；搭配可視化推論耗時／算力對比與盲測揭牌，避免做成枯燥規格表。
+2. **【優先 2｜高共鳴痛點】《為什麼叫 AI 改一個小地方，結果整個程式都壞掉？》**
+   - **日常外殼**：直接命中《LEST》留言區與所有 Vibe Coding／AI 寫作使用者的頭號崩潰瞬間（「修好 A、結果 B 壞掉」）。
+   - **工程內核**：Context Window 遺忘（上下文遺忘）、Regression Test（回歸測試）與自動化驗證護欄（Automated Guardrails）。
+   - **實測與畫面設計**：前 30 秒現場演一次「連叫 AI 改 3 個小需求 → 原本好好的功能第 3 輪直接崩壞」的連鎖翻車畫面；接著拆解背後上下文擠壓機制，並實測加上「機器裁判／回歸測試護欄」前後差異，最後翻譯成一般人也用得上的白話「防呆 SOP（自動驗收清單）」。
+3. **【優先 3｜日常困惑破案】《為什麼問 AI 同一個問題，每次給的答案都不一樣？》**
+   - **日常外殼**：幾乎每個 AI 使用者都遇過的日常玄學（「同一句提示詞，昨天給神答案、今天大失常」）。
+   - **工程內核**：Temperature（溫度參數）、Top-p 取樣機制、Seed 鎖定與 Structured Outputs（結構化輸出）。
+   - **實測與畫面設計**：切忌上數學課！前 30 秒用「同一句提示詞現場連抽 5 次轉蛋／抽卡」呈現答案飄移，中段用動態視覺化轉盤／拉桿展示調高與調低 Temperature 的真實差異，再做 A/B 實測示範工程端如何用 Seed 與 Structured Outputs 鎖死格式讓 AI 乖乖聽話。

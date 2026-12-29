@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2E2926"/>
+      <stop offset="100%" stop-color="#1C1917"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E5B887"/>
+      <stop offset="100%" stop-color="#B97B48"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
+  <!-- Minimalist salon wave + comb accent -->
+  <path d="M28 66 C34 36, 56 26, 78 32 C94 36, 102 48, 98 62 C94 74, 82 76, 74 70 C67 64, 68 52, 76 48"
+        fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M32 82 C44 96, 66 100, 88 90 C94 87, 98 83, 101 78"
+        fill="none" stroke="#F5EFE6" stroke-width="6.5" stroke-linecap="round"/>
+  <circle cx="52" cy="56" r="5" fill="#F5EFE6"/>
+</svg>

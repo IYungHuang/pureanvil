@@ -1,0 +1,13 @@
+{
+  "name": "PureAnvil 免費髮型與鬍型模擬器",
+  "short_name": "髮型鬍型模擬",
+  "description": "$0 免註冊・照片不上傳・離線可用的髮型／染髮／鬍型理容溝通模擬器",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F4EF",
+  "theme_color": "#2E2926",
+  "icons": [
+    { "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2E2926">
+  <title>PureAnvil 免費髮型與鬍型模擬器｜$0 免註冊・照片不上傳</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css?v=17">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <a href="../" class="back-link" aria-label="返回工具箱">← 工具箱</a>
+        <div class="brand-title">
+          <strong>PureAnvil 髮型理容模擬室</strong>
+          <span class="privacy-pill">100% 本機離線・0 上傳</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="resetAllBtn" class="btn-ghost">全部重置</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left: Mirror / Stage -->
+      <section class="stage-column" aria-label="造型預覽區">
+        <div class="source-bar">
+          <div class="source-group">
+            <button type="button" class="demo-btn active" data-demo="male">示範男</button>
+            <button type="button" class="demo-btn" data-demo="female">示範女</button>
+            <label class="upload-btn">
+              上傳照片
+              <input type="file" id="photoInput" accept="image/*" hidden>
+            </label>
+            <button type="button" id="cameraBtn" class="btn-outline">即時鏡頭</button>
+          </div>
+          <div class="compare-group">
+            <button type="button" id="holdCompareBtn" class="btn-outline">按住看原圖</button>
+            <button type="button" id="splitCompareBtn" class="btn-outline">左右拉桿</button>
+          </div>
+        </div>
+
+        <div class="stage-wrap" id="stageWrap">
+          <canvas id="stageCanvas" aria-label="髮型與鬍型模擬畫面"></canvas>
+          <video id="cameraVideo" playsinline muted hidden></video>
+          <div id="cameraGuide" class="camera-guide" hidden>
+            <div class="oval-frame"></div>
+            <span>請將臉部置於橢圓框內・正面光線最佳</span>
+          </div>
+          <div id="splitLine" class="split-line" hidden>
+            <span class="split-handle">↔</span>
+          </div>
+          <div class="stage-badge" id="activeSummary">原圖未套用</div>
+        </div>
+
+        <div class="status-bar">
+          <span id="statusText" data-tone="loading">正在載入…</span>
+        </div>
+      </section>
+
+      <!-- Right: Controls Workbench -->
+      <aside class="panel-column" aria-label="造型控制面板">
+        <nav class="tab-bar" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="hair">髮型</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="color">染髮</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="beard">鬍型</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="card">臉型與匯出</button>
+        </nav>
+
+        <div class="panel-scroll">
+          <!-- Tab 1: Hairstyles -->
+          <section id="panel-hair" class="tab-panel" role="tabpanel">
+            <div class="section-head">
+              <h2>24 款明星與沙龍髮型</h2>
+              <span class="hint-tag">支援參考照擷取</span>
+            </div>
+
+            <label class="ref-extract-banner">
+              <div class="ref-banner-text">
+                <strong>✨ 上傳明星／參考照，一鍵擷取髮型試戴</strong>
+                <span>選一張正面人像照，本機 AI 自動摳下頭髮戴到你頭上（0 上傳）</span>
+              </div>
+              <span class="ref-banner-btn">選參考照</span>
+              <input type="file" id="refHairInput" accept="image/*" hidden>
+            </label>
+
+            <div class="filter-pills filter-wrap">
+              <button type="button" class="filter-pill active" data-filter="all">全部</button>
+              <button type="button" class="filter-pill" data-filter="star">★ 明星款</button>
+              <button type="button" class="filter-pill" data-filter="m-ultra">男超短</button>
+              <button type="button" class="filter-pill" data-filter="m-mid">男短中</button>
+              <button type="button" class="filter-pill" data-filter="f-short">女極短</button>
+              <button type="button" class="filter-pill" data-filter="f-long">女中長</button>
+            </div>
+
+            <div id="hairFineTune" class="finetune-box" hidden>
+              <h3>貼合微調</h3>
+              <label class="slider-row">
+                <span>髮片大小</span>
+                <input type="range" id="hairScale" min="85" max="125" value="100">
+                <output id="hairScaleVal">100%</output>
+              </label>
+              <label class="slider-row">
+                <span>髮際線高低</span>
+                <input type="range" id="hairOffsetY" min="-12" max="12" value="0">
+                <output id="hairOffsetYVal">0%</output>
+              </label>
+              <label class="slider-row">
+                <span>舊髮柔化收邊</span>
+                <input type="range" id="oldHairFade" min="0" max="100" value="35">
+                <output id="oldHairFadeVal">35%</output>
+              </label>
+            </div>
+
+            <div id="hairGrid" class="hair-grid"></div>
+          </section>
+
+          <!-- Tab 2: Hair Dye -->
+          <section id="panel-color" class="tab-panel" role="tabpanel" hidden>
+            <div class="section-head">
+              <h2>即時髮絲染髮</h2>
+              <span class="hint-tag">保留真髮高光</span>
+            </div>
+            <p id="colorNote" class="panel-note">可直接染原本的真髮（由本機 AI 髮絲遮罩隔離背景），也會同步套用到上方選取的髮片。</p>
+
+            <div id="colorGrid" class="color-grid"></div>
+
+            <div class="finetune-box">
+              <label class="slider-row">
+                <span>染髮顯色度</span>
+                <input type="range" id="dyeIntensity" min="15" max="100" value="78">
+                <output id="dyeIntensityVal">78%</output>
+              </label>
+            </div>
+          </section>
+
+          <!-- Tab 3: Beard -->
+          <section id="panel-beard" class="tab-panel" role="tabpanel" hidden>
+            <div class="section-head">
+              <h2>5 區解剖毛流鬍型</h2>
+              <span class="hint-tag">478 點防穿幫</span>
+            </div>
+
+            <div id="beardGrid" class="beard-grid"></div>
+
+            <div id="beardSliders" class="finetune-box" hidden>
+              <h3>鬍鬚細節微調</h3>
+              <label class="slider-row">
+                <span>濃密度</span>
+                <input type="range" id="beardDensity" min="20" max="100" value="72">
+                <output id="beardDensityVal">72%</output>
+              </label>
+              <label class="slider-row">
+                <span>毛流長度</span>
+                <input type="range" id="beardLength" min="15" max="100" value="45">
+                <output id="beardLengthVal">45%</output>
+              </label>
+              <label class="slider-row">
+                <span>熟男灰白感</span>
+                <input type="range" id="beardGray" min="0" max="80" value="0">
+                <output id="beardGrayVal">0%</output>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="beardColorMatch" checked>
+                <span>鬍色與選定髮色連動</span>
+              </label>
+            </div>
+          </section>
+
+          <!-- Tab 4: Face Shape & Export -->
+          <section id="panel-card" class="tab-panel" role="tabpanel" hidden>
+            <div class="section-head">
+              <h2>三庭五眼臉型分析</h2>
+              <div class="filter-pills">
+                <button type="button" class="filter-pill gender-mode-btn active" data-gmode="male">男士理容</button>
+                <button type="button" class="filter-pill gender-mode-btn" data-gmode="female">女士美髮</button>
+              </div>
+            </div>
+            <div id="faceAnalysisCard" class="analysis-card"></div>
+
+            <div class="salon-tech-box">
+              <h3>沙龍溝通技術備註（會印在參考卡上）</h3>
+              <label class="select-row">
+                <span>個人髮質</span>
+                <select id="hairTextureSelect">
+                  <option value="一般直髮">一般直髮</option>
+                  <option value="細軟扁塌髮">細軟扁塌髮</option>
+                  <option value="粗硬自然捲">粗硬自然捲</option>
+                  <option value="曾漂髮／受損髮">曾漂髮／受損髮</option>
+                </select>
+              </label>
+              <label class="select-row" id="maleFadeRow">
+                <span>兩側推剪</span>
+                <select id="fadeHeightSelect">
+                  <option value="中漸層 Mid Fade（#1–#2）">中漸層 Mid Fade（#1–#2）</option>
+                  <option value="低漸層 Low Fade（保守自然）">低漸層 Low Fade（保守自然）</option>
+                  <option value="高漸層 High Skin Fade（#0.5）">高漸層 High Skin Fade（#0.5）</option>
+                  <option value="不推剪（剪刀順修）">不推剪（剪刀順修）</option>
+                </select>
+              </label>
+              <label class="select-row" id="femaleStyleRow" hidden>
+                <span>整理偏好</span>
+                <select id="stylingPrefSelect">
+                  <option value="好整理自然吹乾">好整理自然吹乾</option>
+                  <option value="可搭配電棒造型">可搭配電棒造型</option>
+                  <option value="希望搭配溫塑／縮毛燙">希望搭配溫塑／縮毛燙</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="export-section">
+              <h3>帶去剪髮／傳給朋友投票</h3>
+              <button type="button" id="exportCardBtn" class="btn-primary">
+                生成「美髮／理容溝通參考卡」
+              </button>
+              <div class="grid-export-row">
+                <button type="button" id="saveLookBtn" class="btn-secondary">
+                  收藏目前造型（<span id="savedLooksCount">0 / 3</span>）
+                </button>
+                <button type="button" id="exportGridBtn" class="btn-secondary" disabled>
+                  生成 4 格投票圖
+                </button>
+              </div>
+              <p class="legal-note">所有影像處理均在你的裝置本機完成，飛航模式也能使用，不會將照片傳送至任何外部伺服器。</p>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Export Preview Modal (Modern Web Guidance: closedby="any" + showModal + overscroll-behavior) -->
+  <dialog id="exportDialog" closedby="any" aria-labelledby="exportDialogTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="exportDialogTitle">匯出預覽</h2>
+        <form method="dialog">
+          <button type="submit" class="btn-close" aria-label="關閉">✕</button>
+        </form>
+      </div>
+      <div class="dialog-body">
+        <img id="exportPreviewImg" alt="匯出預覽圖">
+      </div>
+      <div class="dialog-foot">
+        <a id="exportDownloadLink" class="btn-primary" download="pureanvil-hair-card.png">下載高清 PNG</a>
+        <form method="dialog">
+          <button type="submit" class="btn-ghost">關閉</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/app.js?v=17"></script></script></script></script></script></script></script></script></script></script></script>
+</body>
+</html>

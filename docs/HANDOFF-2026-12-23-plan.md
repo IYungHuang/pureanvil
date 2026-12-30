@@ -1,6 +1,12 @@
 # HANDOFF｜2026-12-23 規劃與進度（接續 HANDOFF-next-three-productions.md）
 
-> 更新：2026-12-23 09:55（+08:00）｜尚未提交 git｜總表見 [HANDOFF-next-three-productions.md](HANDOFF-next-three-productions.md)
+> 更新：2026-12-26 10:55（+08:00）｜尚未提交 git｜總表見 [HANDOFF-next-three-productions.md](HANDOFF-next-three-productions.md)
+
+## 零、2026-12-26 已拍板開工方案（⏸️ 待使用者通知再動工）
+1. **D2 參考投影片（`D2-slide/ref.png`）**：開工時直接由 Agent 製作一張乾淨雙色、40%+ 留白的 16:9 參考投影片存為 `episodes/flagship-app-demos/D2-slide/ref.png`，隨即實跑 D1–D6。
+2. **影片類合集第 5 章「波形對齊拍點」操作畫面**：本機未裝 CapCut／DaVinci，改採真實 Web Audio 雙軌波形時間軸實錄「波形放大找峰值 → 拖曳對齊鼓點」操作畫面（口播保留 CapCut／DaVinci 免費版皆可看波形的教學）。
+3. **硬碟清理與推進順序**：開工時先安全清理非保護集數（排除 `ep03/05/07/10/17`）的 108 個中繼無聲／無 BGM `.mp4`（可再騰出約 `4.17 GB`，合計約 `20.2 GB` 可用）→ 依上架順序先一條龍完成 **App 類旗艦合集（含 Short＋封面＋Publish Pack `--dry-run`）**，再完成 **影片類旗艦合集**，兩支皆於上傳前先給使用者確認。
+4. **目前狀態**：**暫緩執行，待使用者通知開工**。
 
 ## 一、今天已完成
 1. **上架順序對調與延至下週六日（使用者指示）**：App 類 **2027-01-02（六）**、影片類 **2027-01-03（日）**，兩支都是 10:00 長片、21:00 Short。因目前 token 用量有限，製作暫停、改排下週開工（兩支仍維持週六／週日相鄰上架，腳本結尾「明天／昨天」無需修改）。

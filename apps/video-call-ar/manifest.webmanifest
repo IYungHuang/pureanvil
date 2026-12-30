@@ -1,0 +1,9 @@
+{
+  "name": "PureAnvil 免費 AR 視訊通話",
+  "short_name": "AR 視訊",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1d1520",
+  "theme_color": "#2B1E2F",
+  "icons": [{ "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

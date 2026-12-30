@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: #141210;
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  }
+  .canvas {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: radial-gradient(circle at 60% 48%, #3c2a1e 0%, #12100e 100%);
+  }
+  /* Left panel: Cold desaturated original / 3D plastic wig contrast */
+  .panel-left {
+    position: absolute; inset: 0;
+    clip-path: polygon(0 0, 52% 0, 44% 100%, 0 100%);
+    background: #1c222b;
+    overflow: hidden;
+  }
+  .panel-left .bg-face {
+    position: absolute; left: 260px; top: -40px; width: 1040px; height: 1230px;
+    object-fit: cover; object-position: center 22%;
+    filter: saturate(0.45) contrast(1.08) brightness(0.88);
+  }
+  /* Right panel: Warm vibrant 1-sec celebrity hair extraction */
+  .panel-right {
+    position: absolute; inset: 0;
+    clip-path: polygon(52% 0, 100% 0, 100% 100%, 44% 100%);
+    background: #2b1e16;
+    overflow: hidden;
+  }
+  .panel-right .bg-face {
+    position: absolute; left: 260px; top: -40px; width: 1040px; height: 1230px;
+    object-fit: cover; object-position: center 22%;
+    filter: saturate(1.18) contrast(1.06) brightness(1.05);
+  }
+  /* Glowing diagonal manga divider */
+  .slash-svg {
+    position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 6;
+  }
+  /* Left side inset card: 3D plastic hair fail evidence */
+  .fail-card {
+    position: absolute; left: 54px; bottom: 54px; z-index: 12;
+    width: 390px; background: #14171f; border: 7px solid #ff3b30; border-radius: 20px;
+    overflow: hidden; box-shadow: 12px 12px 0 #000;
+    transform: rotate(-2.5deg);
+  }
+  .fail-card img { width: 100%; height: 225px; object-fit: cover; object-position: 66% 10%; display: block; }
+  .fail-cap {
+    background: #ff3b30; color: #fff; font-size: 42px; font-weight: 900;
+    text-align: center; padding: 12px 8px; letter-spacing: 1px;
+  }
+  /* Right side: Celebrity reference photo PiP + arrow */
+  .ref-pip {
+    position: absolute; right: 56px; top: 48px; z-index: 12;
+    width: 320px; background: #fff; border: 8px solid #111; border-radius: 22px;
+    overflow: hidden; box-shadow: 12px 12px 0 #000;
+    transform: rotate(2.5deg);
+  }
+  .ref-pip img { width: 100%; height: 340px; object-fit: cover; object-position: center 15%; display: block; }
+  .ref-pip-cap {
+    background: #111; color: #ffe047; font-size: 32px; font-weight: 900;
+    text-align: center; padding: 10px 6px;
+  }
+  /* Top-left badge */
+  .top-badge-l {
+    position: absolute; left: 54px; top: 48px; z-index: 12;
+    background: #e11d48; color: #fff; font-size: 52px; font-weight: 900;
+    padding: 16px 32px; border: 7px solid #111; border-radius: 16px;
+    box-shadow: 10px 10px 0 #111; transform: rotate(-2deg);
+  }
+  /* Bottom-right main headline + $0 seal (raised above YouTube 06:34 timestamp safe zone) */
+  .hero-title {
+    position: absolute; right: 54px; bottom: 145px; z-index: 15;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 16px;
+  }
+  .price-seal {
+    background: #16a34a; color: #fff; font-size: 56px; font-weight: 900;
+    padding: 12px 34px; border: 7px solid #111; border-radius: 999px;
+    box-shadow: 9px 9px 0 #111; transform: rotate(-3deg);
+  }
+  .main-line {
+    background: #ffe047; color: #111; font-size: 118px; font-weight: 900; line-height: 1.05;
+    padding: 20px 40px; border: 10px solid #111; border-radius: 22px;
+    box-shadow: 14px 14px 0 #111; letter-spacing: -2px;
+  }
+  .fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="panel-left">
+    <img class="bg-face" src="./media/crop_male_orig.jpg" alt="original">
+  </div>
+  <div class="panel-right">
+    <img class="bg-face" src="./media/crop_male_star.jpg" alt="celebrity-hair">
+  </div>
+
+  <div id="fx-halftone" class="fx-layer"></div>
+  <div id="fx-lines" class="fx-layer"></div>
+
+  <svg class="slash-svg" viewBox="0 0 1920 1080">
+    <line x1="998" y1="-20" x2="845" y2="1100" stroke="#111" stroke-width="28"/>
+    <line x1="998" y1="-20" x2="845" y2="1100" stroke="#ffe047" stroke-width="10"/>
+    <!-- Center slider knob on the diagonal -->
+    <circle cx="922" cy="540" r="46" fill="#111" stroke="#ffe047" stroke-width="8"/>
+    <text x="922" y="556" text-anchor="middle" fill="#ffe047" font-size="44" font-weight="900">↔</text>
+  </svg>
+
+  <div class="fail-card">
+    <img src="./media/cc0_3d_hair_test.jpg" alt="3d fail">
+    <div class="fail-cap">3D 塑膠假髮 ❌</div>
+  </div>
+
+  <div class="ref-pip">
+    <img src="./media/star_male_ref.jpg" alt="star ref">
+    <div class="ref-pip-cap">上傳明星照 → 秒戴</div>
+  </div>
+
+  <div class="hero-title">
+    <div class="price-seal">$0 免費・飛航可用</div>
+    <div class="main-line">1秒摳明星頭</div>
+  </div>
+</div>
+
+<script src="/skill-res/manga-fx.js"></script>
+<script>
+  MangaFX.halftoneLayer(document.getElementById('fx-halftone'), {
+    color: '#000', opacity: 0.30, spacing: 20, dotRadius: 4.5,
+    fadeCx: 920, fadeCy: 480, fadeInnerR: 340, fadeOuterR: 980
+  });
+  MangaFX.concentrationLines(document.getElementById('fx-lines'), {
+    cx: 920, cy: 480, count: 68, innerMin: 360, innerMax: 520,
+    color: '#fff6c2', opacity: 0.34, seed: 2026
+  });
+</script>
+</body>
+</html>

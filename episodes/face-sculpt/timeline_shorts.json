@@ -1,0 +1,47 @@
+{
+  "type": "part",
+  "name": "shorts",
+  "dur": 51.741,
+  "voEnd": 51.091,
+  "holdStart": 51.391,
+  "endscreenStart": 51.391,
+  "endscreenDur": 0,
+  "segments": [
+    {
+      "id": "s01_hook",
+      "text": "拿美顏照去醫美諮詢，最怕做完僵硬變塑膠臉？市面模擬軟體不是收月費就是要傳素顏照，我直接花零元做了一個免註冊、開飛航都能用的免費 3D 臉部微調模擬器送你！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/face-sculpt/shorts_work/audio/s01_hook.wav",
+      "durationSec": 12.677,
+      "startSec": 0.15,
+      "endSec": 12.827,
+      "sceneEndSec": 13.297
+    },
+    {
+      "id": "s02_pores",
+      "text": "打開先在本機量你的三庭五眼比例，原本均衡的部位絕不亂動！最狂的是淡化淚溝跟法令紋不用糊臉磨皮，而是只提亮底層暗影、表層毛孔百分之百保留，完全不變蠟像！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/face-sculpt/shorts_work/audio/s02_pores.wav",
+      "durationSec": 12.731,
+      "startSec": 13.047,
+      "endSec": 25.778,
+      "sceneEndSec": 26.448
+    },
+    {
+      "id": "s03_3d_guard",
+      "text": "更狂的是點一下直接變 3D 頭模！可以轉到側面九十度看側臉線條、切石膏跟熱力圖檢查到底動了哪裡；拉太誇張還會跳出醫美護理師護欄提醒你別過度調整！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/face-sculpt/shorts_work/audio/s03_3d_guard.wav",
+      "durationSec": 11.733,
+      "startSec": 25.998,
+      "endSec": 37.731,
+      "sceneEndSec": 38.601
+    },
+    {
+      "id": "s04_card_cta",
+      "text": "最後一鍵生出帶審美偏好的溝通參考卡，或四格對比圖傳 LINE 問親友。免費網址跟護理師一路狠審十九版全紀錄，點左下角相關影片進去領！假如想要更細部或更全面的功能，留言敲碗跟我說！",
+      "wavPath": "/Users/appgongyong/pureanvil/episodes/face-sculpt/shorts_work/audio/s04_card_cta.wav",
+      "durationSec": 13.14,
+      "startSec": 37.951,
+      "endSec": 51.091,
+      "sceneEndSec": 52.161
+    }
+  ]
+}

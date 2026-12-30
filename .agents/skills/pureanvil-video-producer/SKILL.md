@@ -103,6 +103,16 @@ python3 .agents/skills/pureanvil-video-producer/scripts/asr_check.py <workdir>
 - 同時產出 `<workdir>/chartimes.json`（每字實際起始秒數）。字幕時間**不可再用字數比例平分**：參考 `episodes/ep09-arcay/subs_align.js`（逐字時間 → 吸附到最近真實停頓 → 最後一句在最後一個字後 0.6 秒收掉），停頓資料由 `episodes/ep09-arcay/gen_pauses.mjs` 產生。
 - 之後任何一段重錄，都要重跑 `asr_check.py` 再渲染。
 
+### Stage 2.8｜短片導演 ＋ YouTube 成長經理雙人分鏡聯審（寫 `scene.js` 前必做，2026-12-27 固化、2026-12-29 升級雙守門人）
+為避免「寫完、渲完才發現畫面呆板、圖層打架、或點擊／留存設計不足」的事後諸葛，每支長片在動手寫 `scene.js` 之前，必先完成逐段動態分鏡表並通過**雙守門人聯審**：
+- **短片導演 Agent（`Short-Form Film Director & Visual Editor`）**：嚴格把關以下 5 條視覺鐵律（App／互動工具類若無實機錄製 15fps `seq` 一律直接 `NO-GO ❌`）：
+1. **畫面與旁白強因果對應**：禁止把無關的 AI 氛圍影片拿來當背景壁紙循環播；單支 AI 影片上限 **3–5 秒**且須為具象演出，抽象幾何／流程／角度概念一律改用程式化 SVG/Canvas 動態圖解（例：俯視旋轉圖、紅筆路徑）。
+2. **3–5 秒視覺節拍律（`directorCues` 視線導引＋座標網格實測鐵律）**：任何畫面停留超過 4 秒，必有明確視覺動作踩在旁白重音上（聚光燈壓暗＋挖亮、SVG 動態手繪紅圈／箭頭、2.2× 局部放大鏡），禁止 `multi()` 按秒數機械均分。**禁止盲猜 `(x, y)` 座標**：凡標註實機介面元素，必先對 `1920×1080` 底圖套 100px 座標網格實測精準框位、標註期間底圖鎖定 `zoom: 1.0→1.0` 防止飄移，且開渲前必逐一抽幀用 `read_file` 確認 100% 框準目標。
+3. **禁止靜態文字牆與提前劇透（`kineticDemo` 逐行演進卡）**：Demo／對照段禁止整張貼滿 15 行小字硬撐 30 秒；講 A 組時只開左欄，講到 B 組才滑入右欄；當下僅高亮唸到的那 1 行（其餘壓暗 `0.2`），關鍵數字用 0.2s 印章砸下。
+4. **四區硬性安全框＋視覺減法**：頂部 HUD（`y: 0–74px`）、主安全區（`x: 64–1560, y: 88–900`）、底部字幕（`y > 925`）、右下主理人（`x > 1590, y > 680`）嚴禁互撞；卡片背板不透明度拉高至 `0.90–0.92`（防底層文字透出），高密度畫面主理人自動縮小讓位，精簡多餘漂浮裝飾不搶焦。
+5. **微動態進退場**：所有覆蓋層卡片皆採 `0.25s easeOutCubic` 滑入淡出，禁止零動畫硬切。
+- **固定常駐 YouTube 成長經理 Agent（`YouTube Growth Manager`）**：同步審查前 15 秒結果兌現度、關卡懸念密度（防 1:22 平均流失點）、雙封面點擊反差與不暴雷、以及 Shorts 導流／留言區轉化設計，確認成長面 `GO ✅`。
+
 ### Stage 3｜組裝 HTML 視覺說明組件舞台
 1. 讀取 [references/ui-components-guide.md](./references/ui-components-guide.md) 與 `<workdir>/timeline.json` 的真實秒數，建立舞台 HTML（引用 [resources/pureanvil-stage.css](./resources/pureanvil-stage.css)），於 Peer Review / 現實代價段落嵌入 `.pa-anvil-audit`（鐵砧三指標體檢卡：`🔴 純抽卡 / 🟡 半可控 / 🟢 可複用`），並於技術護欄／片尾總結嵌入 `.pa-analogy-pill`（白話類比膠囊）與 `.pa-prompt-recipe`（白話萬用咒語卡），照顧非工程師觀眾。
 2. 舞台必須實作 `window.setTime = async function(t)`：所有動畫、字卡點亮、程式碼 Diff、終端機紅綠燈與底部字幕皆須為 **`t` 的純函數（Deterministic）**，嚴禁依賴 `setInterval` 或即時 CSS transition，確保逐幀截圖 100% 精準。
@@ -116,13 +126,18 @@ python3 .agents/skills/pureanvil-video-producer/scripts/asr_check.py <workdir>
         - **App／互動工具類**：實機開啟作品頁，抓取多種狀態、模式、圖表或控制面板截圖，並錄製 **2–3 段動態互動 B-roll 序列（`seq`）**。
         - **影片類**：取得原片後先去頭尾、裁切黑邊與平台 UI／字幕條輸出 `1080p` 乾淨母帶，抽出 **10+ 張代表性關鍵幀**；若有物理破綻／鑑識證據（如計時器紅針反跳），直接依序排成背景對照，並嵌入真實原片靜音試映窗（`BGM 0%`）。
      2. **`crt-runtime.js` `zoom` 語法防呆（必查）**：**嚴禁寫成陣列 `zoom: [1.01, 1.08]`**（runtime 只讀物件，陣列會讓 `from/to` 變 `undefined` 而在 `0.18s` 後凍結不動！）。一律使用物件格式：**`zoom: { from: 1.01, to: 1.09, at: 0, dur: <該鏡頭秒數>, focus: [fx, fy] }`**，讓每個鏡頭從頭到尾平滑推進；使用 `seq` 動態序列時須確認 `d <= (frameCount - 1) / seqFps`（runtime 不自動循環）。
-     3. **渲染前預檢（Pre-render Gate）**：啟動渲染前必查四項——(a) `media` 切換數達標；(b) 所有 `zoom` 皆為 `{ from, to, at, dur, focus }` 物件；(c) CSS 卡片底色透明度 `<= 0.75`；(d) **`buildSubs()` 確實讀取 `chartimes.json`（禁以字元數比例平分，防英文詞擠慢中文字幕）**，並確認鐵砧三指標卡（`audit`）旁有對應三色粗像素史萊姆出場。任一項未過不得開渲。
+     3. **渲染前預檢（Pre-render Gate＋5 秒實機冒煙截圖）**：啟動長片渲染前必查五項——(a) `media` 切換數達標且所有 `seq` 皆含 `%04d` 檔名格式與 `seqStart: 1`；(b) 所有 `zoom` 皆為 `{ from, to, at, dur, focus }` 物件；(c) 字幕皆經 `window.alignedSubs()` 產出有效 `.html` 字串（禁手寫 fallback `.text` 造成 `undefined`）；(d) `subOutro`（單數）與 `amplitude` 欄位名正確；(e) **必先用 Headless Chrome 對關鍵段（含字幕、動態 `seq`、總表、End Screen）抽 2–3 張 5 秒實機預檢圖並用 `read_file` 確認無破圖與 `undefined`**，任一項未過不得開渲全片。
      4. **異源片段拼接鐵律**：長片含靜音試映窗或不同來源影片時，**禁止 `concat -c:v copy -c:a copy`**（易觸發 AAC 解碼錯誤）；一律用 `filter_complex` 統一 `fps=30,scale=1920:1080:flags=lanczos,format=yuv420p,setsar=1` 與 `aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo` 後 `concat=n=K:v=1:a=1`。
      5. **`mixBgmWithDucking` 單次終混鐵律（2026-12-24 固化）**：`mix_bgm.mjs` 會在尾端附加約 5.4 秒片尾獨奏靜止畫面；分段渲染時中繼段落（`part_01..part_N`）**嚴禁單獨呼叫 `mixBgmWithDucking`**（會造成每段銜接處凍結 5 秒！），一律先無 BGM `filter_complex concat` 拼成全片後，**只在最後對全片呼叫一次 `mixBgmWithDucking`**（搭配二維陣列 `muteWindows: [[s, e], ...]` 在片頭與原音試映窗靜音 BGM）。
      6. **多段拼接進度條連續鐵律（2026-12-24 固化）**：分段渲染長片前必先精算全片總長與各段 `progressOffset`，寫入 `scene.progressOffset` 與 `scene.progressTotal`，確保底部熔岩進度條與史萊姆從 `0% → 100%` 連續前進、絕不中途歸零。
      7. **片頭預設一律用 8-bit 小鐵匠 CRT 版（`--style crt`，2026-12-24 固化）**：除非使用者明確要求 `classic`，所有集數（不分單雙號）一律使用 `--style crt`。
      8. **外語原音試映必配中英雙語字幕（2026-12-24 固化）**：引用外語原片試映段時，必疊加繁體中文＋原文雙語字幕（高對比深底條，位於安全區底部；本機 `ffmpeg` 無 `drawtext` 時以 Headless Chrome 輸出透明 PNG 疊圖）。
      9. **動態剪接呼吸感＋英文不斷字（2026-12-24 固化）**：講解段優先採 15fps 動態 `seq`，毛玻璃字卡每段只出現 **5–8 秒**讓全螢幕畫面呼吸；字幕切行必避開英文字母中間（禁止把 `NPC` 切成 `PC`）。
+     10. **禁止全靜態圖表／截圖投影片偷懶（App 實機動態錄製硬性鐵律，2026-12-27 固化、2026-12-29 強化）**：長片與 Shorts 每個章節**嚴禁只用靜態截圖或圖表緩進緩退當投影片展示**！
+         - **App／互動工具類題材**：**必做前置步驟**——開寫 `scene.js` 前，自動以本機 Headless Chrome CDP（參考 `episodes/hair-studio/record_broll.mjs`）直接操演活生生的網頁，預先錄製 **4–6 段 15fps 1920×1080 真實互動操作序列 `seq`**（如拖動滑桿、左右對比拉桿掃描、點選切換效果、上傳圖片、彈出對話框等），確保全片 **80% 以上時間皆為真實動態畫面**，絕不需要使用者再提醒。**強制因果同步鐵律**：每一段動態操作皆須依 `chartimes.json` 逐句對齊口播內容（講到拉灰白滑桿才出現拉灰白滑桿、講到上傳明星照才出現擷取移植、講到彈出溝通卡才彈出溝通卡），嚴禁把無關的動態錄影當壁紙亂塞湊數。
+         - **影片／觀點類題材**：主動穿插 **3–10 秒真實動態影片 B-roll**（原片試映或動態情境短片）＋程式化 SVG 動態圖解，採「動態影像 ↔ 實機／A/B 對照 ↔ 精簡毛玻璃重點卡」交錯節奏。Pre-render Gate 必同時驗證：(e) 每個章節皆含動態 `seq` 鏡頭；(f) 自訂 overlay 確實掛載於 `window.CRT_COMPONENTS`（`({ stage, scene })`）且抽幀確認關鍵總表／對照卡真實可見。
+     11. **招牌「可截圖重點總表」結尾橋段（2026-12-27 固化，長期固定配置）**：凡屬多招數教學、實測合集、避坑清單或工具對照類長片，於片尾進入 YouTube End Screen 前（`R.subOutro` 前約 `12–20 秒`）**固定安排一張「可截圖對照總表」**——以動態熔爐鐵砧火花影片為底（可重用 `episodes/flagship-app/broll/vid_anvil_outro/`），搭配半透明毛玻璃三欄表（招數／核心原則／可直接複製指令或避坑動作，含 `[可直接複製]` 金色標籤，逐列點亮後全亮定格 5–6 秒供觀眾截圖），參考樣板見 `episodes/flagship-app/fa_overlays.css`（`.fa-table`）與 `fa_overlays.js`（`checklist`）。
+     12. **零死寂空拍鐵律（Dead-Air Gate，2026-12-27 固化）**：嚴禁為了硬湊片長而在兩段口播之間塞入 5–15 秒的無聲乾等；除非是「具真實原片聲音的靜音試映窗」或「片尾可截圖總表定格（`<= 4 秒`）」，其餘段落間無口白空拍一律壓在 **`<= 2.5 秒`** 內，並納入 Pre-render Gate 自動檢核。
    - **2.1 像素主理人＋熔爐火花史萊姆（預設常駐）**：
      - Comms Box 頭像必須依口播情緒主動切換 18 款表情（尤其善用 2.1 新增的 `glasses_glint` 推眼鏡破案、`facepalm` 扶額吐槽、`sip_coffee` 淡定看 A 組翻車、`alert_red` 紅光警報、`laugh` 大笑、`thumbs_up` 片尾比讚），禁止整集只停在 `idle/talk`。
      - **🔥 熔爐火花史萊姆**（`R.slimeCompanion` 與 `R.slimeProgress`，`crt-components.js` 預設雙軌啟用）：Comms Box 框頂史萊姆隨紅黃綠燈變色彈跳；同時粗像素史萊姆沿底部／頂部熔岩進度條從 `0% → 100%` 一路跟跑（`slime_hop` / `slime_dash` / `slime_celebrate`）。
@@ -150,3 +165,13 @@ python3 .agents/skills/pureanvil-video-producer/scripts/asr_check.py <workdir>
 2. 實機截圖／影片裁切邊緣是否乾淨（沒有切一半的按鈕或文字）？
 3. `ffprobe` 驗證解析度、音軌 `24000Hz/48000Hz` AAC 與 `+faststart` 皆正常。若有重疊，立即調整 CSS 座標重算該段。
 4. **字幕對嘴抽查**：挑 2–3 段（尤其 Stage 2.5 標 ⚠️ 或語速特別慢／快的段落）剪 20–30 秒試播片給使用者聽，確認字幕在對的字出現；不能只看靜態圖就宣稱同步。
+
+### Stage 5.5｜短片導演 Agent 成片終審（Final Director QA Gate，交付使用者前必做，2026-12-27 固化）
+成片渲染與混音完畢後、**交付給使用者看片或執行上傳前**，必由獨立的 **短片導演 Agent（`Short-Form Film Director & Visual Editor`）** 針對**最終成片 MP4 實抽幀**進行最後把關（不可只看程式碼或開渲前預覽圖）：
+1. **標註座標 100% 命中檢核**：從最終成片抽驗**每一處** `directorCues`（聚光燈、紅圈、箭頭、放大鏡），確認 100% 精準框中目標元素、無飄移、無圈到空白處。
+2. **四區零碰撞檢核**：確認 `ANVIL_LAB //`、`REC` 時間碼、字幕框、右下主理人皆未擋住任何關鍵數據或標註標籤。
+3. **無穿幫／無呆板檢核**：確認無 AI 外星亂碼、無電視彩條、無重複循環壁紙、結尾可截圖總表完整清晰。
+4. **未過直接退修**：任一項目未通過不得交付使用者，必先修正重渲並複檢通過後才算完工。
+
+### Stage 5.8｜YouTube 成長經理上架前終審（Pre-Publish Growth Gate，2026-12-29 固化）
+在執行 `upload_youtube.mjs` 上架前，必將最終渲染好的 **16:9 長片封面、9:16 Shorts 封面、標題候選、說明欄與 Golden 3+2/3+3 Hashtags** 送交固定常駐的 **YouTube 成長經理 Agent** 終審：驗證在「推薦影片」小縮圖尺寸下的秒懂程度、標題與縮圖互補不重複、Hashtag 流量池精準度與置頂留言互動鉤子，過關後方可交付使用者確認上架。

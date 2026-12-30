@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: #101417;
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  }
+  .canvas {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: #101417;
+  }
+  /* Left panel: Clean single HD 2D portrait (zero 3-way clutter) */
+  .panel-left {
+    position: absolute; inset: 0;
+    clip-path: polygon(0 0, 53% 0, 44% 100%, 0 100%);
+    background: #1e242a;
+    overflow: hidden;
+  }
+  .panel-left img {
+    position: absolute; left: 60px; top: -40px; width: 960px; height: 1180px;
+    object-fit: cover; object-position: center 22%;
+    filter: contrast(1.06) saturate(1.04);
+  }
+  /* Right panel: Vibrant 3D 45° Heatmap head model */
+  .panel-right {
+    position: absolute; inset: 0;
+    clip-path: polygon(53% 0, 100% 0, 100% 100%, 44% 100%);
+    background: radial-gradient(circle at 68% 45%, #1e2e3a 0%, #0d141a 100%);
+    overflow: hidden;
+  }
+  .panel-right img {
+    position: absolute; right: 160px; top: -20px; width: 1020px; height: 1160px;
+    object-fit: cover; object-position: center 22%;
+    filter: contrast(1.12) saturate(1.22);
+  }
+  .slash-svg {
+    position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; z-index: 6;
+  }
+  .fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+
+  /* Top-right 3D angle callout */
+  .angle-pill {
+    position: absolute; right: 56px; top: 52px; z-index: 14;
+    background: #0ea5e9; color: #fff; font-size: 54px; font-weight: 900;
+    padding: 16px 34px; border: 7px solid #111; border-radius: 20px;
+    box-shadow: 10px 10px 0 #111; transform: rotate(2deg);
+  }
+  /* Bottom-left small clay 90° inset showing true 3D side profile */
+  .clay-card {
+    position: absolute; left: 54px; bottom: 56px; z-index: 14;
+    width: 340px; background: #141920; border: 7px solid #ffe047; border-radius: 20px;
+    overflow: hidden; box-shadow: 12px 12px 0 #000;
+    transform: rotate(-2.5deg);
+  }
+  .clay-card img { width: 100%; height: 260px; object-fit: cover; object-position: center 22%; display: block; }
+  .clay-cap {
+    background: #111; color: #ffe047; font-size: 34px; font-weight: 900;
+    text-align: center; padding: 10px 8px;
+  }
+  /* Bottom-right main headline raised above YouTube timestamp safe zone */
+  .hero-title {
+    position: absolute; right: 54px; bottom: 148px; z-index: 15;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 16px;
+  }
+  .price-seal {
+    background: #16a34a; color: #fff; font-size: 56px; font-weight: 900;
+    padding: 12px 34px; border: 7px solid #111; border-radius: 999px;
+    box-shadow: 9px 9px 0 #111; transform: rotate(-2.5deg);
+  }
+  .main-line {
+    background: #ffe047; color: #111; font-size: 122px; font-weight: 900; line-height: 1.05;
+    padding: 20px 42px; border: 10px solid #111; border-radius: 22px;
+    box-shadow: 14px 14px 0 #111; letter-spacing: -2px;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="panel-left">
+    <img src="./media/hero_2d_orig.jpg" alt="2D original">
+  </div>
+  <div class="panel-right">
+    <img src="./media/hero_3d_heatmap45.jpg" alt="3D heatmap 45">
+  </div>
+
+  <div id="fx-halftone" class="fx-layer"></div>
+  <div id="fx-lines" class="fx-layer"></div>
+
+  <svg class="slash-svg" viewBox="0 0 1920 1080">
+    <line x1="1018" y1="-20" x2="845" y2="1100" stroke="#111" stroke-width="28"/>
+    <line x1="1018" y1="-20" x2="845" y2="1100" stroke="#ffe047" stroke-width="10"/>
+    <circle cx="932" cy="540" r="46" fill="#111" stroke="#ffe047" stroke-width="8"/>
+    <text x="932" y="556" text-anchor="middle" fill="#ffe047" font-size="40" font-weight="900">3D</text>
+  </svg>
+
+  <div class="angle-pill">轉 90° 看 3D 側臉</div>
+
+  <div class="clay-card">
+    <img src="./media/hero_3d_clay90.jpg" alt="3D clay 90">
+    <div class="clay-cap">石膏看側臉線條</div>
+  </div>
+
+  <div class="hero-title">
+    <div class="price-seal">$0 免費・零上傳</div>
+    <div class="main-line">拒變塑膠臉！</div>
+  </div>
+</div>
+
+<script src="/skill-res/manga-fx.js"></script>
+<script>
+  MangaFX.halftoneLayer(document.getElementById('fx-halftone'), {
+    color: '#000', opacity: 0.28, spacing: 20, dotRadius: 4.5,
+    fadeCx: 930, fadeCy: 480, fadeInnerR: 340, fadeOuterR: 980
+  });
+  MangaFX.concentrationLines(document.getElementById('fx-lines'), {
+    cx: 930, cy: 480, count: 64, innerMin: 360, innerMax: 520,
+    color: '#fff6c2', opacity: 0.30, seed: 2027
+  });
+</script>
+</body>
+</html>

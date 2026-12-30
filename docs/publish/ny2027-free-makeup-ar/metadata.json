@@ -1,0 +1,24 @@
+{
+  "title": "2027 新年禮物！美妝試妝 App 月費 290 元還要傳素顏？我做了免費離線版直接送你（開飛航也能玩）",
+  "description": "試兩個口紅顏色就要月費 290 元，還要註冊帳號、把素顏正臉上傳到別人伺服器？\n作為 2027 新年禮物，我直接做了一個 0 元、免註冊、無廣告、素顏完全不上傳的《PureAnvil 免費美妝試妝鏡》送給大家——第一次載入後，直接開飛航模式一樣能換妝！\n\n🎁 免費領取試妝鏡（直接開就能玩）：\nhttps://iyunghuang.github.io/pureanvil/makeup-ar/\n🧰 PureAnvil 免費視覺工具箱總入口：\nhttps://iyunghuang.github.io/pureanvil/\n\n這集也把整個「翻車到完工」的真實過程攤開給你看：一開始只丟一句話給 AI，它畫出像紙紮人的實心油漆唇、變瘀青的冰藍眼影，往下滑臉還直接消失。經過美妝師、UI/UX 設計師、工程師三輪打臉改造（包含把首次開站從 30 秒壓到 4.9 秒），最後整理出不寫程式也能用的 3 個防翻車提問法。\n\n⏱️ 章節時間軸\n00:00 Cold Open：受不了月費 290 元的新年免費禮物\n00:28 片頭\n00:30 Group A 翻車實測：一句話 AI 紙紮人＋滑下去臉消失\n01:14 第一輪改造（美妝師）：冷色防瘀青、膚色推薦與獨立眉妝\n01:55 第二輪改造（UI/UX）：100dvh 鎖定試妝鏡＋單手 7 分頁\n02:32 第三輪改造（工程師）：單層管線、4.9 秒秒開與 0 上傳驗真\n03:18 12 款明星妝與 4 格問閨蜜對比圖＋5 秒手機防呆教學\n03:52 不寫程式也能抄的 3 個防翻車習慣＋2027 許願池\n04:43 片尾\n\n📱 手機領禮小提醒：從 YouTube 點連結進去後，記得點右下角「改用 Safari / Chrome 開啟」→「加入主畫面」，就能順利開相機＋搭捷運斷網也能試妝！\n\n📌 資料與畫面來源\n• 《PureAnvil 免費美妝試妝鏡》與 Group A 對照頁皆為 PureAnvil 本機自行開發與錄製（開源可稽核）\n• 臉部 478 特徵點偵測使用同源託管之 MediaPipe Face Landmarker（0 外部請求，不儲存任何個人照片）\n• 範例素顏照為 AI 生成之演示素材，非真實個人肖像\n• 首次載入速度數據（32 秒 → 4.9 秒）為台灣環境冷啟動實測結果\n\n🔗 相關連結\n• 訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI\n• 追蹤 Threads：https://www.threads.com/@pureanvilai\n• GitHub 開源實測庫：https://github.com/IYungHuang/pureanvil\n\n#AI工具 #免費AI #PureAnvil #AI實測 #美妝試妝",
+  "tags": [
+    "PureAnvil",
+    "純AI實測室",
+    "免費美妝試妝鏡",
+    "美妝試妝App",
+    "虛擬試妝",
+    "AR試妝",
+    "免費AI工具",
+    "零上傳",
+    "離線PWA",
+    "MediaPipe",
+    "2027新年禮物",
+    "AI實測",
+    "UIUX",
+    "眉妝",
+    "粉底色號"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-TW",
+  "privacyStatus": "unlisted"
+}

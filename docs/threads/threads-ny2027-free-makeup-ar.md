@@ -53,5 +53,5 @@ https://iyunghuang.github.io/pureanvil/makeup-ar/
 
 想看「一句話 AI 紙紮人翻車」vs「開飛航模式 0 封包外傳實測」，還有不寫程式也能用的 3 個防 AI 抽卡提問法：
 
-🎬 5 分鐘完整實測長片（含後台 0 上傳驗真）：`[待補 YouTube 2027 新年禮物 #1 網址]`
+🎬 5 分鐘完整實測長片（含後台 0 上傳驗真）：https://youtu.be/2xlE72LHiXQ
 🧰 工具箱總入口（後面還有微整形模擬／虛擬試衣／寵物美容）：https://iyunghuang.github.io/pureanvil/

@@ -349,11 +349,13 @@ button { font: inherit; color: inherit; }
 .game-hud.hp-mode .score { position: relative; overflow: hidden; min-width: 120px; }
 .game-hud.hp-mode .score::before {
   content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 100%; z-index: -1; transform-origin: left;
-  background: linear-gradient(90deg, #ff3b5c, #ff9a3c); scale: var(--hp-me, 1) 1; transition: scale 0.35s var(--ease); opacity: 0.55;
+  background: linear-gradient(90deg, #ff3b5c, #ff9a3c); scale: var(--hp-me, 1) 1; transition: scale 0.35s var(--ease); opacity: 0.85;
 }
 .game-hud.hp-mode .score.them::before { transform-origin: right; scale: var(--hp-them, 1) 1; background: linear-gradient(270deg, #ffb13c, #ffd95c); }
 .game-hud.hp-mode .score { isolation: isolate; }
-.game-hud.hp-mode .score b { display: none; }
+.game-hud.hp-mode .score b { display: block; font-size: 1.05rem; margin-left: auto; text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
+.game-hud.hp-mode .score.them b { margin-left: 0; margin-right: auto; }
+.game-hud.hp-mode .score { justify-self: stretch; }
 .game-hud.hp-mode .score { min-width: 38%; padding: 8px 12px; }
 .game-hud.hp-mode .score .who { background: rgba(0,0,0,0.35); color: #fff; max-width: 9em; }
 .game-card:active { transform: scale(0.98); }
@@ -405,3 +407,10 @@ button { font: inherit; color: inherit; }
 }
 
 .glove-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+
+/* backdrop blur over a live canvas is recomputed every frame */
+.stage .status, .stage .call-timer, .stage .solo-note, .stage .score, .stage .game-chip, .stage .toast, .stage .rv-card, .stage .invite {
+  backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--glass-strong);
+}
+.stage .game-chip.urgent { background: rgba(255,74,90,0.9); }
+.call.playing .gc-art i { animation-play-state: paused; }

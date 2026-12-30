@@ -5,9 +5,10 @@
  * Canvas draws only face-anchored game objects (partner sees them too);
  * countdown / reveal / result live in local DOM overlays via io callbacks.
  */
-import { Effects } from './effects.js?v=10';
-import { classifyGesture } from './tracker.js?v=10';
-import { Boxing } from './boxing.js?v=10';
+import { Effects } from './effects.js?v=16';
+import { classifyGesture } from './tracker.js?v=16';
+import { emojiSprite, glowEmoji, wordSprite } from './sprites.js?v=16';
+import { Boxing } from './boxing.js?v=16';
 
 const EMOJI = { rock: '✊', paper: '🖐️', scissors: '✌️', none: '❓' };
 const NAME = { rock: '石頭', paper: '布', scissors: '剪刀', none: '沒出拳' };
@@ -28,14 +29,13 @@ function rng(seed) {
   };
 }
 
-function emoji(ctx, e, x, y, size, rot = 0) {
+function emoji(ctx, e, x, y, size, rot = 0, glow = null) {
+  const spr = glow ? glowEmoji(e, glow) : emojiSprite(e);
+  const d = size * (glow ? 1.8 : 1.16);
   ctx.save();
   ctx.translate(x, y);
   if (rot) ctx.rotate(rot);
-  ctx.font = `${Math.round(size)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(e, 0, 0);
+  ctx.drawImage(spr, -d / 2, -d / 2, d, d);
   ctx.restore();
 }
 
@@ -56,7 +56,7 @@ export class Games {
   async start(id, { seed, solo }) {
     this.solo = solo;
     this.lastGame = id;
-    if (id === 'rps' || id === 'boxing') await this.io.needHand();
+    if (id === 'rps' || id === 'boxing') await this.io.needHand(id);
     const now = performance.now();
     if (id === 'boxing') {
       const { W, H } = this.io.size();
@@ -139,10 +139,9 @@ export class Games {
       ctx.save();
       ctx.lineWidth = Math.max(3, W * 0.006);
       ctx.strokeStyle = active ? 'rgba(255,92,138,0.95)' : 'rgba(255,255,255,0.35)';
-      ctx.shadowColor = active ? 'rgba(255,92,138,0.9)' : 'transparent';
-      ctx.shadowBlur = active ? 22 : 0;
       ctx.setLineDash(active ? [] : [8, 8]);
       ctx.beginPath(); ctx.arc(mouth.x, mouth.y, reach * 0.78 * (active ? pulse : 1), 0, Math.PI * 2); ctx.stroke();
+      if (active) { ctx.lineWidth *= 3.5; ctx.strokeStyle = 'rgba(255,92,138,0.25)'; ctx.stroke(); }
       ctx.restore();
       if (!active && el < 6000) {
         ctx.save();
@@ -173,11 +172,7 @@ export class Games {
         this.io.sfx(pts > 0 ? (pts >= 3 ? 'star' : 'good') : 'bad');
         continue;
       }
-      ctx.save();
-      ctx.shadowColor = ITEMS[it.kind].glow;
-      ctx.shadowBlur = 18;
-      emoji(ctx, ITEMS[it.kind].e, x, y, size, Math.sin(t * 3 + it.spin) * 0.35);
-      ctx.restore();
+      emoji(ctx, ITEMS[it.kind].e, x, y, size, Math.sin(t * 3 + it.spin) * 0.35, ITEMS[it.kind].glow);
     }
     this.#drawFx(ctx, g, W, now);
   }
@@ -207,11 +202,8 @@ export class Games {
         ctx.beginPath(); ctx.arc(q.x, q.y, W * 0.02 + k * W * 0.07, 0, Math.PI * 2); ctx.stroke();
       } else {
         const s = k < 0.2 ? 0.6 + k * 3 : 1.2 - (k - 0.2) * 0.25;
-        ctx.font = `900 ${Math.round(W * 0.062 * s)}px -apple-system, "SF Pro Rounded", sans-serif`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.fillStyle = q.color;
-        const yy = q.y - k * W * 0.09;
-        ctx.strokeText(q.txt, q.x, yy); ctx.fillText(q.txt, q.x, yy);
+        const spr = wordSprite(q.txt, q.color, 64), th = W * 0.09 * s, tw = th * spr.width / spr.height;
+        ctx.drawImage(spr, q.x - tw / 2, q.y - k * W * 0.09 - th / 2, tw, th);
       }
       ctx.restore();
     }
@@ -280,11 +272,10 @@ export class Games {
     const grad = ctx.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, '#ff5c8a'); grad.addColorStop(1, '#ffc65c');
     ctx.strokeStyle = grad; ctx.lineWidth = Math.max(3, W * 0.006); ctx.lineCap = 'round';
-    ctx.shadowColor = 'rgba(255,120,140,0.7)'; ctx.shadowBlur = 10;
     ctx.beginPath();
     for (const [a, b] of HAND_LINKS) { const pa = P(a), pb = P(b); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); }
     ctx.stroke();
-    ctx.shadowBlur = 0; ctx.fillStyle = '#fff';
+    ctx.fillStyle = '#fff';
     for (let i = 0; i < 21; i++) { const p = P(i); ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(2.5, W * 0.0045), 0, Math.PI * 2); ctx.fill(); }
     if (gesture) {
       const c = P(9);

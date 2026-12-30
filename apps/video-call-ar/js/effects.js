@@ -2,7 +2,7 @@
  * AR effects: Three.js 3D props (props3d.js) + expression-triggered particles (pre-rasterised emoji sprites).
  * Mirrored selfie canvas space: X = (1 - x) * W.
  */
-import { emojiSprite } from './sprites.js?v=10';
+import { emojiSprite, blobSprite } from './sprites.js?v=16';
 
 export const FX_LIST = [
   { id: 'none', e: '🙂', label: '原貌' },
@@ -27,7 +27,7 @@ export class Effects {
   /** Create + warm the WebGL layer (shader compile & texture upload) before the call starts. */
   async init(W, H) {
     try {
-      const { Props3D } = await import('./props3d.js?v=10');
+      const { Props3D } = await import('./props3d.js?v=16');
       this.p3d = new Props3D(W, H);
     } catch (e) {
       console.warn('3D props unavailable, continuing without props:', e);
@@ -61,14 +61,11 @@ export class Effects {
     const smile = ((bs.mouthSmileLeft || 0) + (bs.mouthSmileRight || 0)) / 2;
     if (smile > 0.45) {
       const a = Math.min(0.55, (smile - 0.45) * 1.6);
-      for (const i of [50, 280]) {
-        const c = p.P(i);
-        const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, p.eyeDist * 0.32);
-        g.addColorStop(0, `rgba(255,90,130,${a})`);
-        g.addColorStop(1, 'rgba(255,90,130,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(c.x, c.y, p.eyeDist * 0.32, 0, Math.PI * 2); ctx.fill();
-      }
+      const spr = blobSprite('blush', [[0, 'rgba(255,90,130,1)'], [1, 'rgba(255,90,130,0)']]);
+      const r = p.eyeDist * 0.32;
+      ctx.globalAlpha = a;
+      for (const i of [50, 280]) { const c = p.P(i); ctx.drawImage(spr, c.x - r, c.y - r, r * 2, r * 2); }
+      ctx.globalAlpha = 1;
     }
     const jaw = bs.jawOpen || 0;
     if (jaw > 0.42 && now - this.lastHeart > 110) {
@@ -95,9 +92,11 @@ export class Effects {
   }
 
   #particles(ctx, now) {
+    const f = Math.min(3, (now - (this.lastT || now)) / 16.7); this.lastT = now;
+    if (!this.particles.length) return;
     this.particles = this.particles.filter((q) => now - q.born < q.life);
     for (const q of this.particles) {
-      q.x += q.vx; q.y += q.vy; q.vy += 0.03;
+      q.x += q.vx * f; q.y += q.vy * f; q.vy += 0.03 * f;
       const k = 1 - (now - q.born) / q.life;
       const s = q.size * (0.7 + 0.3 * k);
       ctx.globalAlpha = Math.max(0, k);

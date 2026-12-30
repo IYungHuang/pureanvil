@@ -1,9 +1,9 @@
 /* PureAnvil AR Video Call — offline app shell + on-device AI model cache */
-const CACHE = 'pureanvil-video-call-ar-v10';
+const CACHE = 'pureanvil-video-call-ar-v16';
 const SHELL = [
-  './', './index.html', './styles.css?v=10', './manifest.webmanifest', './assets/icon.svg',
+  './', './index.html', './styles.css?v=16', './manifest.webmanifest', './assets/icon.svg',
   './vendor/peerjs.min.js', './vendor/three/three.module.min.js', './vendor/three/RoomEnvironment.js',
-  './js/app.js?v=10', './js/tracker.js?v=10', './js/effects.js?v=10', './js/call.js?v=10', './js/games.js?v=10', './js/line.js?v=10', './js/boxing.js?v=10', './js/sprites.js?v=10', './js/props3d.js?v=10', './vendor/mediapipe/hand_landmarker.task',
+  './js/app.js?v=16', './js/tracker.js?v=16', './js/tracker-core.js?v=16', './js/tracker-worker.js?v=16', './js/motion.js?v=16', './js/effects.js?v=16', './js/call.js?v=16', './js/games.js?v=16', './js/line.js?v=16', './js/boxing.js?v=16', './js/sprites.js?v=16', './js/props3d.js?v=16', './js/fur.js?v=16', './vendor/mediapipe/hand_landmarker.task',
   './vendor/mediapipe/vision_bundle.mjs', './vendor/mediapipe/face_landmarker.task',
 ];
 

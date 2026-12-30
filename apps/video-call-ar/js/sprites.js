@@ -7,7 +7,8 @@ const cache = new Map();
 const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 
 function make(w, h) {
-  const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
   return c;
 }
 
@@ -46,66 +47,127 @@ export function wordSprite(word, fill, px = 160) {
 }
 
 /**
- * Vector comic boxing glove. Sprite frame: knuckles point UP (-y), cuff toward +y (wrist),
- * thumb on +x side. Anchor (knuckle centre) is at (0.5, 0.42) of the sprite.
+ * 🥊 emoji glove, normalised for any platform's emoji font: the cuff→fist axis is measured from the
+ * pixels, then baked so the fist points straight up with its centre at the sprite centre.
+ * `thumbRight` says which side the thumb sits on after normalising.
  */
-export const GLOVE_ANCHOR = { x: 0.5, y: 0.42 };
 export function gloveSprite(color = 'red', px = 256) {
   const key = `g:${color}:${px}`;
   if (cache.has(key)) return cache.get(key);
+  const N = 192;
+  const src = make(N, N);
+  const sg = src.getContext('2d', { willReadFrequently: true });
+  sg.font = `${Math.round(N * 0.72)}px ${EMOJI_FONT}`;
+  sg.textAlign = 'center'; sg.textBaseline = 'middle';
+  sg.fillText('🥊', N / 2, N / 2);
+  const d = sg.getImageData(0, 0, N, N).data;
+  let rx = 0, ry = 0, rn = 0, cx = 0, cy = 0, cn = 0;
+  const isRed = (i) => d[i] > 90 && d[i] > d[i + 1] * 1.5 && d[i] > d[i + 2] * 1.3;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = (y * N + x) * 4;
+    if (d[i + 3] < 200) continue;
+    if (isRed(i)) { rx += x; ry += y; rn++; } else if (Math.min(d[i], d[i + 1], d[i + 2]) > 120) { cx += x; cy += y; cn++; }
+  }
+  let ang = Math.PI / 4, thumbRight = false, R = N * 0.24;
+  if (rn > 200 && cn > 20) {
+    rx /= rn; ry /= rn; cx /= cn; cy /= cn;
+    // rotation that turns the cuff→body vector to point up
+    ang = -Math.atan2(rx - cx, -(ry - cy));
+    R = Math.sqrt(rn / Math.PI);
+    const co = Math.cos(ang), si = Math.sin(ang);
+    // The thumb bulges on the lower half of the body.
+    let lo = 0, hi = 0;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = (y * N + x) * 4;
+      if (d[i + 3] < 200 || !isRed(i)) continue;
+      const u = (x - rx) * co - (y - ry) * si, v = (x - rx) * si + (y - ry) * co;
+      if (v > -R * 0.1 && v < R * 0.8) { if (u < lo) lo = u; if (u > hi) hi = u; }
+    }
+    thumbRight = hi > -lo;
+  } else { rx = ry = N / 2; }
   const c = make(px, px);
   const g = c.getContext('2d');
-  const S = px;
-  const pal = color === 'blue'
-    ? ['#7cc4ff', '#2a74e0', '#123f91']
-    : ['#ff8a7a', '#e8261f', '#8f0d12'];
-  g.translate(S / 2, S / 2);
-  g.lineJoin = 'round';
-  const outline = S * 0.035;
-
-  // cuff
-  g.beginPath();
-  g.roundRect(-S * 0.24, S * 0.12, S * 0.48, S * 0.34, S * 0.08);
-  const cg = g.createLinearGradient(-S * 0.24, 0, S * 0.24, 0);
-  cg.addColorStop(0, '#d9d2c6'); cg.addColorStop(0.45, '#fffaf0'); cg.addColorStop(1, '#bdb4a6');
-  g.fillStyle = cg; g.fill();
-  g.lineWidth = outline; g.strokeStyle = '#151012'; g.stroke();
-  g.strokeStyle = 'rgba(40,30,30,0.55)'; g.lineWidth = S * 0.014;
-  for (let i = 0; i < 4; i++) {
-    const y = S * (0.19 + i * 0.065);
-    g.beginPath(); g.moveTo(-S * 0.07, y); g.lineTo(S * 0.07, y + S * 0.03); g.moveTo(S * 0.07, y); g.lineTo(-S * 0.07, y + S * 0.03); g.stroke();
+  const k = (px * 0.21) / R;
+  g.imageSmoothingQuality = 'high';
+  g.translate(px / 2, px / 2); g.rotate(ang); g.scale(k, k);
+  g.drawImage(src, -rx, -ry);
+  if (color === 'blue') {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    const im = g.getImageData(0, 0, px, px), q = im.data;
+    for (let i = 0; i < q.length; i += 4) {
+      if (q[i] > q[i + 1] * 1.25) { const r = q[i], gg = q[i + 1], b = q[i + 2]; q[i] = b * 0.8; q[i + 1] = Math.min(255, gg + (r - gg) * 0.35); q[i + 2] = r; }
+    }
+    g.putImageData(im, 0, 0);
   }
+  c.thumbRight = thumbRight;
+  cache.set(key, c);
+  return c;
+}
 
-  // main fist body
-  const body = new Path2D();
-  body.moveTo(-S * 0.27, S * 0.16);
-  body.bezierCurveTo(-S * 0.42, S * 0.0, -S * 0.4, -S * 0.3, -S * 0.18, -S * 0.36);
-  body.bezierCurveTo(-S * 0.02, -S * 0.42, S * 0.24, -S * 0.4, S * 0.33, -S * 0.22);
-  body.bezierCurveTo(S * 0.4, -S * 0.06, S * 0.36, S * 0.1, S * 0.25, S * 0.17);
-  body.closePath();
-  const bg = g.createRadialGradient(-S * 0.12, -S * 0.22, S * 0.04, 0, -S * 0.08, S * 0.46);
-  bg.addColorStop(0, pal[0]); bg.addColorStop(0.45, pal[1]); bg.addColorStop(1, pal[2]);
-  g.fillStyle = bg; g.fill(body);
-  g.lineWidth = outline; g.strokeStyle = '#151012'; g.stroke(body);
+/** Soft radial blob, cached; draw with globalAlpha instead of building gradients per frame. */
+export function blobSprite(name, stops, px = 128) {
+  const key = `b:${name}`;
+  if (cache.has(key)) return cache.get(key);
+  const c = make(px, px), g = c.getContext('2d'), r = px / 2;
+  const gr = g.createRadialGradient(r, r, 0, r, r, r);
+  for (const [o, col] of stops) gr.addColorStop(o, col);
+  g.fillStyle = gr; g.fillRect(0, 0, px, px);
+  cache.set(key, c);
+  return c;
+}
 
-  // thumb (+x side)
-  const th = new Path2D();
-  th.moveTo(S * 0.2, S * 0.14);
-  th.bezierCurveTo(S * 0.42, S * 0.1, S * 0.46, -S * 0.12, S * 0.3, -S * 0.14);
-  th.bezierCurveTo(S * 0.2, -S * 0.15, S * 0.12, -S * 0.02, S * 0.12, S * 0.06);
-  th.closePath();
-  const tg = g.createLinearGradient(S * 0.12, -S * 0.14, S * 0.44, S * 0.14);
-  tg.addColorStop(0, pal[1]); tg.addColorStop(1, pal[2]);
-  g.fillStyle = tg; g.fill(th);
-  g.lineWidth = outline * 0.85; g.stroke(th);
+/** Shading that makes a flat patch of skin read as a swollen lump: lit top-left, shadowed lower rim. */
+export function lumpSprite(px = 128) {
+  if (cache.has('lump')) return cache.get('lump');
+  const c = make(px, px), g = c.getContext('2d'), r = px / 2;
+  const sh = g.createRadialGradient(r * 0.8, r * 0.75, r * 0.45, r, r, r * 0.95);
+  sh.addColorStop(0, 'rgba(90,20,30,0)'); sh.addColorStop(0.7, 'rgba(90,20,30,0.5)'); sh.addColorStop(1, 'rgba(90,20,30,0)');
+  g.fillStyle = sh; g.fillRect(0, 0, px, px);
+  g.globalCompositeOperation = 'destination-out';
+  const cut = g.createLinearGradient(r * 0.4, r * 0.4, r * 1.3, r * 1.3);
+  cut.addColorStop(0, '#000'); cut.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = cut; g.fillRect(0, 0, px, px);
+  g.globalCompositeOperation = 'source-over';
+  g.translate(r * 0.72, r * 0.66); g.rotate(-0.6); g.scale(1, 0.6);
+  const hi = g.createRadialGradient(0, 0, 0, 0, 0, r * 0.3);
+  hi.addColorStop(0, 'rgba(255,255,255,0.75)'); hi.addColorStop(0.4, 'rgba(255,240,240,0.4)'); hi.addColorStop(1, 'rgba(255,240,240,0)');
+  g.fillStyle = hi; g.fillRect(-r, -r, px, px);
+  cache.set('lump', c);
+  return c;
+}
 
-  // knuckle crease + highlights
-  g.strokeStyle = 'rgba(30,5,8,0.5)'; g.lineWidth = S * 0.02;
-  g.beginPath(); g.moveTo(-S * 0.26, -S * 0.08); g.quadraticCurveTo(-S * 0.02, -S * 0.02, S * 0.16, -S * 0.1); g.stroke();
-  g.fillStyle = 'rgba(255,255,255,0.55)';
-  g.beginPath(); g.ellipse(-S * 0.14, -S * 0.27, S * 0.11, S * 0.045, -0.35, 0, Math.PI * 2); g.fill();
-  g.fillStyle = 'rgba(255,255,255,0.25)';
-  g.beginPath(); g.ellipse(S * 0.14, -S * 0.3, S * 0.05, S * 0.025, 0.3, 0, Math.PI * 2); g.fill();
+/** Emoji with a baked glow (replaces per-frame shadowBlur). Sprite is 1.8x the glyph size. */
+export function glowEmoji(e, glow, px = 96) {
+  const key = `ge:${e}:${glow}`;
+  if (cache.has(key)) return cache.get(key);
+  const S = Math.round(px * 1.8), c = make(S, S), g = c.getContext('2d');
+  g.font = `${px}px ${EMOJI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = glow; g.shadowBlur = px * 0.3;
+  g.fillText(e, S / 2, S / 2 + px * 0.05);
+  cache.set(key, c);
+  return c;
+}
+
+/** Comic impact star. */
+export function burstSprite(blocked, px = 256) {
+  const key = `burst:${blocked}`;
+  if (cache.has(key)) return cache.get(key);
+  const c = make(px, px), g = c.getContext('2d'), r = px * 0.47, m = px / 2;
+  const spike = (rIn, rOut, n, rr) => {
+    g.beginPath();
+    for (let i = 0; i < n * 2; i++) {
+      const a = rr + (i / (n * 2)) * Math.PI * 2;
+      const rad = i % 2 ? rIn : rOut * (0.85 + ((i * 37) % 7) / 25);
+      g.lineTo(m + Math.cos(a) * rad, m + Math.sin(a) * rad);
+    }
+    g.closePath();
+  };
+  g.lineJoin = 'round';
+  spike(r * 0.55, r, 12, 0);
+  g.fillStyle = blocked ? '#9fd8ff' : '#ffe14d'; g.fill();
+  g.lineWidth = px * 0.025; g.strokeStyle = '#111'; g.stroke();
+  spike(r * 0.3, r * 0.6, 10, 0.3);
+  g.fillStyle = blocked ? '#fff' : '#ff5a3c'; g.fill();
   cache.set(key, c);
   return c;
 }
@@ -175,9 +237,11 @@ export function ringSprite(W, H) {
 
 /** Warm all boxing textures for the given frame size (call during countdown / idle). */
 export function prewarmBoxing(W, H) {
-  ['💫', '💦', '🩹', '✨', '⭐'].forEach((e) => emojiSprite(e));
-  emojiSprite('🥊', 256); emojiSprite('😠'); emojiSprite('😣'); emojiSprite('🤕'); emojiSprite('😵'); emojiSprite('😤');
+  ['💫', '💦', '🩹'].forEach((e) => emojiSprite(e));
+  gloveSprite('red'); gloveSprite('blue'); burstSprite(true); burstSprite(false);
+  ['😠', '😣', '🤕', '😵', '😤'].forEach((e) => emojiSprite(e, 256));
+  wordSprite('阿鐵教練', '#ffe08a', 64); wordSprite('!', '#ff3b3b', 120);
   ['碰！', '砰！', '啪！', 'BAM!', 'POW!', 'WHAM!', 'ドン!', '咚！'].forEach((w) => wordSprite(w, '#ff3b3b'));
-  wordSprite('擋！', '#7fc8ff'); wordSprite('咻！', '#ffffff', 110); wordSprite('K.O.', '#ff3b3b', 220);
+  wordSprite('擋！', '#7fc8ff'); wordSprite('K.O.', '#ff3b3b', 220);
   speedLinesSprite(W, H); ringSprite(W, H);
 }

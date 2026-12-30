@@ -3,11 +3,11 @@
  * Local camera -> on-device MediaPipe -> AR props + face-anchored game objects on canvas
  * -> canvas.captureStream() + mic sent peer-to-peer. Game HUD/countdown/results are local DOM overlays.
  */
-import { Tracker } from './tracker.js?v=10';
-import { Effects, FX_LIST } from './effects.js?v=10';
-import { Call } from './call.js?v=10';
-import { Games } from './games.js?v=10';
-import { line } from './line.js?v=10';
+import { Tracker } from './tracker.js?v=16';
+import { Effects, FX_LIST } from './effects.js?v=16';
+import { Call } from './call.js?v=16';
+import { Games } from './games.js?v=16';
+import { line } from './line.js?v=16';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -21,9 +21,9 @@ const els = {
   countdown: $('countdown'), reveal: $('reveal'), result: $('result'), confetti: $('confetti'),
   toast: $('toast'), fxRow: $('fxRow'), micBtn: $('micBtn'), swapBtn: $('swapBtn'), hangBtn: $('hangBtn'),
 };
-const ctx = els.canvas.getContext('2d');
+const ctx = els.canvas.getContext('2d', { alpha: false });
 
-const state = { mode: null, camStream: null, running: false, toastTimer: 0, lastHandAt: 0, hand: null, face: null, callStart: 0, timerId: 0 };
+const state = { mode: null, camStream: null, running: false, toastTimer: 0, hand: [], face: null, faceAt: 0, callStart: 0, timerId: 0, frame: null, frameAt: 0, inferAt: 0, faceReq: 0, newFrame: true, view: null };
 const tracker = new Tracker();
 const fx = new Effects();
 const call = new Call();
@@ -152,9 +152,11 @@ const games = new Games({
   face: () => state.face,
   themName: () => els.themLabel.textContent,
   size: () => ({ W: els.canvas.width, H: els.canvas.height }),
-  needHand: async () => {
+  cam: () => els.cam,
+  view: () => state.view,
+  needHand: async (id) => {
     if (!tracker.hand) {
-      games.io.countdown('🥊', '幫你戴上拳套…', false);
+      games.io.countdown(id === 'rps' ? '✊' : '🥊', id === 'rps' ? '準備猜拳…' : '幫你戴上拳套…', false);
       await tracker.warmHand(els.cam);
       games.io.countdown(null);
     }
@@ -202,7 +204,7 @@ function warmGames() {
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
   idle(async () => {
     try {
-      const { prewarmBoxing } = await import('./sprites.js?v=10');
+      const { prewarmBoxing } = await import('./sprites.js?v=16');
       prewarmBoxing(els.canvas.width, els.canvas.height);
       await tracker.warmHand(els.cam);
     } catch (e) { console.warn('warm failed', e); }
@@ -236,46 +238,106 @@ async function startCamera(withAudio) {
   }
   setLoad('幫可愛道具打上聚光燈…', 84);
   await fx.init(els.canvas.width, els.canvas.height);
+  // First inference compiles GPU kernels; do it behind the loading screen.
+  await new Promise((res) => { setTimeout(res, 3000); if (!tracker.request(els.cam, { face: true }, (r) => { onInfer(r); res(); })) res(); });
   setLoad('準備就緒！', 100);
   els.loading.hidden = true;
   state.running = true;
+  watchFrames();
+  measureView();
+  new ResizeObserver(measureView).observe(els.stage);
   requestAnimationFrame(loop);
+  if (!withAudio) return null;
   const out = els.canvas.captureStream(30);
   for (const tr of stream.getAudioTracks()) out.addTrack(tr);
   return out;
 }
 
+function watchFrames() {
+  if (!els.cam.requestVideoFrameCallback) { state.noRvfc = true; return; }
+  const tick = () => { state.newFrame = true; els.cam.requestVideoFrameCallback(tick); };
+  els.cam.requestVideoFrameCallback(tick);
+}
+
+/** Visible rectangle of the canvas (in canvas px) under object-fit: cover. */
+function measureView() {
+  const W = els.canvas.width, H = els.canvas.height;
+  const sw = els.stage.clientWidth || W, sh = els.stage.clientHeight || H;
+  state.stageW = sw; state.stageH = sh;
+  const k = Math.max(sw / W, sh / H);
+  const w = sw / k, h = sh / k;
+  state.view = { x: (W - w) / 2, y: (H - h) / 2, w, h };
+  if (fx.p3d) fx.p3d.top = state.view.y;
+}
+
+function dropFrame() { state.frame?.close(); state.frame = null; }
+
+function onInfer(r) {
+  const now = performance.now();
+  if (r.face !== undefined) {
+    // Bridge brief misses so props do not blink out.
+    if (r.face) { trackVelocity(r.face, r.t); state.face = r.face; state.faceAt = now; } else if (now - state.faceAt > 350) state.face = null;
+  }
+  if (r.hands) { r.hands.burst = r.burst; state.hand = games.wantsHand ? r.hands : []; }
+  if (r.img) {
+    if (games.wantsHand) r.img.close();
+    else { dropFrame(); state.frame = r.img; state.frameAt = now; }
+  }
+}
+
+const vel = { x: 0, y: 0, px: 0, py: 0, t: 0 };
+function trackVelocity(face, t) {
+  const n = face.lm[168], dt = (t - vel.t) / 1000;
+  if (dt > 0 && dt < 0.25) {
+    vel.x += ((1 - n.x - vel.px) / dt - vel.x) * 0.6;
+    vel.y += ((n.y - vel.py) / dt - vel.y) * 0.6;
+  } else vel.x = vel.y = 0;
+  vel.px = 1 - n.x; vel.py = n.y; vel.t = t;
+}
+const lead = (v, s) => { const m = Math.abs(v) < 0.08 ? 0 : v * s; return Math.max(-0.04, Math.min(0.04, m)); };
+
+function schedule(now) {
+  if (tracker.busy) return;
+  const since = now - state.inferAt;
+  if (!state.newFrame && !state.noRvfc && since < 200) return;
+  // On the main-thread fallback leave at least half the time for rendering.
+  // Leave headroom when inference is expensive so it cannot starve rendering.
+  const gap = tracker.worker ? Math.max(28, Math.min(150, tracker.ms * 1.25)) : Math.min(150, Math.max(40, tracker.ms * 2));
+  if (since < gap) return;
+  const hand = games.wantsHand && tracker.hand;
+  const face = !hand || now - state.faceReq > (state.face ? 250 : 120);
+  // When inference keeps up with the camera, show the exact frame the landmarks came from.
+  // Otherwise keep live video smooth and predict the head position instead.
+  state.sync = tracker.ms < (state.sync ? 40 : 30);
+  const keep = !hand && fx.fx !== 'none' && state.sync;
+  const motion = hand && games.active?.box ? games.active.box.motionOpts() : undefined;
+  if (tracker.request(els.cam, { face, hand, keep, motion }, onInfer)) {
+    state.inferAt = now; state.newFrame = false;
+    if (face) state.faceReq = now;
+    if (!keep) dropFrame();
+  }
+}
+
 function loop(now) {
   if (!state.running) return;
-  const W = els.canvas.width, H = els.canvas.height;
-  ctx.save();
-  ctx.translate(W, 0);
-  ctx.scale(-1, 1);
-  ctx.drawImage(els.cam, 0, 0, W, H);
-  ctx.restore();
-  // Time-throttled ML inference: keeps 60fps canvas rendering smooth without starving main thread!
-  if (games.wantsHand && tracker.hand) {
-    if (now - (state.lastHandAt || 0) >= 50) {
-      state.lastHandAt = now;
-      state.hand = tracker.detectHands(els.cam);
-    }
-    if (!state.face || now - (state.lastFaceAt || 0) >= 160) {
-      state.lastFaceAt = now;
-      state.face = tracker.detectFace(els.cam) || state.face;
-    }
-  } else {
-    if (!state.face || now - (state.lastFaceAt || 0) >= 33) {
-      state.lastFaceAt = now;
-      state.face = tracker.detectFace(els.cam);
-    }
-    state.hand = null;
-  }
-  if (window.__fakeHands) state.hand = window.__fakeHands; // test hook (automated QA only)
-  games.pre(ctx, state.face, W, H, now);
-  if (games.active?.id !== 'boxing') fx.draw(ctx, state.face, W, H, now);
-  games.frame(ctx, state.face, state.hand, W, H, now);
-  drawGloveLayer(now);
   requestAnimationFrame(loop);
+  const W = els.canvas.width, H = els.canvas.height;
+  schedule(now);
+  if (!games.wantsHand && state.hand.length) state.hand = [];
+  if (state.frame && now - state.frameAt > 150) dropFrame();
+  const box = games.active?.id === 'boxing' ? games.active.box : null;
+  const sh = box?.shake(now);
+  ctx.setTransform(-1, 0, 0, 1, W + (sh ? sh.x : 0), sh ? sh.y : 0);
+  ctx.drawImage(state.frame || els.cam, 0, 0, W, H);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  games.pre(ctx, state.face, W, H, now);
+  if (state.face) {
+    const s = state.frame ? 0 : Math.min(0.08, Math.max(0, (now - vel.t) / 1000)) * 0.8;
+    state.face.leadX = lead(vel.x, s); state.face.leadY = lead(vel.y, s);
+  }
+  if (!box) fx.draw(ctx, state.face, W, H, now);
+  games.frame(ctx, state.face, window.__fakeHands || state.hand, W, H, now); // __fakeHands: automated QA only
+  drawGloveLayer(now);
 }
 
 // Gloves + instant hit feedback over the BIG remote video (so you punch "at" your partner's face)
@@ -289,8 +351,7 @@ function drawGloveLayer(now) {
     if (glDirty) { glctx.clearRect(0, 0, gloveLayer.width, gloveLayer.height); glDirty = false; }
     return;
   }
-  const r = els.stage.getBoundingClientRect();
-  const w = Math.round(r.width), h = Math.round(r.height);
+  const w = state.stageW, h = state.stageH;
   if (gloveLayer.width !== w || gloveLayer.height !== h) { gloveLayer.width = w; gloveLayer.height = h; }
   glctx.clearRect(0, 0, w, h);
   box.drawOverlay(glctx, w, h, now);
@@ -475,6 +536,9 @@ if (room && /^\d{6}$/.test(room)) {
   $('heroTitle').innerHTML = '有人想跟你<br><span class="grad">視訊一起玩！</span>';
   $('heroSub').textContent = '按下「加入通話」並允許相機，影像只會直接傳給對方。';
   $('lobbyActions').hidden = true;
+}
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+  window.__vc = { state, fx, games, tracker, call, box: () => games.active?.box, stats: () => ({ worker: !!tracker.worker, delegate: tracker.delegate, inferMs: +tracker.ms.toFixed(1), inferences: tracker.count }) };
 }
 window.__vcReady = true;
 

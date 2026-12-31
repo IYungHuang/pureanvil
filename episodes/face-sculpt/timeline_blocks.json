@@ -1,0 +1,128 @@
+{
+  "episode": "gift04-face-sculpt",
+  "fullVideoDur": 363.298,
+  "muteWindows": [
+    [
+      33.058,
+      35.125
+    ]
+  ],
+  "blocks": [
+    {
+      "type": "part",
+      "name": "part_01",
+      "dur": 33.058,
+      "voEnd": 32.458,
+      "holdStart": 32.757999999999996,
+      "endscreenStart": 32.757999999999996,
+      "endscreenDur": 0,
+      "segments": [
+        {
+          "id": "seg_01_hook",
+          "text": "很多想試輕醫美的人，面診時都會拿開滿美顏的網紅照給醫師看——結果往往不是做不出那張臉，就是做完僵硬到連自己都認不出來！今天我花零元做了一個免註冊、素顏零上傳、開飛航都能用的免費 3D 臉部預覽工具送給大家：能轉側面九十度看側臉、切石膏跟熱力圖，還能一鍵生出溝通卡。為了絕不把你修成千篇一律的僵硬網紅臉，我設了三個實測關卡，還找了一位資深醫美專科護理師 AI 一路狠審到第十九版！先看第一關！",
+          "wavPath": "/Users/appgongyong/pureanvil/episodes/face-sculpt/audio/seg_01_hook.wav",
+          "durationSec": 32.208,
+          "startSec": 0.25,
+          "endSec": 32.458,
+          "sceneEndSec": 32.828
+        }
+      ],
+      "globalStart": 0,
+      "globalEnd": 33.058
+    },
+    {
+      "type": "splice",
+      "name": "stinger",
+      "file": "/Users/appgongyong/pureanvil/episodes/face-sculpt/stinger.mp4",
+      "dur": 2.067,
+      "muteBgm": true,
+      "globalStart": 33.058,
+      "globalEnd": 35.125
+    },
+    {
+      "type": "part",
+      "name": "part_02",
+      "dur": 328.173,
+      "voEnd": 315.073,
+      "holdStart": 315.373,
+      "endscreenStart": 318.873,
+      "endscreenDur": 9,
+      "segments": [
+        {
+          "id": "seg_02_gate1_proportion",
+          "text": "第一關先打破最大迷思：為什麼拿一般美顏 App 的照片去諮詢特別容易踩雷？因為美顏濾鏡只會做兩件事——把皮膚糊成反光塑膠，再把每個人硬塞進同一套尖下巴大眼模板！所以我設計這支工具的第一條鐵律就是：打開永遠從零趴原圖開始，絕不幫你亂套濾鏡。系統會先在你手機本機量出你的中下庭比例、鼻翼對眼距、下顎對顴骨寬度跟山根立體度；按下三庭五眼智慧平衡時，原本均衡的部位就堅決不動——中下庭本來就準就不拉下巴，山根夠挺就不亂墊高，只針對真正偏離的部位溫和微調！後面還有直接把臉轉成 3D 熱力圖的大招，但先看第二關：去淚溝跟挺鼻樑，怎麼做到不糊毛孔、不像畫鼻影？",
+          "wavPath": "/Users/appgongyong/pureanvil/episodes/face-sculpt/audio/seg_02_gate1_proportion.wav",
+          "durationSec": 45.744,
+          "startSec": 0.25,
+          "endSec": 45.994,
+          "sceneEndSec": 78.992
+        },
+        {
+          "id": "seg_03_gate2a_pores",
+          "text": "你看拉開這條對比拉桿的瞬間——最顯疲憊的眼下淚溝跟法令紋直接淡掉一半，但放大看，皮膚上的毛孔跟自然紋理一根都沒糊掉！一般修圖軟體去法令紋，都是拿模糊筆刷整塊塗過去，紋路淡了，臉也變蠟像。這支工具在第十六版改用專業修圖的雙層解法：白話說，就是把你的臉拆成「底層光影明暗」跟「表層毛孔紋理」兩張透明片，系統只輕輕把底層凹陷的陰影提亮，表層的毛孔跟膚色百分之百原封不動！",
+          "wavPath": "/Users/appgongyong/pureanvil/episodes/face-sculpt/audio/seg_03_gate2a_pores.wav",
+          "durationSec": 29.849,
+          "startSec": 46.494,
+          "endSec": 76.343,
+          "sceneEndSec": 109.261
+        },
+        {
+          "id": "seg_04_gate2b_nose",
+          "text": "再看最容易穿幫的鼻樑跟下顎線。早幾版我們試過用修容色畫鼻影，看起來超像在鼻樑兩側抹了兩條咖啡色油漆！到了第十七版我直接整組打掉重練：改用物理網格把山根基底平滑內收，再重新計算受光角度——切到石膏模式看最明顯，是真的改立體結構，完全不是畫假修容線。另外十五項微調裡，像下巴比例跟眼尾弧度都做成雙向滑桿——想收短變圓潤往左拉、想微延伸往右拉；打開「比例線」按鈕，還能直接看到原圖虛線跟微調後實線的精準差距。不過只看正面有個致命盲區：側面鼻樑變太挺、或下巴側面太尖太突兀怎麼辦？這就要進第三關——本機 3D 頭模！",
+          "wavPath": "/Users/appgongyong/pureanvil/episodes/face-sculpt/audio/seg_04_gate2b_nose.wav",
+          "durationSec": 46.433,
+          "startSec": 76.843,
+          "endSec": 123.276,
+          "sceneEndSec": 156.114
+        },
+        {
+          "id": "seg_05_gate3_3d",
+          "text": "很多人模擬完正面覺得超美，結果忘了臉是立體的！點一下上面的「3D 頭模」，系統直接在你瀏覽器裡把照片建出可自由旋轉的 3D 頭型。你可以一鍵切到左四十五度、右四十五度，甚至直接轉到側面九十度看鼻尖、嘴唇跟下巴連起來的側面美觀線！更實用的是上面這三個檢視模式：看「膚質」對照日常長相、切「石膏」把膚色干擾全部抽掉，純看骨骼跟線條流暢度、切「熱力圖」直接用顏色標出你剛剛到底動了哪幾塊、幅度有多大！如果想要側面山根更準，還能額外補傳一張側臉照，或開即時鏡頭用兩步掃描建出你的 3D 頭模！",
+          "wavPath": "/Users/appgongyong/pureanvil/episodes/face-sculpt/audio/seg_05_gate3_3d.wav",
+          "durationSec": 40.579,
+          "startSec": 123.776,
+          "endSec": 164.355,
+          "sceneEndSec": 197.113
+        },
+        {
+          "id": "seg_06_nurse_v19",
+          "text": "做到這裡我沒有急著上架，而是派了一位資深醫美專科護理師 AI 從頭盯場審查，一路把版本從 v1 磨到 v19！她幫一般使用者守住了三個最關鍵的底線：第一，防容貌焦慮護欄——只要你單一部位拉超過七十五趴，或同時大改四個部位以上，畫面就會立刻跳出溫和提醒，建議面診先鎖定一兩個重點、用三十到五十趴當參考就好；第二，溝通卡零醫療話術——一鍵生成的審美溝通參考卡只會列出你最在意的頭三個方向、標註輕微到明顯，加上「自然原生感怕被發現」這類偏好標籤，絕不亂寫任何醫美品牌或劑量承諾，還能一鍵生出四格對比圖傳到 LINE 問親友；第三，連手機螢幕上側臉線文字太小、頂部必放非醫療保證警語、跟 3D 鼻孔邊緣的小泛白，全都被她抓出來修到最後一版才簽核放行！",
+          "wavPath": "/Users/appgongyong/pureanvil/episodes/face-sculpt/audio/seg_06_nurse_v19.wav",
+          "durationSec": 53.166,
+          "startSec": 164.855,
+          "endSec": 218.021,
+          "sceneEndSec": 250.699
+        },
+        {
+          "id": "seg_07_honest_audit",
+          "text": "講完功能，照慣例進鐵砧三指標講真話。這支工具的重現度跟可控度都拿綠燈——開飛航模式照樣離線運算、十五項滑桿各自獨立，想單獨歸零哪一項就點哪一項，改百分之十絕不會炸掉另外九十。但長久度我一樣誠實只給黃燈：因為它堅持純本機零伺服器，沒有醫院等級的 3D 光學掃描儀，所以只傳正面照時，側面鼻樑跟下巴厚度只是從正面推估的參考值，而且軟體再準也看不透你皮膚底下的骨骼厚度跟軟組織彈性。所以這支工具真正的定位，是幫你在家先把「喜歡的審美方向」講清楚，絕不能取代現場專科醫師的專業評估。",
+          "wavPath": "/Users/appgongyong/pureanvil/episodes/face-sculpt/audio/seg_07_honest_audit.wav",
+          "durationSec": 43.69,
+          "startSec": 218.521,
+          "endSec": 262.211,
+          "sceneEndSec": 294.809
+        },
+        {
+          "id": "seg_08_takeaways",
+          "text": "最後整理這張防踩雷總表給你截圖帶走，就算你不寫程式也馬上用得上：第一，下次去諮詢前別拿開滿濾鏡的網紅照，改拿你自己的原圖加上三十到五十趴的微調參考卡，先鎖定一兩個最在意的部位，醫師馬上聽懂你要的是「自然提神」還是「立體精緻」；第二，模擬完正面一定要轉側面四十五度跟九十度檢查，才不會正面好看、側面突兀；第三，平常請 AI 幫你做任何涉及專業領域的工具或企劃，記得強制加上「防過度護欄」跟「該領域資深專家紅隊審查」，才不會做出看起來很炫、實際上線卻害慘使用者的成品。",
+          "wavPath": "/Users/appgongyong/pureanvil/episodes/face-sculpt/audio/seg_08_takeaways.wav",
+          "durationSec": 38.854,
+          "startSec": 262.711,
+          "endSec": 301.565,
+          "sceneEndSec": 334.083
+        },
+        {
+          "id": "seg_09_outro",
+          "text": "免費 3D 臉部微調模擬器的網址已經放在說明欄跟置頂留言，免註冊、素顏零上傳、開飛航模式就能玩！假如想要更細部或更全面的功能，留言敲碗跟我說，我們下支實測見！",
+          "wavPath": "/Users/appgongyong/pureanvil/episodes/face-sculpt/audio/seg_09_outro.wav",
+          "durationSec": 13.008,
+          "startSec": 302.065,
+          "endSec": 315.073,
+          "sceneEndSec": 347.512
+        }
+      ],
+      "globalStart": 35.125,
+      "globalEnd": 363.298
+    }
+  ]
+}

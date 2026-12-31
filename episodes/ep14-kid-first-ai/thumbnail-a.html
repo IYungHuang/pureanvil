@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: #070b14; color: #f8fafc;
+    font-family: 'Noto Sans TC', 'PingFang TC', sans-serif;
+    position: relative;
+  }
+  .bg { position: absolute; right: 0; top: 0; width: 1180px; height: 1080px; object-fit: cover; }
+  .grad {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, #070b14 0%, #070b14 42%, rgba(7,11,20,0.75) 62%, rgba(7,11,20,0.18) 100%);
+  }
+  .wrap { position: relative; z-index: 5; padding: 86px 76px; width: 1180px; }
+  .kicker {
+    display: inline-block; background: #10b981; color: #04130d;
+    font-size: 34px; font-weight: 900; padding: 10px 24px; letter-spacing: 0.06em; margin-bottom: 32px;
+  }
+  .h1 { font-size: 104px; font-weight: 900; line-height: 1.15; text-shadow: 0 8px 28px rgba(0,0,0,0.9); }
+  .h1 .red { color: #ef4444; }
+  .h1 .gold { color: #f2b544; }
+  .pill {
+    margin-top: 44px; display: inline-block;
+    background: rgba(8,13,24,0.92); border: 4px solid #38bdf8;
+    color: #38bdf8; font-size: 46px; font-weight: 900; padding: 18px 34px;
+  }
+  .dino-badge {
+    position: absolute; right: 44px; bottom: 44px; z-index: 6;
+    background: rgba(239,68,68,0.92); border: 3px solid #fecaca;
+    color: #fff; font-size: 34px; font-weight: 900; padding: 12px 24px;
+  }
+</style>
+</head>
+<body>
+  <img class="bg" src="media_drop/dino_v1b_5legs.png">
+  <div class="grad"></div>
+  <div class="wrap">
+    <div class="kicker">給家長的 AI 啟蒙｜頻道初衷</div>
+    <div class="h1">補習花<span class="red">好幾千</span><br>AI 捨不得<span class="gold">幾百塊</span>？</div>
+    <div class="pill">打開「可能性 × 可校性」→ 長出 AI 統御力</div>
+  </div>
+  <div class="dino-badge">實測重演：恐龍多畫好幾隻腳</div>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # PureAnvil｜純AI實測室 — 專案交接文件（HANDOFF）
 
-- **最後更新**：2026-12-15
+- **最後更新**：2026-12-22
 - **YouTube 頻道**：`https://www.youtube.com/@PureAnvilAI`
 - **Threads 帳號**：`https://www.threads.com/@pureanvilai`
 - **GitHub Repo**：`https://github.com/IYungHuang/pureanvil`
@@ -45,6 +45,17 @@
 | **EP.10《ONE MORE HOUR》** | 9:16 Shorts | `TJ6Nq8irr50` | https://youtu.be/TJ6Nq8irr50 | https://studio.youtube.com/video/TJ6Nq8irr50/edit |
 | **EP.11《AETHER》** | 16:9 長片 | `tuLcKJCB8vo` | https://youtu.be/tuLcKJCB8vo | https://studio.youtube.com/video/tuLcKJCB8vo/edit |
 | **EP.11《AETHER》** | 9:16 Shorts | `sEOBPKIIhfw` | https://youtu.be/sEOBPKIIhfw | https://studio.youtube.com/video/sEOBPKIIhfw/edit |
+| **EP.12《Annotated Listening（Antar）》** | 16:9 長片 | `7AgVYm4dVV0` | https://youtu.be/7AgVYm4dVV0 | https://studio.youtube.com/video/7AgVYm4dVV0/edit |
+| **EP.12《Annotated Listening（Antar）》** | 9:16 Shorts | `sjqBKn1Cyzw` | https://youtu.be/sjqBKn1Cyzw | https://studio.youtube.com/video/sjqBKn1Cyzw/edit |
+| **EP.13《別再被「AI 一次生成」耍猴戲》** | 16:9 長片 | `im3dNXD12ao` | https://youtu.be/im3dNXD12ao | https://studio.youtube.com/video/im3dNXD12ao/edit |
+| **EP.13《別再被「AI 一次生成」耍猴戲》** | 9:16 Shorts | `upw16d4SUBg` | https://youtu.be/upw16d4SUBg | https://studio.youtube.com/video/upw16d4SUBg/edit |
+| **EP.14《給家長的 AI 啟蒙：長出「AI 統御力」》** | 16:9 長片 | `V6VPSvyWDic` | https://youtu.be/V6VPSvyWDic | https://studio.youtube.com/video/V6VPSvyWDic/edit |
+| **EP.14《給家長的 AI 啟蒙：長出「AI 統御力」》** | 9:16 Shorts | `EXNf966LANg` | https://youtu.be/EXNf966LANg | https://studio.youtube.com/video/EXNf966LANg/edit |
+
+> **2026-12-21 上架狀態更新**：
+> - **已公開（`public`）**：EP.11《AETHER》長片＋Shorts、EP.05《SPIN CYCLE》Shorts（`XcQGVoSWNLM`）。
+> - **排程公開（`2026-12-22 21:00 +08:00`）**：EP.12《Annotated Listening（Antar）》長片＋Shorts。
+> - **播放清單 `頻道初衷`（`PLZC91J_Rf2x8`）**：已收錄 EP.13、EP.14 共 4 支影片（原定 `2026-12-20 10:00 +08:00` 排程公開，`Charon` 聲線特例）。
 
 ### 公開前 YouTube Studio 收尾清單
 1. 若要啟用封面 A/B 測試，至各長片後台補傳 `docs/assets/thumbnails/epXX-*-thumbnail-b.jpg`。
@@ -67,7 +78,7 @@
 ---
 
 ## 三、本機憑證狀態（位於 `.secrets/`，已受 `.gitignore` 保護）
-- **YouTube Data API v3**：`.secrets/youtube_client_secret.json` 與 `.secrets/youtube_token.json` 已就緒並同步備份於 `/Users/appgongyong/pureanvil/.secrets/`，可直接在 `main` 執行 `node scripts/upload_youtube.mjs` 上傳後續集數。
+- **YouTube Data API v3**：`.secrets/youtube_client_secret.json` 與 `.secrets/youtube_token.json` 已就緒並於 **`2026-12-21 22:28 +08:00`** 重新授權更新完成，可直接在 `main` 執行 `node scripts/upload_youtube.mjs` 上傳後續集數；另新增 `scripts/youtube_schedule.mjs`（排程／切公開）與 `scripts/youtube_playlist.mjs`（播放清單管理）。
 - **Threads API**：因 Meta 開發者簡訊驗證未通過，目前採手動複製貼上發布；日後若順利開通 Meta 開發者帳號，依 `docs/publish/THREADS_API_SETUP.md` 存入 `.secrets/threads_config.json` 即可啟用 `scripts/post_threads.mjs`。
 
 ---
@@ -123,3 +134,40 @@
 ### EP.10 收尾（使用者在 Studio 做）
 - Shorts「關聯影片」指回長片、貼置頂留言、封面 B 放進「測試與比較」，再切公開。
 - 影片公開後發 Threads。
+
+---
+
+## 五、2026-12-22 交接斷點（明日從這裡開工）
+
+### 目前進度
+- **EP.01–EP.14 全部已產出並完成上傳**（EP.12 排程 `2026-12-22 21:00 +08:00` 公開；EP.11 與 EP.05 Short 已於 `2026-12-21` 公開）。
+- **已暫停入庫（不上傳）**：
+  - `The Magic in All of Us`（`episodes/ep15-magic-in-all-of-us/`）：A/B 設計不公平（動態影片 vs 兩張靜圖），已入庫。
+  - `The Wisdom Table`（`episodes/ep15-wisdom-table/ab/RESULTS.md`）：Haiku vs Sonnet 實測差異過小（6.5s vs 14.8s，長度相同、多 1 次交叉引用），已入庫。
+- **新收錄備選（[backlog.md](backlog.md)）**：`Hyper-Palace 4D`（App）、`AI & Immortality - Ascension`（Video，21m50s）。
+
+### 三組已完成 A/B 實測、待拍板順序開拍（皆花費 API `\$0`，尚未寫腳本／未配音）
+
+| 建議順序 | 作品 | 分類 | 核心實測數據與亮點 | 報告路徑 |
+| :--- | :--- | :--- | :--- | :--- |
+| **EP.15（已完成待上傳）** | **dreamcore** | App | **全套成片、雙封面、Shorts 封面、三平台腳本已完成（2026-12-22，`Puck` API 配音）**：長片 `4m54s`（`youtube-15-dreamcore-full-final.mp4` / `-no-vo.mp4`）、Shorts `44.2s`（`shorts-15-dreamcore-final.mp4` / `-no-vo.mp4`）；實測報告與原始截圖位於 `episodes/ep17-dreamcore/ab/RESULTS.md` | `episodes/ep15-dreamcore/` |
+| **EP.16（已完成待檢視）** | **Coffee Cup Navigation** | App | **全套成片、雙封面、Shorts 封面、三平台腳本已完成（2026-12-22，`Puck` API 配音，ASR 零警示）**：長片 `4m20s`（`youtube-16-coffee-cup-full-final.mp4`）、Shorts `48.4s`（`shorts-16-coffee-cup-final.mp4`）；未上傳 YT | `episodes/ep16-coffee-cup-prod/` |
+| **EP.17（已完成待檢視）** | **SYMPHONY OF THINGS** | Video | **全套成片（含雙靜音試映窗）、雙封面、Shorts 封面、三平台腳本已完成（2026-12-22，`Puck` API 配音，ASR 零警示）**：長片 `3m53s`（`youtube-17-symphony-of-things-full-final.mp4`）、Shorts `42.1s`（`shorts-17-symphony-of-things-final.mp4`）；未上傳 YT | `episodes/ep17-symphony-prod/` |
+
+> **註**：實測目錄沿用建立當時的資料夾名（`ep17-dreamcore`、`ep15-coffee-cup`、`ep16-symphony-of-things`），明日拍板順序後再決定是否更名。
+
+### 明日開工規則提醒
+1. **配音聲線**：一般輕鬆 Peer Review 集數**一律使用 `Puck`**；`Charon` 僅限 EP.13–EP.14《頻道初衷》特例。
+2. **A/B 先行鐵律**：腳本只寫已經實測驗證的數字與畫面；影片類 A/B 嚴禁拿靜圖比動態影片。
+3. **憑證保護**：絕對不可 commit `.secrets/`、`.claude/` 或 `build_*.log`。
+4. **明日第一步**：確認 EP.15–17 拍攝順序（建議 `dreamcore` → `Coffee Cup Navigation` → `SYMPHONY OF THINGS`），即可直接進入 Round 1 腳本撰寫與錄音／配音階段。
+
+---
+
+## 六、2026-12-22 深夜最新決策（明日接手：20–30 分鐘雙旗艦合集）
+- **EP.15–EP.17 已全部完工並通過驗收**（皆未上傳 YouTube，完整報告見 [ep15-17-completion-report.md](reports/ep15-17-completion-report.md)）。
+- **明日新任務（已拍板採用「解法 B：全片重寫重配＋覆蓋舊字幕」）**：
+  1. **Video 類旗艦長片（約 22–26 分鐘）**：彙整既有 5 支 `*-no-vo.mp4`（EP.03 `REDDOOR`、EP.05 `SPIN CYCLE`、EP.07 `GREEN ROOM`、EP.10 `ONE MORE HOUR`、EP.17 `SYMPHONY OF THINGS`，原始總長 `23.5m`）。
+  2. **App 類旗艦長片（約 25–30 分鐘）**：從 10 支 `*-no-vo.mp4`（合計 `51.6m`）精選 5–6 集最強 A/B 實測（建議：`nanocodec`、`Maity`、`AETHER`、`Annotated Listening`、`dreamcore`、`Coffee Cup Navigation`）。
+  3. **技術重點（解法 B）**：原 `*-no-vo.mp4` 已燒錄舊字幕，須以**寬版深色字幕條遮罩覆蓋原字幕帶**（或重渲無字幕 HTML），再疊加全新 `Puck` API 配音與統一 2.1 CRT 章節卡。
+  4. **提醒**：正式呼叫 `gemini-api tts` 大量生成 20–30 分鐘新配音前，先確認分段腳本與 Tier 1 `10 RPM` 節流（每批 3 段＋冷卻 `18s`）。

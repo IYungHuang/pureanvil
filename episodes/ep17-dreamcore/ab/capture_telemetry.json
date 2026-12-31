@@ -1,0 +1,168 @@
+{
+  "baseUrl": "https://dan-k391.github.io/dreamcore/",
+  "booted": true,
+  "startupMs": 28879,
+  "network": {
+    "requestCount": 98,
+    "totalBytes": 1022592,
+    "externalAssetCount": 0,
+    "externalAssets": [],
+    "topLargest": [
+      {
+        "url": "https://dan-k391.github.io/dreamcore/vendor/three/build/three.module.js",
+        "status": 200,
+        "mime": "application/javascript",
+        "bytes": 275078
+      },
+      {
+        "url": "https://dan-k391.github.io/dreamcore/js/zones/cave.js",
+        "status": 200,
+        "mime": "application/javascript",
+        "bytes": 54243
+      },
+      {
+        "url": "https://dan-k391.github.io/dreamcore/js/lights.js",
+        "status": 200,
+        "mime": "application/javascript",
+        "bytes": 45006
+      },
+      {
+        "url": "https://dan-k391.github.io/dreamcore/js/water.js",
+        "status": 200,
+        "mime": "application/javascript",
+        "bytes": 35084
+      },
+      {
+        "url": "https://dan-k391.github.io/dreamcore/js/props/garden.js",
+        "status": 200,
+        "mime": "application/javascript",
+        "bytes": 31238
+      },
+      {
+        "url": "https://dan-k391.github.io/dreamcore/js/mat.js",
+        "status": 200,
+        "mime": "application/javascript",
+        "bytes": 25118
+      },
+      {
+        "url": "https://dan-k391.github.io/dreamcore/js/props/metalwork.js",
+        "status": 200,
+        "mime": "application/javascript",
+        "bytes": 23283
+      },
+      {
+        "url": "https://dan-k391.github.io/dreamcore/js/zones/desert.js",
+        "status": 200,
+        "mime": "application/javascript",
+        "bytes": 22083
+      },
+      {
+        "url": "https://dan-k391.github.io/dreamcore/js/sky.js",
+        "status": 200,
+        "mime": "application/javascript",
+        "bytes": 20140
+      },
+      {
+        "url": "https://dan-k391.github.io/dreamcore/js/props/structure.js",
+        "status": 200,
+        "mime": "application/javascript",
+        "bytes": 17970
+      },
+      {
+        "url": "https://dan-k391.github.io/dreamcore/js/zones/glasshouse.js",
+        "status": 200,
+        "mime": "application/javascript",
+        "bytes": 16029
+      },
+      {
+        "url": "https://dan-k391.github.io/dreamcore/js/player.js",
+        "status": 200,
+        "mime": "application/javascript",
+        "bytes": 15169
+      }
+    ]
+  },
+  "consoleErrors": [],
+  "views": [
+    {
+      "name": "pool-hall",
+      "file": "shot_pool_hall.png",
+      "hash": "7.5,-3,0.75,-0.18",
+      "bytes": 1182459,
+      "url": "https://dan-k391.github.io/dreamcore/#7.5,-3,0.75,-0.18",
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.8,
+      "fpsText": "60 fps",
+      "canvases": [
+        {
+          "w": 90,
+          "h": 28
+        },
+        {
+          "w": 921,
+          "h": 518
+        }
+      ]
+    },
+    {
+      "name": "sea-colonnade",
+      "file": "shot_sea_colonnade.png",
+      "hash": "-2,-21.5,-1.35,0.02",
+      "bytes": 1179916,
+      "url": "https://dan-k391.github.io/dreamcore/#-2,-21.5,-1.35,0.02",
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "fpsText": "60 fps",
+      "canvases": [
+        {
+          "w": 90,
+          "h": 28
+        },
+        {
+          "w": 921,
+          "h": 518
+        }
+      ]
+    },
+    {
+      "name": "night-hall",
+      "file": "shot_night_hall.png",
+      "hash": "26.5,-12,-1.75,0.1",
+      "bytes": 1183197,
+      "url": "https://dan-k391.github.io/dreamcore/#26.5,-12,-1.75,0.1",
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "fpsText": "60 fps",
+      "canvases": [
+        {
+          "w": 90,
+          "h": 28
+        },
+        {
+          "w": 921,
+          "h": 518
+        }
+      ]
+    },
+    {
+      "name": "backrooms",
+      "file": "shot_backrooms.png",
+      "hash": "1.9,20,0,0",
+      "bytes": 1179352,
+      "url": "https://dan-k391.github.io/dreamcore/#1.9,20,0,0",
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "fpsText": "60 fps",
+      "canvases": [
+        {
+          "w": 90,
+          "h": 28
+        },
+        {
+          "w": 921,
+          "h": 518
+        }
+      ]
+    }
+  ]
+}

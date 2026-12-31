@@ -1,0 +1,27 @@
+{
+  "title": "AI 說「做好了」，其實根本沒做？6 招逼 AI 認真做事｜6 場實測",
+  "description": "你一定遇過：叫 AI 整理表格它自己偷工減料、叫它精簡合約它悄悄改弱關鍵條款、問它檢查沒它只丟結論不給證據。\n\n這支 17 分鐘零冷場旗艦合集，我們拆解 6 個用 AI 做出來的真實網頁與 App，加上 6 組明天就能照做的日常任務實測（月報、簡報、活動講者、租屋合約、企劃交叉挑錯、報表驗算），整理出 6 種不用寫程式就能用的「裁判」工作法。\n\n⏱️ 章節時間軸\n00:00 AI 說「做好了」，其實根本沒做？\n00:46 裁判一：先講好「做到哪才算完成」（AETHER＋月報實測）\n03:22 裁判二：不准用形容詞，用截圖驗收（dreamcore＋簡報實測）\n05:57 裁判三：只准從清單裡選（Annotated Listening＋講者實測）\n08:36 裁判四：叫 AI 簡化之前，先留原版對照（Coffee Cup Navigation＋合約實測）\n11:03 裁判五：換一家 AI 來審（Maity＋企劃交叉挑錯實測）\n13:25 裁判六：連裁判都要驗（nanocodec＋報表追問證明實測）\n16:28 六招可截圖清單＋三條可直接複製指令\n\n📋 明天就能直接複製的三條萬用指令\n01 鎖死來源防幻覺（裁判三）：\n「只准用我給的資料，不准自己編。列出你用到的每一筆資料出自哪裡，找不到出處的刪掉。」\n\n02 跨廠無情挑錯（裁判五）：\n「別誇獎，只准挑出三個會讓主管打槍的漏洞。」\n\n03 逼 AI 拿出證據（裁判六）：\n「拿什麼證明？列出每一項檢查結果。」\n\n📌 資料與畫面來源\n• AETHER（地球觀測網站）：https://earthactivity.com\n• dreamcore（零外部貼圖 3D 網頁遊戲，作者 Dan-k391）：https://dan-k391.github.io/dreamcore/ ｜ https://github.com/Dan-k391/dreamcore\n• Annotated Listening（交響樂同步導聆，作者 Tamer Salama）：https://tamersalama.github.io/annotated-listening/antar/ ｜ https://github.com/tamersalama/annotated-listening\n• Coffee Cup Navigation（咖啡杯液體晃動模擬器，作者 Milovan Šuvakov）：https://suvakov.github.io/vibes/CoffeeCupNavigation/index.html\n• Maity（多代理 AI 軟體工廠，作者 Oliver Zehentleitner）：https://maity.team/oliver-zehentleitner/maity ｜ https://github.com/oliver-zehentleitner/maity\n• nanocodec（瀏覽器影片編解碼器，作者 cribbinsb）：https://cribbinsb.github.io/nanocodec/ ｜ https://github.com/cribbinsb/nanocodec\n• 本片實機畫面皆由 PureAnvil 實際開啟各公開網頁擷取（截至錄影當下）；片中 6 場 A/B 對照與 6 組日常任務示範（月報、簡報、講者、租屋合約、企劃、報表）皆為 PureAnvil 獨立重現與實測，非原作內容。\n\n🔗 相關連結\n• 訂閱 PureAnvil｜純AI實測室：https://www.youtube.com/@PureAnvilAI\n• Threads 每日實測筆記：https://www.threads.com/@pureanvilai\n• 實測紀錄與開源腳本庫：https://github.com/IYungHuang/pureanvil\n\n#AI工具 #AI實測 #PureAnvil #AI工作流 #提示詞",
+  "tags": [
+    "AI工具",
+    "AI實測",
+    "PureAnvil",
+    "純AI實測室",
+    "AI工作流",
+    "提示詞技巧",
+    "ChatGPT技巧",
+    "Gemini實測",
+    "Claude實測",
+    "AI幻覺",
+    "AI驗收",
+    "職場AI",
+    "效率工具",
+    "AETHER",
+    "dreamcore",
+    "Maity",
+    "nanocodec"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-TW",
+  "defaultAudioLanguage": "zh-TW",
+  "privacyStatus": "unlisted"
+}

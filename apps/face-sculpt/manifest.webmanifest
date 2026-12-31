@@ -1,0 +1,13 @@
+{
+  "name": "PureAnvil 免費臉部微調模擬器",
+  "short_name": "臉部微調模擬",
+  "description": "$0 免註冊・素顏不上傳・離線可用的審美溝通模擬器",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F8F6",
+  "theme_color": "#4E7A66",
+  "icons": [
+    { "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

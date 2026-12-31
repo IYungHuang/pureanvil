@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#160f1a">
+  <title>PureAnvil 免費 AR 視訊通話｜家人情侶一起玩・免註冊</title>
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./styles.css?v=16">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M15 9.3V6a3 3 0 0 0-5.7-1.3M9 9v2a3 3 0 0 0 4.9 2.3M5 11a7 7 0 0 0 11.4 5.4M19 11a7 7 0 0 1-.6 2.8M12 18v3M3 3l18 18"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h13a5 5 0 0 1 5 5M17 20l4-4-4-4M21 16H8a5 5 0 0 1-5-5"/></symbol>
+    <symbol id="i-end" viewBox="0 0 24 24"><path d="M3.5 14.5c4.7-4.7 12.3-4.7 17 0l-2 2.6-3.6-1.3v-2.6a10 10 0 0 0-5.8 0v2.6l-3.6 1.3z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  </svg>
+
+  <!-- ===== Lobby ===== -->
+  <section class="lobby" id="lobby">
+    <div class="lobby-glow" aria-hidden="true"></div>
+    <header class="lobby-brand">
+      <img src="./assets/icon.svg" alt="" width="40" height="40">
+      <span>PureAnvil <b>AR 視訊</b></span>
+    </header>
+
+    <div class="hero">
+      <div class="hero-orbit" aria-hidden="true">
+        <span class="orb o1">🐱</span><span class="orb o2">💗</span><span class="orb o3">👑</span>
+        <span class="orb o4">🥊</span><span class="orb o5">🌸</span><span class="orb o6">✨</span>
+        <div class="hero-phone">
+          <div class="hero-face">😊</div>
+          <div class="hero-pip">🥰</div>
+        </div>
+      </div>
+      <h1 id="heroTitle">跟家人、另一半<br><span class="grad">戴特效視訊一起玩</span></h1>
+      <p class="hero-sub" id="heroSub">8 款 AR 特效・3 款雙人同步小遊戲<br>免下載、免註冊，臉部辨識全在手機運算</p>
+    </div>
+
+    <div class="lobby-actions" id="lobbyActions">
+      <button type="button" class="action-card primary" id="createBtn">
+        <span class="ac-icon">📞</span>
+        <span class="ac-text"><b>建立通話房間</b><small>拿到房號，用 LINE 邀請對方</small></span>
+        <span class="ac-arrow" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="action-card" id="soloBtn">
+        <span class="ac-icon">🪞</span>
+        <span class="ac-text"><b>先自己試玩</b><small>特效與遊戲都能單人體驗</small></span>
+        <span class="ac-arrow" aria-hidden="true">›</span>
+      </button>
+    </div>
+
+    <div class="join-block">
+      <label class="join-label" for="joinInput" id="joinLabel">有房號？直接加入</label>
+      <div class="join-row">
+        <input id="joinInput" class="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" placeholder="••••••">
+        <button type="button" class="btn" id="joinBtn">加入</button>
+      </div>
+    </div>
+
+    <ul class="trust">
+      <li><svg><use href="#i-lock"/></svg>臉部與手勢辨識 100% 本機運算</li>
+      <li><span>📡</span>影音點對點直傳，不經伺服器</li>
+      <li><span>🎁</span>PureAnvil 免費工具箱</li>
+    </ul>
+  </section>
+
+  <!-- ===== Call ===== -->
+  <main class="call" id="call" hidden>
+    <div class="stage" id="stage">
+      <video id="remoteVideo" class="remote" playsinline autoplay></video>
+      <canvas id="localCanvas" class="local" width="640" height="480"></canvas>
+      <canvas id="gloveLayer" class="glove-layer" aria-hidden="true"></canvas>
+      <video id="camVideo" playsinline autoplay muted hidden></video>
+
+      <!-- floating top bar -->
+      <div class="stage-top">
+        <div class="status" id="statusPill" data-state="idle"><i></i><span id="statusText">準備中</span></div>
+        <div class="call-timer" id="callTimer" hidden>00:00</div>
+      </div>
+
+      <!-- waiting / invite card -->
+      <div class="invite" id="shareBox" hidden>
+        <div class="pulse-ring" aria-hidden="true"><span>💞</span></div>
+        <p class="invite-title">等對方加入…</p>
+        <div class="room-code" id="roomCode" aria-label="房號">------</div>
+        <div class="invite-actions">
+          <button type="button" class="btn primary wide" id="shareBtn"><svg><use href="#i-share"/></svg><span>傳邀請連結給對方</span></button>
+          <button type="button" class="btn icon" id="copyBtn" aria-label="複製房號"><svg><use href="#i-copy"/></svg></button>
+        </div>
+        <p class="invite-hint" id="shareHint">對方點開連結就能直接接通</p>
+      </div>
+      <p class="solo-note" id="soloNote" hidden>🪞 單人試玩模式</p>
+
+      <!-- game overlays (local only, not sent to partner) -->
+      <div class="game-hud" id="gameHud" hidden>
+        <div class="score me"><span class="who" id="meLabel">我</span><b id="scoreMe">0</b></div>
+        <div class="game-chip" id="gameCenter"></div>
+        <div class="score them"><span class="who" id="themLabel">對方</span><b id="scoreThem">0</b></div>
+      </div>
+      <div class="countdown" id="countdown" hidden></div>
+      <div class="reveal" id="reveal" hidden>
+        <div class="rv-card me"><span class="rv-who">我</span><span class="rv-emoji" id="rvMe">✊</span><span class="rv-name" id="rvMeName"></span></div>
+        <div class="rv-vs">VS</div>
+        <div class="rv-card them"><span class="rv-who" id="rvThemWho">對方</span><span class="rv-emoji" id="rvThem">✊</span><span class="rv-name" id="rvThemName"></span></div>
+        <div class="rv-result" id="rvResult"></div>
+      </div>
+      <div class="result" id="result" hidden>
+        <div class="confetti" id="confetti" aria-hidden="true"></div>
+        <div class="result-card">
+          <div class="result-emoji" id="resultEmoji">🏆</div>
+          <h2 id="resultTitle">你贏了！</h2>
+          <div class="result-score"><span id="resultMe">0</span><i>:</i><span id="resultThem">0</span></div>
+          <p id="resultSub"></p>
+          <div class="result-actions">
+            <button type="button" class="btn primary" id="againBtn">再來一局</button>
+            <button type="button" class="btn ghost" id="closeResultBtn">繼續聊天</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" hidden></div>
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <div class="load-bar" id="loadingBarWrap" aria-hidden="true"><div class="load-bar-fill" id="loadingBar"></div></div>
+        <p id="loadingText">喚醒鏡頭中…</p>
+      </div>
+    </div>
+
+    <nav class="dock" aria-label="特效與遊戲">
+      <div class="seg" role="tablist" aria-label="面板">
+        <button type="button" role="tab" class="seg-btn" data-tab="fx" aria-selected="true" aria-controls="pane-fx">✨ 特效</button>
+        <button type="button" role="tab" class="seg-btn" data-tab="games" aria-selected="false" aria-controls="pane-games">🎮 一起玩</button>
+        <span class="seg-thumb" aria-hidden="true"></span>
+      </div>
+      <div class="pane" id="pane-fx" role="tabpanel">
+        <div class="fx-row" id="fxRow"></div>
+        <p class="tip">💡 張嘴噴愛心・眨眼冒星星・微笑會臉紅</p>
+      </div>
+      <div class="pane" id="pane-games" role="tabpanel" hidden>
+        <div class="game-cards">
+          <button type="button" class="game-card boxing" data-game="boxing">
+            <span class="gc-art" aria-hidden="true"><i>💥</i><i>💫</i><i>🥊</i></span>
+            <span class="gc-body"><b>漫畫拳擊</b><small>握拳朝鏡頭揮出・打到臉會腫！</small></span>
+            <span class="gc-tag hot">NEW 🔥</span>
+          </button>
+          <button type="button" class="game-card catch" data-game="catch">
+            <span class="gc-art" aria-hidden="true"><i>💗</i><i>⭐</i><i>😮</i></span>
+            <span class="gc-body"><b>張嘴接愛心</b><small>用嘴巴接住掉落的愛心・30 秒比分</small></span>
+            <span class="gc-tag">臉部表情</span>
+          </button>
+          <button type="button" class="game-card rps" data-game="rps">
+            <span class="gc-art" aria-hidden="true"><i>✌️</i><i>✊</i><i>🖐️</i></span>
+            <span class="gc-body"><b>手勢猜拳</b><small>對著鏡頭出拳・三戰兩勝</small></span>
+            <span class="gc-tag">手勢辨識</span>
+          </button>
+        </div>
+      </div>
+      <div class="ctrls">
+        <button type="button" class="ctrl" id="micBtn" aria-pressed="true" aria-label="麥克風"><svg><use href="#i-mic"/></svg></button>
+        <button type="button" class="ctrl" id="swapBtn" aria-label="切換大小畫面"><svg><use href="#i-swap"/></svg></button>
+        <button type="button" class="ctrl end" id="hangBtn" aria-label="結束通話"><svg><use href="#i-end"/></svg></button>
+      </div>
+    </nav>
+  </main>
+
+  <script src="./vendor/peerjs.min.js"></script>
+  <script type="module" src="./js/app.js?v=16"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>PureAnvil Face Sculpt v19 9:16 Shorts</title>
+<link rel="stylesheet" href="/skill-res/crt-lab.css">
+<link rel="stylesheet" href="fs_overlays.css">
+<style>
+  .crt-stage { width: 1080px; height: 1920px; }
+  .crt-comms.powered-off { display: none; }
+</style>
+</head>
+<body>
+<div class="crt-stage shorts" id="stage"></div>
+<script src="/skill-res/crt-components.js"></script>
+<script src="fs_overlays.js"></script>
+<script src="/skill-res/crt-runtime.js"></script>
+<script src="subs_align.js"></script>
+<script src="fs_shorts_scene.js"></script>
+<script>
+Promise.all([
+  fetch('timeline_shorts.json').then(r => r.json()),
+  fetch('amp_shorts.json').then(r => r.json()),
+  fetch('pauses_all.json').then(r => r.json()),
+  fetch('chartimes_all.json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
+  fetch('subs_spoken.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))
+]).then(([tl, amp, pauses, ct, spoken]) => {
+  window.PAUSES = pauses;
+  window.CHARTIMES = ct;
+  window.SPOKEN = spoken;
+  CRT.mount(document.getElementById('stage'), buildShortsScene(tl, amp));
+});
+</script>
+</body>
+</html>

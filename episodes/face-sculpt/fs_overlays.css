@@ -1,0 +1,55 @@
+/* PureAnvil Face Sculpt v19 — CRT 2.1 Dynamic Overlays */
+.fs-layer {
+  position: absolute; inset: 0; pointer-events: none; z-index: 25;
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  color: #f8fafc;
+}
+.fs-card {
+  background: rgba(8, 15, 22, 0.90);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(78, 168, 134, 0.55);
+  border-radius: 16px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58);
+}
+.fs-kicker {
+  font-size: 16px; font-weight: 900; letter-spacing: 0.14em; color: #34d399;
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.fs-h1 {
+  font-size: 32px; font-weight: 900; color: #ffffff; line-height: 1.25; margin-bottom: 14px;
+}
+.fs-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 22px; border-radius: 999px; font-size: 22px; font-weight: 900;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
+}
+.fs-pill.red { background: rgba(185, 28, 28, 0.94); border: 2.5px solid #fca5a5; color: #fff; }
+.fs-pill.green { background: rgba(21, 128, 61, 0.94); border: 2.5px solid #86efac; color: #fff; }
+.fs-pill.gold { background: rgba(180, 83, 9, 0.94); border: 2.5px solid #fde68a; color: #fff; }
+.fs-pill.cyan { background: rgba(3, 105, 161, 0.94); border: 2.5px solid #7dd3fc; color: #fff; }
+
+.fs-stamp {
+  display: inline-block; font-size: 42px; font-weight: 900; letter-spacing: 2px;
+  padding: 8px 24px; border-radius: 12px; border: 5px solid currentColor;
+  transform: rotate(-5deg); text-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+.fs-stamp.green { color: #4ade80; background: rgba(5, 46, 22, 0.94); }
+.fs-stamp.gold { color: #fde047; background: rgba(66, 32, 6, 0.94); }
+
+.fs-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.fs-table th {
+  text-align: left; font-size: 20px; font-weight: 900; color: #34d399;
+  padding: 12px 16px; border-bottom: 2px solid rgba(52, 211, 153, 0.45);
+}
+.fs-table td {
+  font-size: 22px; font-weight: 700; color: #f1f5f9;
+  padding: 14px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  line-height: 1.4;
+}
+.fs-table tr.dim { opacity: 0.28; }
+.fs-table tr.lit { background: rgba(52, 211, 153, 0.14); }
+.fs-copy-tag {
+  display: inline-block; background: #10b981; color: #052e16; font-size: 16px; font-weight: 900;
+  padding: 3px 10px; border-radius: 6px; margin-right: 8px;
+}

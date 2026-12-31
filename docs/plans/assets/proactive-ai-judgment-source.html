@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>過度主動的 AI 如何縮減人類意識判斷能力</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Tier 3 Utilitarian · AI Cognition & HCI Research · Answer-first numeral-paired hero · 6-section causal arc · Noto Sans TC + Noto Serif TC + JetBrains Mono · Crisp Gallery White (#FFFFFF) + Cobalt (#1E40AF) & Amber (#92400E) · 0px image radius · Single emphasis numeral (−17%) · 3 inline SVG visuals (5-stage causal flow + empirical decline bar chart + UX-judgment tradeoff chart) */
+
+:root {
+  --paper: #FFFFFF;
+  --band: #F1F5F9;
+  --ink: #0F172A;
+  --ink2: #1E293B;
+  --mute: #475569;
+  --hair: #CBD5E1;
+  --accent: #2563EB;
+  --accent-text: #1E40AF;
+  --accent-2: #D97706;
+  --accent-2-text: #92400E;
+  --pad-x: clamp(24px, 10.4vw, 112px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 68px var(--pad-x) 92px;
+  font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.75;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+}
+
+.measure {
+  max-width: 68ch;
+}
+
+/* Hero: Answer-first Utilitarian split */
+.hero {
+  align-items: end;
+  padding-bottom: 40px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.hero-main {
+  grid-column: 1 / 9;
+}
+
+.hero-stat {
+  grid-column: 9 / 13;
+  border-left: 1px solid var(--hair);
+  padding-left: 28px;
+}
+
+h1 {
+  margin: 0 0 20px;
+  font-size: clamp(36px, 4.2vw, 52px);
+  font-weight: 900;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+.deck {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.7;
+  color: var(--ink2);
+  max-width: 62ch;
+}
+
+.emphasis-num {
+  font-family: "JetBrains Mono", "Noto Sans TC", monospace;
+  font-size: clamp(52px, 5.2vw, 72px);
+  font-weight: 600;
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  color: var(--accent-2-text);
+  margin: 0 0 10px;
+  white-space: nowrap;
+}
+
+.emphasis-cap {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--mute);
+}
+
+/* Verdict strip directly below hero */
+.verdict {
+  margin-top: 32px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.verdict p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--ink2);
+}
+
+.verdict strong {
+  color: var(--ink);
+}
+
+/* Sections */
+.sec-s {
+  margin-top: 68px;
+}
+
+h2 {
+  margin: 0 0 20px;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+h3 {
+  margin: 0 0 10px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+p {
+  margin: 0 0 18px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--ink2);
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+/* Figures & SVGs */
+figure {
+  margin: 32px 0;
+  padding: 0;
+}
+
+.fig-title {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+figcaption {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--mute);
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Zero-JS SVG hover micro-interactions */
+.svg-interactive .bar-group,
+.svg-interactive .stage-node {
+  transition: opacity 0.16s ease;
+  cursor: default;
+}
+
+.svg-interactive:hover .bar-group:not(:hover),
+.svg-interactive:hover .stage-node:not(:hover) {
+  opacity: 0.48;
+}
+
+/* Open Tables (max 3) */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 24px 0 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+thead th {
+  font-family: "JetBrains Mono", "Noto Sans TC", monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mute);
+  padding: 12px 14px 12px 0;
+  border-bottom: 2px solid var(--ink);
+  vertical-align: bottom;
+}
+
+tbody td {
+  padding: 14px 14px 14px 0;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody td:first-child {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.num {
+  font-family: "JetBrains Mono", monospace;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.num-neg {
+  font-family: "JetBrains Mono", monospace;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--accent-2-text);
+}
+
+.num-pos {
+  font-family: "JetBrains Mono", monospace;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+/* Open 2-column & 3-column hairline strips (0 cards) */
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 40px;
+  margin-top: 28px;
+}
+
+.col-item {
+  border-top: 1px solid var(--hair);
+  padding-top: 18px;
+}
+
+.col-item-wide {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--hair);
+  padding-top: 18px;
+}
+
+/* Full-bleed band (max 1) */
+.band {
+  margin-top: 68px;
+  margin-inline: calc(-1 * var(--pad-x));
+  padding: 56px var(--pad-x);
+  background: var(--band);
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+.band p, .band li {
+  color: var(--ink2);
+}
+
+.band .mute-in-band {
+  color: #334155;
+}
+
+.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 28px;
+}
+
+.three-col > div {
+  border-top: 2px solid var(--ink);
+  padding-top: 18px;
+}
+
+.metric-inline {
+  font-family: "JetBrains Mono", "Noto Sans TC", monospace;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-2-text);
+  margin: 0 0 10px;
+}
+
+/* Pull Quote */
+.pull-quote {
+  margin: 64px 0;
+  padding: 8px 0 8px 32px;
+  border-left: 4px solid var(--accent-text);
+  max-width: 58ch;
+}
+
+.pull-quote p {
+  font-family: "Noto Serif TC", Georgia, serif;
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+.pull-quote footer {
+  font-size: 14px;
+  color: var(--mute);
+}
+
+/* Asymmetric split (cols 1-4 / cols 5-12) */
+.split-left {
+  grid-column: 1 / 5;
+}
+
+.split-right {
+  grid-column: 5 / 13;
+}
+
+/* Clean numbered protocol list with ::before counter */
+.protocol-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: proto;
+}
+
+.protocol-list li {
+  counter-increment: proto;
+  position: relative;
+  padding: 0 0 24px 44px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.protocol-list li:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.protocol-list li::before {
+  content: counter(proto);
+  position: absolute;
+  left: 0;
+  top: 2px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+/* Boundary list */
+.plain-list {
+  margin: 16px 0 0;
+  padding-left: 20px;
+}
+
+.plain-list li {
+  margin-bottom: 12px;
+  color: var(--ink2);
+}
+
+/* Sources list */
+.sources-list {
+  margin: 16px 0 0;
+  padding-left: 24px;
+  columns: 2;
+  column-gap: 40px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--mute);
+}
+
+.sources-list li {
+  margin-bottom: 10px;
+  break-inside: avoid;
+}
+
+/* Responsive rules scoped to screen only */
+@media screen and (max-width: 900px) {
+  .hero-main, .hero-stat, .split-left, .split-right {
+    grid-column: 1 / -1;
+  }
+  .hero-stat {
+    border-left: none;
+    border-top: 1px solid var(--hair);
+    padding-left: 0;
+    padding-top: 20px;
+    margin-top: 24px;
+  }
+  .two-col, .three-col {
+    grid-template-columns: 1fr;
+  }
+  .sources-list {
+    columns: 1;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm 8mm; background: var(--paper, #fff); }
+  :root { --pad-x: 4mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+  *:not(.img-wrap) { overflow: visible !important; }
+  * { white-space: normal !important; }
+  section, .sec, .sec-s { margin-top: 32px !important; }
+  table { display: table !important; width: 100% !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse; font-size: 12px; }
+  thead { display: table-header-group; }
+  tfoot { display: table-row-group; }
+  th, td { overflow-wrap: break-word; padding: 6px 8px !important; }
+  img, svg { max-width: 100% !important; max-height: 185mm; height: auto; }
+  pre, code { white-space: pre-wrap !important; overflow-wrap: break-word; }
+  tr, li, dt, dd, img, svg, figure, blockquote, pre, article, section > div > div, section > div:has(> h2:last-child, > h3:last-child) { break-inside: avoid; }
+  h1, h2, h3, h4, h5, h6, dt, :first-child:has(+ h2, + h3, + h4) { break-after: avoid; break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+  main > :last-child, section:last-child, ol:last-child, ul:last-child, li:last-child { margin-bottom: 0 !important; }
+  .two-col, .three-col { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+
+  <header class="grid hero">
+    <div class="hero-main">
+      <h1>過度主動的 AI 並非取代思考，而是透過消除認知摩擦讓意識判斷提早退場</h1>
+      <p class="deck">綜合 2024 至 2026 年認知科學、人機互動（HCI）與臨床實證：當 AI 從「被動回應查詢」演變為「主動預測、先行建議與自動執行」，人類大腦會從主動建構退化為被動核准，在不知不覺中累積難以察覺的技能退化與認知債。</p>
+    </div>
+    <div class="hero-stat">
+      <p class="emphasis-num">−17%</p>
+      <p class="emphasis-cap">依賴無護欄 AI 練習或寫程式後，移除 AI 時獨立測驗成績的實證跌幅（<a href="https://www.pnas.org/doi/10.1073/pnas.2422633122" target="_blank" rel="noopener noreferrer">PNAS 2025</a>；<a href="https://www.anthropic.com/research/AI-assistance-coding-skills" target="_blank" rel="noopener noreferrer">Anthropic 2026</a>）</p>
+    </div>
+  </header>
+
+  <section class="verdict measure">
+    <p><strong>核心結論：</strong>過度主動的 AI 服務對意識判斷的威脅，不在於它「答錯」，而在於它<strong>在你尚未形成自己的假設前，就先塞入了一個流暢、高自信且零摩擦的預設答案</strong>。這種設計直接壓縮了人類從「感知問題」到「形成判斷」的思考緩衝期，把深度的批判推理（系統二）降級為單鍵核准的橡皮圖章（系統一）。更棘手的是，多項 2025–2026 年實驗共同揭露了一項「體驗與判斷力悖論」：最能守住人類獨立判斷的摩擦式介面，在主觀滿意度上往往最不受歡迎；如果不刻意在產品架構與個人習慣中植入<strong>受控阻力</strong>，市場機制自然會將人機互動推向全面自動化順從。</p>
+  </section>
+
+  <!-- Section 1: Reactive vs Proactive -->
+  <section class="sec-s">
+    <h2>為何「主動式 AI」比被動工具更具侵蝕性</h2>
+    <div class="measure">
+      <p>傳統搜尋引擎或被動式聊天機器人（Reactive AI）仍將<strong>發起權與問題框定權</strong>留在人類手上：你必須先意識到困惑、組織語言並決定何時求助。然而，過度主動的 AI 服務（Proactive AI，包含行內幽靈字自動補全、未經詢問的回覆建議、背景環境感知代理與零點擊自動執行）徹底翻轉了互動的起始點。</p>
+      <p>依據 <a href="https://www.hfes-europe.org/wp-content/uploads/2014/06/Save.pdf" target="_blank" rel="noopener noreferrer">Sheridan &amp; Verplank（1978）</a> 的十級自動化模型與 <a href="https://www.cs.uml.edu/~holly/91.550/papers/sheridan-autonomy.pdf" target="_blank" rel="noopener noreferrer">Parasuraman 等人（2000）</a> 的四階段人類資訊處理框架，過度主動的系統往往同時接管了「資訊獲取、分析整合、方案篩選與動作執行」四個階段。<a href="https://erichorvitz.com/chi99horvitz.pdf" target="_blank" rel="noopener noreferrer">Eric Horvitz（CHI 1999）</a> 早在混合主動介面（Mixed-Initiative UI）原則中便指出，系統只有在對使用者目標與注意力狀態具高度把握時才應主動介入；一旦違背此原則，就會引發 <a href="https://arxiv.org/html/2602.15259v1" target="_blank" rel="noopener noreferrer">Kaur、Lyu 與 Shah（2026）</a> 所稱的「認識論越界（Epistemic Overreach）」——系統以極高的行為承諾度，掩蓋了自身對語境與未知變數的低度理解。</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>比較維度</th>
+            <th>被動式 AI（Reactive）</th>
+            <th>過度主動式 AI（Overly Proactive）</th>
+            <th>對意識判斷的結構影響</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>發起權與時機</td>
+            <td>人類主動提問，決定何時中斷思考求助</td>
+            <td>系統持續監測上下文，未經請求即推播建議或行動</td>
+            <td>剝奪「是否需要協助」的後設認知判斷</td>
+          </tr>
+          <tr>
+            <td>自動化層級（LOA）</td>
+            <td>Level 1–2：依要求提供資訊或完整選項集</td>
+            <td>Level 4–10：預先收斂為單一建議、限時否決或逕行執行</td>
+            <td>壓縮探索空間，將思考簡化為「接受 / 拒絕」二元動作</td>
+          </tr>
+          <tr>
+            <td>認知負荷模式</td>
+            <td>主動建構（Active Generation）為主</td>
+            <td>被動查核（Passive Verification）或無意識核准</td>
+            <td>驗證模式所需神經參與遠低於建構模式，易產生盲點</td>
+          </tr>
+          <tr>
+            <td>心理主體感</td>
+            <td>工具導向，使用者保有問題定義權</td>
+            <td><a href="https://arxiv.org/html/2509.09309v1" target="_blank" rel="noopener noreferrer">Harari &amp; Amir（2025/2026）</a>實證：即使附帶「是否接受」按鈕，未經請求的協助仍顯著引發自我威脅（Self-Threat）</td>
+            <td>單靠確認彈窗無法恢復心理能動性，反而誘發順從或排斥</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 2: 5-Stage Causal Mechanism -->
+  <section class="sec-s">
+    <h2>意識判斷力流失的五階段連鎖機制</h2>
+    <p class="measure">過度主動的 AI 並非一夕之間摧毀思考，而是透過一條從微觀介面互動一路延伸至長期神經與道德退化的連鎖路徑，逐步改寫你的決策習慣。</p>
+
+    <figure>
+      <div class="fig-title">從「主動觸發」到「技能萎縮」：過度主動 AI 繞過系統二審議的五階段路徑</div>
+      <svg class="svg-interactive" viewBox="0 0 720 220" role="img" aria-label="過度主動 AI 侵蝕意識判斷力的五階段連鎖路徑圖">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+          </marker>
+        </defs>
+
+        <!-- Connecting arrows -->
+        <line x1="126" y1="88" x2="148" y2="88" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <line x1="270" y1="88" x2="292" y2="88" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <line x1="414" y1="88" x2="436" y2="88" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <line x1="558" y1="88" x2="580" y2="88" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+        <!-- Stage 1 -->
+        <g class="stage-node">
+          <title>階段一：系統搶先觸發與超推力框定，在人類形成假設前鎖定錨點</title>
+          <rect x="6" y="42" width="118" height="92" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+          <text x="65" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#1E40AF">1. 搶先框定</text>
+          <text x="65" y="94" text-anchor="middle" font-size="12.5" fill="#1E293B">主動推播與</text>
+          <text x="65" y="112" text-anchor="middle" font-size="12.5" fill="#1E293B">超推力錨定</text>
+          <text x="65" y="160" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#475569">Hypernudging</text>
+        </g>
+
+        <!-- Stage 2 -->
+        <g class="stage-node">
+          <title>階段二：無摩擦介面消除思考停頓，讓系統一捷思接管決策</title>
+          <rect x="150" y="42" width="118" height="92" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+          <text x="209" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#1E40AF">2. 消除摩擦</text>
+          <text x="209" y="94" text-anchor="middle" font-size="12.5" fill="#1E293B">省去停頓與</text>
+          <text x="209" y="112" text-anchor="middle" font-size="12.5" fill="#1E293B">打斷工作記憶</text>
+          <text x="209" y="160" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#475569">Zero Friction</text>
+        </g>
+
+        <!-- Stage 3 -->
+        <g class="stage-node">
+          <title>階段三：從主動建構退化為單鍵核准，產生掌控錯覺與認知投降</title>
+          <rect x="294" y="42" width="118" height="92" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+          <text x="353" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#92400E">3. 橡皮圖章</text>
+          <text x="353" y="94" text-anchor="middle" font-size="12.5" fill="#1E293B">被動核准與</text>
+          <text x="353" y="112" text-anchor="middle" font-size="12.5" fill="#1E293B">認知投降</text>
+          <text x="353" y="160" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#475569">Rubber-Stamping</text>
+        </g>
+
+        <!-- Stage 4 -->
+        <g class="stage-node">
+          <title>階段四：後設認知惰性與脫離控制迴路，喪失對異常的警覺</title>
+          <rect x="438" y="42" width="118" height="92" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+          <text x="497" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#92400E">4. 脫離迴路</text>
+          <text x="497" y="94" text-anchor="middle" font-size="12.5" fill="#1E293B">後設認知惰性</text>
+          <text x="497" y="112" text-anchor="middle" font-size="12.5" fill="#1E293B">情境感知流失</text>
+          <text x="497" y="160" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#475569">OOTL Drift</text>
+        </g>
+
+        <!-- Stage 5 -->
+        <g class="stage-node">
+          <title>階段五：長期技能去熟練化與道德判斷萎縮</title>
+          <rect x="582" y="42" width="132" height="92" rx="4" fill="#FEF3C7" stroke="#92400E" stroke-width="2.2"/>
+          <text x="648" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#92400E">5. 技能萎縮</text>
+          <text x="648" y="94" text-anchor="middle" font-size="12.5" fill="#1E293B">獨立判斷退化</text>
+          <text x="648" y="112" text-anchor="middle" font-size="12.5" fill="#1E293B">與道德去技能</text>
+          <text x="648" y="160" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#475569">Deskilling</text>
+        </g>
+
+        <!-- Bottom time/feedback axis -->
+        <line x1="10" y1="192" x2="704" y2="192" stroke="#CBD5E1" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <text x="10" y="212" font-size="12.5" fill="#475569">單次互動（毫秒至秒級：自動化偏誤）</text>
+        <text x="708" y="212" text-anchor="end" font-size="12.5" fill="#475569">長期累積（數週至數月：認知債與去技能化）</text>
+      </svg>
+      <figcaption>模型綜合自 <a href="https://law.unimelb.edu.au/__data/assets/pdf_file/0003/3290385/Yeung-2017-Hypernudge-Big-Data-as-a-mode-of-regulation-by-.pdf" target="_blank" rel="noopener noreferrer">Yeung (2017)</a>、<a href="https://www.researchgate.net/publication/386649880_Beware_of_metacognitive_laziness_Effects_of_generative_artificial_intelligence_on_learning_motivation_processes_and_performance" target="_blank" rel="noopener noreferrer">Fan et al. (2025)</a>、<a href="https://www.researchgate.net/publication/399711077_Thinking-Fast_Slow_and_Artificial_How_AI_is_Reshaping_Human_Reasoning_and_the_Rise_of_Cognitive_Surrender" target="_blank" rel="noopener noreferrer">Shaw &amp; Nave (2026)</a> 與 <a href="https://www.researchgate.net/publication/404877765_AI_Over-dependence_and_Human_Cognitive_Decline_Hazards_Evidence_and_Mitigation_Strategies" target="_blank" rel="noopener noreferrer">AI Over-dependence Review (2026)</a>。</figcaption>
+    </figure>
+
+    <div class="two-col">
+      <div class="col-item">
+        <h3>「生產性摩擦」的消失</h3>
+        <p>過去的思考停頓、翻找資料與草擬結構，其實是觸發慢速分析（系統二）的「必要困難（Desirable Difficulties）」。無摩擦介面把阻力降至近乎零，讓大腦停留在省力的直覺捷思（系統一）。<a href="https://www.researchgate.net/publication/396638411_Better_AI_with_Designed_Friction_Theories_Applications_and_Research_Agenda" target="_blank" rel="noopener noreferrer">2025 年設計摩擦研究</a>指出，當接受 AI 建議的互動成本遠低於自行驗證的成本時，人類理性上就會選擇放棄審查。</p>
+      </div>
+      <div class="col-item">
+        <h3>搶先框定與「超推力（Hypernudging）」</h3>
+        <p>法學與科技學者 <a href="https://law.unimelb.edu.au/__data/assets/pdf_file/0003/3290385/Yeung-2017-Hypernudge-Big-Data-as-a-mode-of-regulation-by-.pdf" target="_blank" rel="noopener noreferrer">Karen Yeung（2017）</a> 指出，演算法驅動的「超推力」能即時動態重塑個人面前的選項架構，在理性審議啟動前就悄悄排除替代方案。<a href="https://www.tandfonline.com/doi/full/10.1080/10447318.2026.2719171" target="_blank" rel="noopener noreferrer">IJHCI 2026 年實驗</a>更證實，對話式 AI 只要在探索過程中織入細微線索，就能在不損及「使用者自覺擁有選擇權」的前提下左右最終決定。</p>
+      </div>
+      <div class="col-item">
+        <h3>橡皮圖章效應與「掌控錯覺」</h3>
+        <p>微軟與卡內基美隆大學（<a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2025/01/lee_2025_ai_critical_thinking_survey.pdf" target="_blank" rel="noopener noreferrer">Lee et al., CHI 2025</a>）調查 319 名知識工作者的 936 個真實案例，發現 AI 將批判思維從「產出」轉移為「驗證與整合」；當使用者對 AI 信心越高，投入的批判努力就越低。神經認知研究（<a href="https://www.frontiersin.org/journals/human-neuroscience/articles/10.3389/fnhum.2014.00643/full" target="_blank" rel="noopener noreferrer">Limerick et al., 2014</a>）亦顯示，自動化介入意圖與結果之間，會直接削弱大腦隱性的「施為感（Sense of Agency）」。</p>
+      </div>
+      <div class="col-item">
+        <h3>工作記憶打斷與警報疲勞</h3>
+        <p>人類工作記憶容量極為有限。未考慮認知負荷就彈出的行內幽靈字或提示框，會直接打斷正在進行的執行功能與思路整合（<a href="https://www.researchgate.net/publication/394100820_ProMemAssist_Exploring_Timely_Proactive_Assistance_Through_Working_Memory_Modeling_in_Multi-Modal_Wearable_Devices" target="_blank" rel="noopener noreferrer">ProMemAssist, UIST 2025</a>）。長期處於高頻干擾下，使用者不是被迫跟著 AI 的思路走，就是陷入「警報疲勞」而養成反射性點擊核准的習慣。</p>
+      </div>
+      <div class="col-item-wide">
+        <h3>認識論能動性流失與「道德去技能化」</h3>
+        <p>當 AI 把充滿不確定性的開放問題，包裝成語氣篤定的單一答案，人類決定「什麼算證據、何時該懷疑預設值」的認識論調節能力便會退化（<a href="https://www.researchgate.net/publication/401800692_Epistemic_Agency_in_the_Age_of_Large_Language_Models_Design_Principles_for_Knowledge-Building_AI" target="_blank" rel="noopener noreferrer">Epistemic Agency in the Age of LLMs, 2026</a>）。科技哲學家 <a href="https://bhaven.org/uploads/3/4/0/3/34038663/vallor2015_article_moraldeskillingandupskillingin.pdf" target="_blank" rel="noopener noreferrer">Shannon Vallor（2015）</a> 更警告，道德與價值判斷如同飛行員的手動降落技術，需要反覆承擔不適與權衡才能維持；將人際溝通、評價與倫理抉擇長期外包給主動式系統，終將導致<strong>道德去技能化（Moral Deskilling）</strong>。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Empirical Evidence -->
+  <section class="sec-s">
+    <h2>2024–2026 年實證數據：從大腦連線下降到臨床技能退化</h2>
+    <p class="measure">過去關於「AI 讓人變笨」的討論多半停留在哲學憂慮，但 2024 至 2026 年間，橫跨醫療臨床、軟體工程、數學教育與腦電圖（EEG）的多項實證研究，已經量測出可觀的技能折損與「認知投降（Cognitive Surrender）」現象。</p>
+
+    <figure>
+      <div class="fig-title">跨領域實證一致顯示：移除 AI 輔助或遭遇 AI 錯誤時，人類表現倒退 6 至 17 個百分點</div>
+      <svg class="svg-interactive" viewBox="0 0 700 320" role="img" aria-label="四項指標性實證研究顯示的獨立判斷與技能衰退幅度長條圖">
+        <!-- Gridlines (0% to -20%) mapped x: 260 (0%) to 620 (-20%), 18px per 1% -->
+        <line x1="260" y1="24" x2="260" y2="262" stroke="#0F172A" stroke-width="1.5"/>
+        <line x1="350" y1="24" x2="350" y2="262" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="440" y1="24" x2="440" y2="262" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="530" y1="24" x2="530" y2="262" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="620" y1="24" x2="620" y2="262" stroke="#E2E8F0" stroke-width="1"/>
+
+        <!-- X-axis tick labels -->
+        <text x="260" y="284" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">0%</text>
+        <text x="350" y="284" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">−5%</text>
+        <text x="440" y="284" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">−10%</text>
+        <text x="530" y="284" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">−15%</text>
+        <text x="620" y="284" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">−20%</text>
+        <text x="440" y="308" text-anchor="middle" font-size="13" fill="#475569">相較無 AI 對照組或導入前基線之表現跌幅（相對降幅或百分點）</text>
+
+        <!-- Bar 1: Bastani et al. (PNAS 2025) -17% -->
+        <g class="bar-group">
+          <title>Bastani et al. (PNAS 2025, n≈1,000)：使用無護欄 GPT Base 練習後，無輔助數學考跌幅 −17%</title>
+          <text x="248" y="54" text-anchor="end" font-size="14" font-weight="700" fill="#0F172A">高中數學無輔助測驗</text>
+          <text x="248" y="72" text-anchor="end" font-size="12.5" fill="#475569">Bastani et al. (PNAS 2025)</text>
+          <rect x="260" y="40" width="306" height="32" fill="#D97706"/>
+          <text x="574" y="61" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#92400E">−17%</text>
+        </g>
+
+        <!-- Bar 2: Shen & Tamkin (Anthropic 2026) -17 pp -->
+        <g class="bar-group">
+          <title>Shen &amp; Tamkin (Anthropic 2026, n=52)：AI 輔助寫程式後，獨立除錯與概念測驗低 17 個百分點 (50% vs 67%, d=0.738)</title>
+          <text x="248" y="114" text-anchor="end" font-size="14" font-weight="700" fill="#0F172A">工程師獨立除錯測驗</text>
+          <text x="248" y="132" text-anchor="end" font-size="12.5" fill="#475569">Shen &amp; Tamkin (Anthropic 2026)</text>
+          <rect x="260" y="100" width="306" height="32" fill="#D97706"/>
+          <text x="574" y="121" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#92400E">−17 pp</text>
+        </g>
+
+        <!-- Bar 3: Shaw & Nave (Wharton 2026) -15 pp -->
+        <g class="bar-group">
+          <title>Shaw &amp; Nave (Wharton 2026, N=1,372)：當 AI 給出錯誤答案時，認知反思測驗準確率較無 AI 基線掉 15 個百分點</title>
+          <text x="248" y="174" text-anchor="end" font-size="14" font-weight="700" fill="#0F172A">遭遇錯誤 AI 時之判斷率</text>
+          <text x="248" y="192" text-anchor="end" font-size="12.5" fill="#475569">Shaw &amp; Nave (Wharton 2026)</text>
+          <rect x="260" y="160" width="270" height="32" fill="#D97706"/>
+          <text x="538" y="181" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#92400E">−15 pp</text>
+        </g>
+
+        <!-- Bar 4: Budzyn et al. (Lancet 2025) -6.0 pp -->
+        <g class="bar-group">
+          <title>Budzyń et al. (Lancet 2025, n=1,443)：導入 AI 瘜肉偵測 3 個月後，醫師無 AI 輔助之腺瘤偵測率由 28.4% 降至 22.4% (−6.0 pp)</title>
+          <text x="248" y="234" text-anchor="end" font-size="14" font-weight="700" fill="#0F172A">大腸鏡無 AI 腺瘤偵測率</text>
+          <text x="248" y="252" text-anchor="end" font-size="12.5" fill="#475569">Budzyń et al. (Lancet 2025)</text>
+          <rect x="260" y="220" width="108" height="32" fill="#2563EB"/>
+          <text x="376" y="241" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#1E40AF">−6.0 pp</text>
+        </g>
+      </svg>
+      <figcaption>註：Bastani et al. 為相對對照組平均分數（0.28）之降幅（−0.054，即 −17%）；其餘三項為絕對百分點（pp）變化。資料來源：<a href="https://www.pnas.org/doi/10.1073/pnas.2422633122" target="_blank" rel="noopener noreferrer">PNAS 2025</a>、<a href="https://www.anthropic.com/research/AI-assistance-coding-skills" target="_blank" rel="noopener noreferrer">Anthropic 2026</a>、<a href="https://www.researchgate.net/publication/399711077_Thinking-Fast_Slow_and_Artificial_How_AI_is_Reshaping_Human_Reasoning_and_the_Rise_of_Cognitive_Surrender" target="_blank" rel="noopener noreferrer">Wharton 2026</a>、<a href="https://www.researchgate.net/publication/394515910_Endoscopist_deskilling_risk_after_exposure_to_artificial_intelligence_in_colonoscopy_a_multicentre_observational_study" target="_blank" rel="noopener noreferrer">Lancet Gastroenterol. Hepatol. 2025</a>。</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>代表性研究</th>
+            <th>樣本與設計</th>
+            <th>核心量化發現</th>
+            <th>方法學限制與解讀界線</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://www.researchgate.net/publication/385318975_When_combinations_of_humans_and_AI_are_useful_A_systematic_review_and_meta-analysis" target="_blank" rel="noopener noreferrer">Vaccaro 等人（Nature Human Behaviour, 2024）</a></td>
+            <td>統合分析 106 項實驗、370 個效應量</td>
+            <td>「人 + AI」雖勝過純人類（<span class="num-pos">g = +0.64</span>），但整體表現<strong>低於人類或 AI 單獨最佳者</strong>（<span class="num-neg">g = −0.23</span>）；決策類任務負向協同顯著（<span class="num-neg">g = −0.27</span>）。</td>
+            <td>任務類型高度異質（I² = 97.7%）；開放式創作任務呈現正向趨勢（g = +0.19），顯示風險集中於判斷與決策任務。</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.media.mit.edu/publications/your-brain-on-chatgpt/" target="_blank" rel="noopener noreferrer">Kosmyna 等人（MIT Media Lab, 2025）</a></td>
+            <td>54 名學生為期 4 個月 EEG 實驗（18 人完成交叉階段）</td>
+            <td>大腦神經連結強度隨外部工具依賴遞減（純大腦 &gt; 搜尋引擎 &gt; LLM）；LLM 組逾 <span class="num-neg">80%</span> 難以準確複述剛寫完的句子，且在改回純大腦組時 alpha/beta 連結仍偏低（「認知債」）。</td>
+            <td>截至 2026 年底仍屬預印本（arXiv:2506.08872），交叉階段樣本偏小（n=18），且 EEG 測量的是連結模式而非智商。</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.researchgate.net/publication/394515910_Endoscopist_deskilling_risk_after_exposure_to_artificial_intelligence_in_colonoscopy_a_multicentre_observational_study" target="_blank" rel="noopener noreferrer">Budzyń 等人（Lancet, 2025）</a></td>
+            <td>波蘭 4 家內視鏡中心、1,443 例無 AI 輔助大腸鏡回溯研究</td>
+            <td>日常導入 AI 瘜肉偵測僅 3 個月後，醫師在無 AI 輔助時的腺瘤偵測率由 28.4% 跌至 22.4%（<span class="num-neg">−6.0 pp</span>，p = 0.009）。</td>
+            <td>屬非隨機觀察性研究，無法完全排除工作量或病患結構變化等干擾因子，作者謹慎定調為去技能化的警示訊號。</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.pnas.org/doi/10.1073/pnas.2422633122" target="_blank" rel="noopener noreferrer">Bastani 等人（PNAS, 2025）</a></td>
+            <td>近 1,000 名高中生隨機對照田野實驗</td>
+            <td>練習期 GPT Base 組進步 +48%，但移除 AI 後獨立測驗反倒落後對照組 <span class="num-neg">−17%</span>；改採不直接給答案的提示型 GPT Tutor 則免於退步（−0.004）。</td>
+            <td>測驗為短期獨立表現；兩組學生皆高估自己的學習成效，顯示「流暢度錯覺」會掩蓋真實的知識空洞。</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.anthropic.com/research/AI-assistance-coding-skills" target="_blank" rel="noopener noreferrer">Shen &amp; Tamkin（Anthropic, 2026）</a></td>
+            <td>52 名工程師使用非同步函式庫 Trio 的隨機實驗</td>
+            <td>AI 輔助組獨立測驗平均 50%，手寫組 67%（<span class="num-neg">−17 pp</span>，Cohen's d = 0.738），除錯題差距最大，且 AI 組未呈現顯著提速。</td>
+            <td>樣本較小（n=52）；使用 AI 進行「概念詢問」或「生成後理解」的子群體仍拿 ≥65%，證明互動方式比單純用不用 AI 更關鍵。</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.researchgate.net/publication/399711077_Thinking-Fast_Slow_and_Artificial_How_AI_is_Reshaping_Human_Reasoning_and_the_Rise_of_Cognitive_Surrender" target="_blank" rel="noopener noreferrer">Shaw &amp; Nave（Wharton, 2026）</a></td>
+            <td>3 項預註冊實驗，N = 1,372（9,593 次認知反思測驗）</td>
+            <td>AI 正確時準確率 +25 pp，錯誤時 <span class="num-neg">−15 pp</span>；即使答錯，使用 AI 仍拉高受試者的主觀自信，且<strong>金錢獎勵與回饋皆無法消除「認知投降」</strong>。</td>
+            <td>屬於結構化邏輯謎題（CRT）環境，但清楚展現「系統三（AI）」如何同時凌駕直覺與慢思考。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="measure" style="margin-top: 20px;">此外，常被媒體引用的 <a href="https://www.mdpi.com/2075-4698/15/1/6" target="_blank" rel="noopener noreferrer">Gerlich（Societies, 2025，n=666）</a> 雖指出 AI 使用透過認知卸載對批判思維產生負向中介（b = −0.42），但檢核原始論文可發現其不同表格間相關係數存在內部不一致且近半數樣本具博士學歷，詮釋上應以隨機對照與臨床追蹤研究為主軸，而非單一自陳問卷。</p>
+  </section>
+
+  <!-- Section 4: Full-Bleed Band for Real-World Product Failure Modes -->
+  <section class="band">
+    <h2>真實產品中的現場失效：當「幫你按好」變成「替你決定」</h2>
+    <p class="measure">上述實驗室機制早已在日常軟體中大規模上演。以下三個高頻使用的產品場域，具體呈現了過度主動設計如何讓使用者在毫無痛感的情況下交出判斷權。</p>
+
+    <div class="three-col">
+      <div>
+        <h3>IDE 幽靈字與「Tab-Tab-Tab」反射</h3>
+        <p class="metric-inline">Tab 接受率 vs. 漏看邏輯錯誤：ρ = 0.73（p &lt; .001）</p>
+        <p>在 GitHub Copilot 或 Cursor 等行內自動補全環境中，只要停頓片刻就會浮現看似合理的程式碼。<a href="https://arxiv.org/html/2606.30549v1" target="_blank" rel="noopener noreferrer">Hutchison 等人（2026）</a> 在教學 IDE 植入語意相反的注意力陷阱（如將 <code>count++</code> 改為 <code>count--</code>），發現按 <code>Tab</code> 接受率越高的開發者，停留檢查時間越短（ρ = −0.47）、漏看明顯錯誤的機率急遽上升，並反覆掉入無法自行理解的「除錯兔子洞」。</p>
+      </div>
+      <div>
+        <h3>智慧回覆與表達同質化</h3>
+        <p class="metric-inline">實驗室發送訊息佔比 14.3% · 情緒顯著偏向單一正向</p>
+        <p>Gmail Smart Reply 與寫作補全在你想好措辭前就先遞上按鈕。<a href="https://pubmed.ncbi.nlm.nih.gov/37015964/" target="_blank" rel="noopener noreferrer">Hohenstein 等人（2023，n=1,036）</a> 與 <a href="https://arxiv.org/pdf/2210.06470" target="_blank" rel="noopener noreferrer">Wenker（2023）</a> 證實，這類預測膠囊會悄悄將語氣推向演算法偏好的制式正向，透過促發效應（Priming）轉移表達主導權。<a href="https://pubmed.ncbi.nlm.nih.gov/38996021/" target="_blank" rel="noopener noreferrer">Doshi &amp; Hauser（Science Advances, 2024）</a> 亦發現，AI 主動餵養點子雖提升個人分數，卻顯著壓縮了群體觀點的多樣性。</p>
+      </div>
+      <div>
+        <h3>自主代理與不可逆承諾失控</h3>
+        <p class="metric-inline">Gartner 預測：2027 年底前 &gt;40% 代理型 AI 專案將喊停</p>
+        <p>進入客服退款、排程與企業工作流的自主代理（Agentic AI），面臨「低認識論把握、高行為承諾」的致命錯配。從加拿大航空客服機器人杜撰退票政策被判須負法律責任（<em>Moffatt v. Air Canada</em>），到企業內部過度授權導致的錯誤修改，<a href="https://fptsoftware.com/resource-center/blogs/when-not-to-deploy-an-ai-agent-in-customer-service-a-trust-first-decision-guide" target="_blank" rel="noopener noreferrer">實務決策指南（2026）</a> 指出，缺乏分級授權的零點擊代理反而迫使企業在出事後重新召回人工審核。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pull Quote -->
+  <blockquote class="pull-quote">
+    <p>「凡是能有效阻止人類盲從的介面，幾乎都在主觀滿意度調查中墊底；當產品團隊只追逐零摩擦與高留存，削弱判斷力就成了商業指標的必然副產品。」</p>
+    <footer>歸納自 Buçinca et al. (CSCW 2021) 與 Tian, Amin, &amp; Yin (Purdue, 2026) 之使用者偏好實證</footer>
+  </blockquote>
+
+  <!-- Section 5: The UX Paradox & Countermeasures -->
+  <section class="sec-s">
+    <h2>防禦的兩難：為何「加個警語」無效，而有效設計卻讓人反感</h2>
+    <div class="measure">
+      <p>許多產品團隊試圖用「本回覆由 AI 生成，請自行核實」的免責聲明，或在每個步驟加上「確定執行？」的確認框來解決問題。然而實務與學術研究（<a href="https://www.uxmatters.com/mt/archives/2026/11/calibrated-not-convinced-designing-against-overtrust-in-ai-products.php" target="_blank" rel="noopener noreferrer">UXmatters 2026 綜述</a>；<a href="https://www.atbash.ai/blog/human-in-the-loop-approval-fatigue" target="_blank" rel="noopener noreferrer">Atbash AI 2026</a>）早已證實：<strong>靜態警語與高頻確認框完全無法抑制自動化偏誤</strong>。人類擅長判斷、卻極度不擅長處理高頻重複核准；當系統每分鐘都要求你按「同意」，審查就會淪為「核准劇場（Approval Theater）」，一旦核准率超過 98% 且平均審閱時間低於 3 秒，唯一一次災難性錯誤就會在反射點擊中溜過。</p>
+      <p>真正有效的結構性干預，必須在「信念形成之前」介入——也就是所謂的<strong>認知強制功能（Cognitive Forcing Functions）</strong>。但 2021 至 2026 年的實驗同時揭露了殘酷的商業取捨：普渡大學 <a href="https://arxiv.org/html/2602.10222v1" target="_blank" rel="noopener noreferrer">Tian、Amin 與 Yin（2026，n=402）</a> 測試「先由人類提出論點、AI 再進行反事實詰問而不直接給預測（AACT）」的設計，結果確實把 AI 犯錯時的盲從率壓低了 12.7 個百分點，代價卻是心智負荷顯著上升，且高達 73.5% 的受試者仍寧願選回直接給答案的推薦型介面。</p>
+    </div>
+
+    <figure>
+      <div class="fig-title">保護判斷力的介面反而最不受歡迎：反事實摩擦設計降低 12.7% 錯誤盲從，卻僅獲 21.6% 使用者青睞</div>
+      <svg class="svg-interactive" viewBox="0 0 700 320" role="img" aria-label="推薦型AI與反事實摩擦型AI在錯誤盲從率、盲從切換率與使用者偏好上的對比長條圖">
+        <!-- Legend -->
+        <rect x="260" y="6" width="14" height="14" fill="#D97706"/>
+        <text x="280" y="18" font-size="13" fill="#0F172A">直接推薦型 AI（Recommender）</text>
+        <rect x="480" y="6" width="14" height="14" fill="#2563EB"/>
+        <text x="500" y="18" font-size="13" fill="#0F172A">反事實摩擦型 AI（AACT）</text>
+
+        <!-- Vertical Gridlines 0% to 80% (x: 260 to 620, 4.5px per 1%) -->
+        <line x1="260" y1="36" x2="260" y2="264" stroke="#0F172A" stroke-width="1.5"/>
+        <line x1="350" y1="36" x2="350" y2="264" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="440" y1="36" x2="440" y2="264" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="530" y1="36" x2="530" y2="264" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="620" y1="36" x2="620" y2="264" stroke="#E2E8F0" stroke-width="1"/>
+
+        <!-- X-axis ticks -->
+        <text x="260" y="286" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">0%</text>
+        <text x="350" y="286" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">20%</text>
+        <text x="440" y="286" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">40%</text>
+        <text x="530" y="286" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">60%</text>
+        <text x="620" y="286" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">80%</text>
+        <text x="440" y="310" text-anchor="middle" font-size="13" fill="#475569">各項指標比例（%）；資料來自 Tian, Amin, &amp; Yin (2026) 控制對照實驗</text>
+
+        <!-- Group 1: Over-reliance on wrong AI (67.0% vs 54.3%) -->
+        <g class="bar-group">
+          <title>AI 錯誤時之過度依賴率：推薦型 67.0% vs. AACT 54.3%（顯著降低 12.7 pp, p=0.035）</title>
+          <text x="248" y="76" text-anchor="end" font-size="14" font-weight="700" fill="#0F172A">AI 錯誤時過度依賴率</text>
+          <text x="248" y="94" text-anchor="end" font-size="12.5" fill="#475569">越低代表判斷力保護越佳</text>
+          <rect x="260" y="54" width="301.5" height="22" fill="#D97706"/>
+          <text x="569" y="70" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="600" fill="#92400E">67.0%</text>
+          <rect x="260" y="80" width="244.4" height="22" fill="#2563EB"/>
+          <text x="512" y="96" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="600" fill="#1E40AF">54.3%</text>
+        </g>
+
+        <!-- Group 2: Switch fraction (40.9% vs 24.3%) -->
+        <g class="bar-group">
+          <title>受 AI 影響而更改原判斷之比例：推薦型 40.9% vs. AACT 24.3%（p=0.005）</title>
+          <text x="248" y="152" text-anchor="end" font-size="14" font-weight="700" fill="#0F172A">改變原判斷比例</text>
+          <text x="248" y="170" text-anchor="end" font-size="12.5" fill="#475569">衡量被 AI 牽著走的程度</text>
+          <rect x="260" y="130" width="184.1" height="22" fill="#D97706"/>
+          <text x="452" y="146" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="600" fill="#92400E">40.9%</text>
+          <rect x="260" y="156" width="109.4" height="22" fill="#2563EB"/>
+          <text x="377" y="172" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="600" fill="#1E40AF">24.3%</text>
+        </g>
+
+        <!-- Group 3: User preference (73.5% [75/102] vs 21.6% [22/102]) -->
+        <g class="bar-group">
+          <title>受試者主觀偏好：75/102 (73.5%) 偏好直接推薦型，僅 22/102 (21.6%) 偏好反事實摩擦型</title>
+          <text x="248" y="228" text-anchor="end" font-size="14" font-weight="700" fill="#0F172A">使用者主觀偏好比例</text>
+          <text x="248" y="246" text-anchor="end" font-size="12.5" fill="#475569">好不好用與護不護腦呈反比</text>
+          <rect x="260" y="206" width="330.8" height="22" fill="#D97706"/>
+          <text x="598" y="222" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="600" fill="#92400E">73.5%</text>
+          <rect x="260" y="232" width="97.2" height="22" fill="#2563EB"/>
+          <text x="365" y="248" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="600" fill="#1E40AF">21.6%</text>
+        </g>
+      </svg>
+      <figcaption>資料來源：<a href="https://arxiv.org/html/2602.10222v1" target="_blank" rel="noopener noreferrer">Tian, Amin, &amp; Yin（Purdue University, Feb 2026，n=402）</a>；偏好題樣本為 n=102（其餘 5 人無偏好）。注意 AACT 亦使 AI 正確時的「過度懷疑（Under-reliance）」由 20.2% 升至 28.1%。</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>產品 / 介面設計模式</th>
+            <th>運作機制</th>
+            <th>實證效果與代價權衡</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>認知強制功能（<a href="https://www.eecs.harvard.edu/~kgajos/papers/2021/bucinca21trust.pdf" target="_blank" rel="noopener noreferrer">Buçinca et al., 2021</a>）</td>
+            <td>改為按需呼叫（On-demand）、強制先自決再看建議（Update），或刻意延遲顯示 AI 答案（Wait）。</td>
+            <td>過度依賴率由 0.64 降至 0.48，錯誤偵測率由 0.08 升至 0.27；但獲評最低滿意度，且對高認知需求者效益較集中。</td>
+          </tr>
+          <tr>
+            <td>評估式與蘇格拉底式 AI（<a href="https://arxiv.org/abs/2302.12389" target="_blank" rel="noopener noreferrer">Miller, 2023</a>；<a href="https://www.media.mit.edu/publications/don-t-just-tell-me-ask-me-ai-systems-that-intelligently-frame-explanations-as-questions-improve-human-logical-discernment-accuracy/" target="_blank" rel="noopener noreferrer">Danry et al., 2023</a>）</td>
+            <td>不給單一建議，而是針對人類提出的假設並列正反證據，或以反問句引導使用者檢視邏輯漏洞。</td>
+            <td>顯著提升邏輯辨識準確率、打破錨定效應；但互動成本較高，低風險任務上容易讓使用者覺得囉唆。</td>
+          </tr>
+          <tr>
+            <td>對比式與局部解釋（<a href="https://arxiv.org/abs/2410.04253" target="_blank" rel="noopener noreferrer">Buçinca et al., CHI 2025</a>；<a href="https://nielsvanberkel.com/files/publications/cscw2025a.pdf" target="_blank" rel="noopener noreferrer">de Jong et al., CSCW 2025</a>）</td>
+            <td>僅呈現局部推理線索，或直接針對使用者常見誤解進行對比說明，迫使大腦補完推論。</td>
+            <td>能強化使用者未來的獨立決策技能遷移；局部解釋雖降低錯誤盲從，卻容易引發對正確建議的過度懷疑。</td>
+          </tr>
+          <tr>
+            <td>動態自主權與可稽核沉默（<a href="https://www.mdpi.com/2673-2688/7/12/508/pdf" target="_blank" rel="noopener noreferrer">MDPI AI, 2026</a>；<a href="https://arxiv.org/html/2611.22431v1" target="_blank" rel="noopener noreferrer">SpotMe, 2026</a>）</td>
+            <td>依使用者連續拒絕次數自動調降 AI 主動權，並將「感知權限」與「介入權限」拆開，允許查閱 AI 為何選擇保持沉默。</td>
+            <td>減少不合時宜的干擾與自我威脅感；同時避免以機率型風控模型充當硬邊界（據 <a href="https://medium.com/@alessandro.pignati/your-ai-agent-has-a-human-in-the-loop-the-human-approves-everything-0011721ba20b" target="_blank" rel="noopener noreferrer">2026 年實務統計</a>，風險分類器漏報率可達 ~17%）。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 6: Actionable Defense Protocols -->
+  <section class="sec-s grid">
+    <div class="split-left">
+      <h2>個人與團隊如何守住意識判斷的主導權</h2>
+      <p>既然商業產品傾向消除摩擦，保護判斷力就不能只仰賴平台自律，而必須在日常工作流中建立「預設低主動、關鍵高摩擦」的操作紀律。</p>
+    </div>
+
+    <div class="split-right">
+      <ol class="protocol-list">
+        <li>
+          <h3>落實「冷啟動 / 假設優先」法則</h3>
+          <p>在任何涉及專業判斷、架構設計、策略撰寫或診斷的任務中，先在空白筆記寫下自己的初步假設、關鍵風險或大綱，<strong>再開啟 AI 討論</strong>。這直接複製了 MIT 實驗中「先純腦後 AI」引發高神經活化的順序，也能避開第一時間被 AI 錨定。</p>
+        </li>
+        <li>
+          <h3>關閉預設幽靈字，改以中性提問對抗討好偏誤</h3>
+          <p>將 IDE、郵件與文書軟體中「輸入停頓即彈出」的主動補全改為<strong>手動快捷鍵觸發</strong>。提問時避免帶有立場的誘導句（如「這個方案是不是最好？」），改採中性開放提問——<a href="https://www.mdpi.com/2504-4990/8/12/409/pdf" target="_blank" rel="noopener noreferrer">2026 年反討好基準研究</a>顯示，中性提問比在系統提示詞要求 AI「保持客觀」更能抑制迎合偏差，並可刻意要求 AI 列出「最可能使此假設失敗的三個反例」。</p>
+        </li>
+        <li>
+          <h3>建立核心技能的「認知健身房（AI-Free Zones）」</h3>
+          <p>借鏡波蘭內視鏡醫師 3 個月即出現無輔助偵測率下滑的教訓，針對你不想退化的核心專業（如系統除錯、關鍵談判文案、核心演算法設計），每週固定保留不開啟 AI 的獨立練習與覆盤時段，定期量測自己在「斷網、無提示」狀態下的真實手感。</p>
+        </li>
+        <li>
+          <h3>以「四級授權邊界」取代全面人工確認</h3>
+          <p>對團隊導入的代理工具，依 <a href="https://medium.com/@alessandro.pignati/your-ai-agent-has-a-human-in-the-loop-the-human-approves-everything-0011721ba20b" target="_blank" rel="noopener noreferrer">Human-in-Command 四級架構</a> 劃分邊界：（1）唯讀與草稿僅記日誌、不彈窗，消除警報疲勞；（2）對外發送、退款等<strong>無法在 10 秒內復原的動作</strong>才設單人攔截，且審核介面必須呈現原始參數而非 AI 摘要；（3）刪除資料與上線變更採雙人核准；（4）權限修改、預算上限與關閉稽核則在基礎設施層寫死禁止，絕不由模型自行決定。</p>
+        </li>
+        <li>
+          <h3>用「審查健康度」監控團隊是否淪為橡皮圖章</h3>
+          <p>若團隊 KPI 只獎勵產出速度與 AI 呼叫量，成員在時間壓力下必然開啟「全部自動核准」。建議每月追蹤兩項反指標（<a href="https://www.reversinglabs.com/glossary/ai-approval-fatigue" target="_blank" rel="noopener noreferrer">ReversingLabs, 2026</a>）：<strong>核准率長期超過 98%</strong>，或<strong>中位審閱時間低於 3 秒</strong>——這代表人類把關已實質失效，必須立即縮減彈窗頻率或重劃代理權限。</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Boundary Conditions -->
+  <section class="sec-s measure">
+    <h2>何時「主動式 AI」反而是正向助力？</h2>
+    <p>否定過度主動，並非全盤排斥主動協助。現有實證顯示，當以下三個邊界條件同時成立時，主動介入反而能釋放認知資源、提升整體品質：</p>
+    <ul class="plain-list">
+      <li><strong>高重複、低價值、完全可逆的邊界任務</strong>：例如背景整理格式、歸類通知或偵測語法拼字，無須消耗高階意識判斷。</li>
+      <li><strong>精準抓在工作流切換點的「時機感知」提醒</strong>：例如 <a href="https://arxiv.org/html/2601.10253v1" target="_blank" rel="noopener noreferrer">ProAIDE 田野研究（2026）</a> 發現，在開發者剛完成 commit 的自然斷點主動提供程式碼審查提示，理解耗時比被動查詢縮短超過一半（45.4 秒對比 101.4 秒，p = 0.0016），前提是保留明確的確認控制權。</li>
+      <li><strong>開放式創意發散與高專業度使用者的反思夥伴</strong>：在 <a href="https://www.researchgate.net/publication/385318975_When_combinations_of_humans_and_AI_are_useful_A_systematic_review_and_meta-analysis" target="_blank" rel="noopener noreferrer">Vaccaro 等人（2024）</a> 的統合分析中，創意生成是少數呈現正向協同的領域；而熟悉任務與 AI 限制的資深使用者，在搭配反事實提問設計時，甚至能達到比純人工更高的平衡準確率（<a href="https://arxiv.org/html/2602.10222v1" target="_blank" rel="noopener noreferrer">Tian et al., 2026</a>，d = 0.819）。</li>
+    </ul>
+  </section>
+
+  <!-- References -->
+  <section class="sec-s">
+    <h2>參考文獻</h2>
+    <ol class="sources-list">
+      <li>Horvitz, E. (1999). <a href="https://erichorvitz.com/chi99horvitz.pdf" target="_blank" rel="noopener noreferrer">Principles of Mixed-Initiative User Interfaces</a>. CHI '99.</li>
+      <li>Parasuraman, R., Sheridan, T. B., &amp; Wickens, C. D. (2000). <a href="https://www.cs.uml.edu/~holly/91.550/papers/sheridan-autonomy.pdf" target="_blank" rel="noopener noreferrer">A Model for Types and Levels of Human Interaction with Automation</a>. IEEE TSMC.</li>
+      <li>Limerick, H., Coyle, D., &amp; Moore, J. W. (2014). <a href="https://www.frontiersin.org/journals/human-neuroscience/articles/10.3389/fnhum.2014.00643/full" target="_blank" rel="noopener noreferrer">The experience of agency in human-computer interactions</a>. Frontiers in Human Neuroscience.</li>
+      <li>Vallor, S. (2015). <a href="https://bhaven.org/uploads/3/4/0/3/34038663/vallor2015_article_moraldeskillingandupskillingin.pdf" target="_blank" rel="noopener noreferrer">Moral Deskilling and Upskilling in a New Machine Age</a>. Philosophy &amp; Technology.</li>
+      <li>Yeung, K. (2017). <a href="https://law.unimelb.edu.au/__data/assets/pdf_file/0003/3290385/Yeung-2017-Hypernudge-Big-Data-as-a-mode-of-regulation-by-.pdf" target="_blank" rel="noopener noreferrer">'Hypernudge': Big Data as a mode of regulation by design</a>. Information, Communication &amp; Society.</li>
+      <li>Buçinca, Z., Malaya, M. B., &amp; Gajos, K. Z. (2021). <a href="https://www.eecs.harvard.edu/~kgajos/papers/2021/bucinca21trust.pdf" target="_blank" rel="noopener noreferrer">To Trust or to Think: Cognitive Forcing Functions Can Reduce Overreliance on AI</a>. CSCW 2021.</li>
+      <li>Hohenstein, J., et al. (2023). <a href="https://pubmed.ncbi.nlm.nih.gov/37015964/" target="_blank" rel="noopener noreferrer">Artificial intelligence in communication impacts language and social relationships</a>. Scientific Reports.</li>
+      <li>Miller, T. (2023). <a href="https://arxiv.org/abs/2302.12389" target="_blank" rel="noopener noreferrer">Explainable AI is Dead, Long Live Explainable AI! Hypothesis-driven Decision Support using Evaluative AI</a>. FAccT 2023.</li>
+      <li>Danry, V., et al. (2023). <a href="https://www.media.mit.edu/publications/don-t-just-tell-me-ask-me-ai-systems-that-intelligently-frame-explanations-as-questions-improve-human-logical-discernment-accuracy/" target="_blank" rel="noopener noreferrer">Don't Just Tell Me, Ask Me: Question-Framed AI Explanations</a>. MIT Media Lab / CHI 2023.</li>
+      <li>Doshi, A. R., &amp; Hauser, O. P. (2024). <a href="https://pubmed.ncbi.nlm.nih.gov/38996021/" target="_blank" rel="noopener noreferrer">Generative AI enhances individual creativity but reduces the collective diversity of novel content</a>. Science Advances.</li>
+      <li>Vaccaro, M., Almaatouq, A., &amp; Malone, T. (2024). <a href="https://www.researchgate.net/publication/385318975_When_combinations_of_humans_and_AI_are_useful_A_systematic_review_and_meta-analysis" target="_blank" rel="noopener noreferrer">When combinations of humans and AI are useful: A systematic review and meta-analysis</a>. Nature Human Behaviour.</li>
+      <li>Lee, H.-P., et al. (2025). <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2025/01/lee_2025_ai_critical_thinking_survey.pdf" target="_blank" rel="noopener noreferrer">The Impact of Generative AI on Critical Thinking</a>. Microsoft Research / CMU, CHI 2025.</li>
+      <li>Fan, Y., et al. (2025). <a href="https://www.researchgate.net/publication/386649880_Beware_of_metacognitive_laziness_Effects_of_generative_artificial_intelligence_on_learning_motivation_processes_and_performance" target="_blank" rel="noopener noreferrer">Beware of metacognitive laziness</a>. British Journal of Educational Technology.</li>
+      <li>Kosmyna, N., et al. (2025). <a href="https://www.media.mit.edu/publications/your-brain-on-chatgpt/" target="_blank" rel="noopener noreferrer">Your Brain on ChatGPT: Accumulation of Cognitive Debt</a>. MIT Media Lab (arXiv:2506.08872).</li>
+      <li>Bastani, H., et al. (2025). <a href="https://www.pnas.org/doi/10.1073/pnas.2422633122" target="_blank" rel="noopener noreferrer">Generative AI without guardrails can harm learning</a>. PNAS, 122(26).</li>
+      <li>Budzyń, K., et al. (2025). <a href="https://www.researchgate.net/publication/394515910_Endoscopist_deskilling_risk_after_exposure_to_artificial_intelligence_in_colonoscopy_a_multicentre_observational_study" target="_blank" rel="noopener noreferrer">Endoscopist deskilling risk after exposure to AI in colonoscopy</a>. Lancet Gastroenterol. Hepatol.</li>
+      <li>Gerlich, M. (2025). <a href="https://www.mdpi.com/2075-4698/15/1/6" target="_blank" rel="noopener noreferrer">AI Tools in Society: Impacts on Cognitive Offloading and the Future of Critical Thinking</a>. Societies, 15(1).</li>
+      <li>Buçinca, Z., et al. (2025). <a href="https://arxiv.org/abs/2410.04253" target="_blank" rel="noopener noreferrer">Contrastive Explanations That Anticipate Human Misconceptions Can Improve Human Decision-Making Skills</a>. CHI 2025.</li>
+      <li>de Jong, M., et al. (2025). <a href="https://nielsvanberkel.com/files/publications/cscw2025a.pdf" target="_blank" rel="noopener noreferrer">Reducing Overreliance on AI Systems Through Partial Explanations</a>. CSCW 2025.</li>
+      <li>Harari, T., &amp; Amir, O. (2025/2026). <a href="https://arxiv.org/html/2509.09309v1" target="_blank" rel="noopener noreferrer">Self-Threat from Unsolicited Anticipatory AI Help</a>. arXiv:2509.09309.</li>
+      <li>Shen, J. H., &amp; Tamkin, A. (2026). <a href="https://www.anthropic.com/research/AI-assistance-coding-skills" target="_blank" rel="noopener noreferrer">How AI Impacts Skill Formation in Coding</a>. Anthropic Research (arXiv:2601.20245).</li>
+      <li>Shaw, S. D., &amp; Nave, G. (2026). <a href="https://www.researchgate.net/publication/399711077_Thinking-Fast_Slow_and_Artificial_How_AI_is_Reshaping_Human_Reasoning_and_the_Rise_of_Cognitive_Surrender" target="_blank" rel="noopener noreferrer">Thinking—Fast, Slow, and Artificial: The Rise of Cognitive Surrender</a>. Wharton / SSRN.</li>
+      <li>Tian, Y., Amin, A., &amp; Yin, M. (2026). <a href="https://arxiv.org/html/2602.10222v1" target="_blank" rel="noopener noreferrer">AI-Assisted Critical Thinking (AACT) Framework</a>. Purdue University (arXiv:2602.10222).</li>
+      <li>Kaur, H., Lyu, L., &amp; Shah, C. (2026). <a href="https://arxiv.org/html/2602.15259v1" target="_blank" rel="noopener noreferrer">Epistemic Incompleteness and Proactive AI Agents</a>. arXiv:2602.15259.</li>
+      <li>Hutchison, M., et al. (2026). <a href="https://arxiv.org/html/2606.30549v1" target="_blank" rel="noopener noreferrer">To Tab or Not to Tab: Inline Code Completion and Attention Checks</a>. arXiv:2606.30549.</li>
+      <li>ProAIDE Field Study (2026). <a href="https://arxiv.org/html/2601.10253v1" target="_blank" rel="noopener noreferrer">Timely Proactive Commit-Time AI Code Review</a>. arXiv:2601.10253.</li>
+      <li>Adaptive Agency Allocation (2026). <a href="https://www.mdpi.com/2673-2688/7/12/508/pdf" target="_blank" rel="noopener noreferrer">Trigger-Based Adjustable Autonomy Framework</a>. MDPI AI, 7(12).</li>
+      <li>Pignati, A. (2026) &amp; ReversingLabs (2026). <a href="https://medium.com/@alessandro.pignati/your-ai-agent-has-a-human-in-the-loop-the-human-approves-everything-0011721ba20b" target="_blank" rel="noopener noreferrer">Human-in-Command Authority Boundaries</a>; <a href="https://www.reversinglabs.com/glossary/ai-approval-fatigue" target="_blank" rel="noopener noreferrer">AI Approval Fatigue Metrics</a>.</li>
+    </ol>
+  </section>
+
+</main>
+</body>
+</html>

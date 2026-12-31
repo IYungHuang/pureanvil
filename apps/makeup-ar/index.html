@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#B35C52">
+  <title>PureAnvil 免費美妝試妝鏡｜明星款妝造 × 獨立眉妝 × 零上傳</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="inAppBanner" class="inapp-banner" hidden role="status">
+    <span>偵測到 App 內建瀏覽器，可能無法開啟相機或加入主畫面。請點右下角「改用 Safari／Chrome 開啟」。</span>
+    <button type="button" id="dismissInAppBtn">知道了</button>
+  </div>
+
+  <header class="app-header">
+    <div class="brand">
+      <img src="./assets/icon.svg" alt="" width="34" height="34">
+      <h1 class="brand-title">PureAnvil 免費美妝試妝鏡</h1>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="privacy-badge" id="privacyInfoBtn" aria-label="隱私與本機運算說明">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.6-4"/></svg>
+        <span id="offlineBadgeText">素顏不上傳・本機運行</span>
+      </button>
+      <button type="button" class="ghost-btn" id="installGuideBtn">存到主畫面</button>
+      <button type="button" class="mobile-export-btn" id="mobileCollageBtn" aria-label="產生 4 格對比圖">4格</button>
+      <button type="button" class="mobile-export-btn primary" id="mobileSaveBtn" aria-label="儲存目前這張">儲存</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left (Desktop) / Top (Mobile): Locked Live Mirror Stage -->
+    <section class="stage-card" aria-label="試妝預覽畫面">
+      <div class="mode-bar">
+        <div class="mode-tabs" role="group" aria-label="試妝模式">
+          <button type="button" class="mode-btn" id="modePhotoBtn" aria-pressed="true">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 15l-5-4-4 3-3-2-6 5"/></svg>
+            <span>照片</span>
+          </button>
+          <button type="button" class="mode-btn" id="modeCameraBtn" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8a2 2 0 012-2z"/><circle cx="12" cy="13.5" r="3.2"/></svg>
+            <span>即時鏡頭</span>
+          </button>
+        </div>
+        <div class="photo-actions">
+          <label class="upload-label" for="photoUpload">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/></svg>
+            <span>上傳素顏照</span>
+            <input id="photoUpload" type="file" accept="image/*" class="sr-only">
+          </label>
+          <button type="button" class="ghost-btn" id="useDemoBtn" hidden>範例照</button>
+        </div>
+      </div>
+
+      <div class="viewport-wrap" id="viewportWrap">
+        <div class="canvas-frame" id="canvasFrame">
+          <canvas id="outputCanvas" width="768" height="1024"></canvas>
+          <video id="cameraVideo" class="visually-hidden-video" playsinline autoplay muted></video>
+
+          <span class="split-tag before" id="beforeTag" hidden>素顏原圖</span>
+          <span class="split-tag after" id="afterTag" hidden>完妝效果</span>
+
+          <div class="split-line" id="splitLine" hidden>
+            <div
+              class="split-handle"
+              id="splitHandle"
+              role="slider"
+              tabindex="0"
+              aria-label="拖曳或使用左右方向鍵比較素顏與完妝"
+              aria-valuemin="4"
+              aria-valuemax="96"
+              aria-valuenow="50"
+              aria-valuetext="50% 分割對照"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>
+            </div>
+          </div>
+
+          <div class="stage-status" id="stageStatus" hidden role="status"></div>
+
+          <div class="loading-overlay" id="loadingOverlay">
+            <div class="spinner" aria-hidden="true"></div>
+            <p id="loadingText" style="margin:0; font-weight:600;">正在準備本機人臉辨識引擎…</p>
+            <p style="margin:0; font-size:0.8rem; color:#705D56;">所有計算都在你的裝置完成，不會上傳任何照片</p>
+          </div>
+        </div>
+
+        <!-- Floating frosted-glass stage controls (never push face off-screen) -->
+        <div class="stage-float-bar">
+          <button type="button" class="float-pill" id="bareHoldBtn" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+            <span>按住看素顏</span>
+          </button>
+          <label class="float-pill compare-toggle">
+            <input type="checkbox" id="compareSwitch" switch>
+            <span>對比拉桿</span>
+          </label>
+          <button type="button" class="float-pill mobile-only-reset" id="mobileResetBtn" aria-label="重置所有混搭">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 118 8 7.9 7.9 0 01-5.6-2.3"/><path d="M4 7v5h5"/></svg>
+            <span>重置</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-meta-line">
+        <span class="section-meta" id="currentPresetMeta">目前：女團兔舌碎鑽妝</span>
+        <span class="section-meta stage-meta-hint">切換分頁時，人臉始終鎖定在畫面中</span>
+      </div>
+    </section>
+
+    <!-- Right (Desktop) / Bottom (Mobile): 7-Tab Studio Dock -->
+    <aside class="panel-card" aria-label="妝容與混搭工作台">
+      <nav class="studio-tabs" id="studioTabs" role="tablist" aria-label="彩妝部位分頁">
+        <button type="button" class="studio-tab-btn" role="tab" id="tab-presets" data-tab="presets" aria-selected="true" aria-controls="pane-presets">
+          <span>妝造</span><i class="tab-dirty-dot" hidden aria-hidden="true"></i>
+        </button>
+        <button type="button" class="studio-tab-btn" role="tab" id="tab-foundation" data-tab="foundation" aria-selected="false" aria-controls="pane-foundation">
+          <span>底妝</span><i class="tab-dirty-dot" hidden aria-hidden="true"></i>
+        </button>
+        <button type="button" class="studio-tab-btn" role="tab" id="tab-brows" data-tab="brows" aria-selected="false" aria-controls="pane-brows">
+          <span>眉妝</span><i class="tab-dirty-dot" hidden aria-hidden="true"></i>
+        </button>
+        <button type="button" class="studio-tab-btn" role="tab" id="tab-eyes" data-tab="eyes" aria-selected="false" aria-controls="pane-eyes">
+          <span>眼妝</span><i class="tab-dirty-dot" hidden aria-hidden="true"></i>
+        </button>
+        <button type="button" class="studio-tab-btn" role="tab" id="tab-lips" data-tab="lips" aria-selected="false" aria-controls="pane-lips">
+          <span>唇彩</span><i class="tab-dirty-dot" hidden aria-hidden="true"></i>
+        </button>
+        <button type="button" class="studio-tab-btn" role="tab" id="tab-blush" data-tab="blush" aria-selected="false" aria-controls="pane-blush">
+          <span>腮紅</span><i class="tab-dirty-dot" hidden aria-hidden="true"></i>
+        </button>
+        <button type="button" class="studio-tab-btn" role="tab" id="tab-tuner" data-tab="tuner" aria-selected="false" aria-controls="pane-tuner">
+          <span>微調</span><i class="tab-dirty-dot" hidden aria-hidden="true"></i>
+        </button>
+      </nav>
+
+      <div class="panel-scroll-body">
+        <!-- Pane 1: Presets -->
+        <section class="tab-pane" id="pane-presets" role="tabpanel" aria-labelledby="tab-presets">
+          <div class="slider-row">
+            <div class="slider-label-line">
+              <label for="masterIntensity">整體妝感濃度</label>
+              <span class="slider-val" id="masterIntensityVal">85%</span>
+            </div>
+            <input id="masterIntensity" type="range" min="0" max="125" value="85" step="1">
+          </div>
+
+          <div class="cat-tabs" id="desktopCategoryTabs" role="group" aria-label="妝造分類"></div>
+          <div class="preset-grid" id="presetGrid"></div>
+        </section>
+
+        <!-- Pane 2: Foundation & Skin Tone Studio -->
+        <section class="tab-pane" id="pane-foundation" role="tabpanel" aria-labelledby="tab-foundation" hidden>
+          <div class="pane-head-row">
+            <label class="pane-head-title" for="baseSlider">底妝與遮瑕工作室</label>
+            <input type="checkbox" id="baseSwitch" switch checked aria-label="開啟或關閉底妝">
+          </div>
+
+          <div class="skin-detect-bar" id="skinDetectBar">
+            <div class="skin-detect-info">
+              <span class="skin-dot" id="skinAvgDot" aria-hidden="true"></span>
+              <span id="skinDetectText">正在偵測本機膚色…</span>
+            </div>
+            <button type="button" class="apply-rec-btn" id="applySkinRecBtn" hidden>套用推薦</button>
+          </div>
+
+          <div class="mix-group">
+            <div class="mix-label-row">
+              <span class="mix-label">粉底與校色色號</span>
+              <span class="mix-current" id="activeFoundationName">跟隨妝容</span>
+            </div>
+            <div class="swatch-grid" id="foundationPalette" role="group" aria-label="粉底色號試色盤"></div>
+          </div>
+
+          <div class="mix-group">
+            <span class="mix-label">底妝質地</span>
+            <div class="chip-row" id="foundationFinishChips" role="group" aria-label="底妝質地"></div>
+          </div>
+
+          <div class="pane-sliders">
+            <div class="slider-row compact">
+              <div class="slider-label-line">
+                <label for="coverageSlider">粉底顯白遮瑕度</label>
+                <span class="slider-val" id="coverageVal">65%</span>
+              </div>
+              <input id="coverageSlider" type="range" min="0" max="120" value="65" step="1">
+            </div>
+            <div class="slider-row compact">
+              <div class="slider-label-line">
+                <label for="concealerSlider">黑眼圈／淚溝／法令紋遮瑕</label>
+                <span class="slider-val" id="concealerVal">55%</span>
+              </div>
+              <input id="concealerSlider" type="range" min="0" max="120" value="55" step="1">
+            </div>
+            <div class="slider-row compact">
+              <div class="slider-label-line">
+                <label for="baseSlider">自然柔膚＋質地高光</label>
+                <span class="slider-val" id="baseVal">100%</span>
+              </div>
+              <input id="baseSlider" type="range" min="0" max="130" value="100" step="1">
+            </div>
+          </div>
+        </section>
+
+        <!-- Pane 3: Independent Brow Studio -->
+        <section class="tab-pane" id="pane-brows" role="tabpanel" aria-labelledby="tab-brows" hidden>
+          <div class="pane-head-row">
+            <label class="pane-head-title" for="browSlider">眉妝濃淡</label>
+            <div class="pane-head-controls">
+              <span class="slider-val" id="browVal">100%</span>
+              <input type="checkbox" id="browSwitch" switch checked aria-label="開啟或關閉眉妝">
+            </div>
+          </div>
+          <div class="slider-row compact">
+            <input id="browSlider" type="range" min="0" max="130" value="100" step="1">
+          </div>
+
+          <div class="mix-group">
+            <span class="mix-label">眉型風格</span>
+            <div class="chip-row" id="browStyleChips" role="group" aria-label="眉型風格"></div>
+          </div>
+
+          <div class="mix-group">
+            <div class="mix-label-row">
+              <span class="mix-label">眉色（依髮色搭配）</span>
+              <span class="mix-current" id="activeBrowShadeName">跟隨妝容</span>
+            </div>
+            <div class="swatch-grid" id="browPalette" role="group" aria-label="眉色試色盤"></div>
+          </div>
+
+          <p class="pane-tip">已霧眉或濃眉？直接關閉上方開關即可保留眼妝、單獨卸掉虛擬眉妝。</p>
+        </section>
+
+        <!-- Pane 4: Eye Studio -->
+        <section class="tab-pane" id="pane-eyes" role="tabpanel" aria-labelledby="tab-eyes" hidden>
+          <div class="pane-head-row">
+            <label class="pane-head-title" for="eyeSlider">眼影・眼線・睫毛濃度</label>
+            <div class="pane-head-controls">
+              <span class="slider-val" id="eyeVal">100%</span>
+              <input type="checkbox" id="eyeSwitch" switch checked aria-label="開啟或關閉眼妝">
+            </div>
+          </div>
+          <div class="slider-row compact">
+            <input id="eyeSlider" type="range" min="0" max="130" value="100" step="1">
+          </div>
+
+          <div class="mix-group">
+            <span class="mix-label">眼線畫法</span>
+            <div class="chip-row" id="eyelinerChips" role="group" aria-label="眼線畫法"></div>
+          </div>
+
+          <div class="mix-group">
+            <span class="mix-label">睫毛款式（含下睫毛）</span>
+            <div class="chip-row" id="lashChips" role="group" aria-label="睫毛款式"></div>
+          </div>
+
+          <div class="mix-group">
+            <span class="mix-label">眼妝加強</span>
+            <div class="chip-row">
+              <button type="button" class="pill-toggle" id="shimmerToggleBtn" aria-pressed="false">眼中碎鑽珠光</button>
+              <button type="button" class="pill-toggle" id="lowerDropToggleBtn" aria-pressed="false">眼瞼下至擴眼</button>
+            </div>
+          </div>
+
+          <div class="mix-group lens-subbox">
+            <div class="pane-head-row">
+              <label class="mix-label" for="lensSlider">自然透亮美瞳</label>
+              <div class="pane-head-controls">
+                <span class="slider-val" id="lensVal">75%</span>
+                <input type="checkbox" id="lensSwitch" switch aria-label="開啟或關閉美瞳">
+              </div>
+            </div>
+            <input id="lensSlider" type="range" min="0" max="120" value="75" step="1">
+          </div>
+        </section>
+
+        <!-- Pane 5: Lip Studio -->
+        <section class="tab-pane" id="pane-lips" role="tabpanel" aria-labelledby="tab-lips" hidden>
+          <div class="pane-head-row">
+            <label class="pane-head-title" for="lipSlider">口紅顯色度</label>
+            <div class="pane-head-controls">
+              <span class="slider-val" id="lipVal">100%</span>
+              <input type="checkbox" id="lipSwitch" switch checked aria-label="開啟或關閉口紅">
+            </div>
+          </div>
+          <div class="slider-row compact">
+            <input id="lipSlider" type="range" min="0" max="130" value="100" step="1">
+          </div>
+
+          <div class="mix-group">
+            <div class="mix-label-row">
+              <span class="mix-label">專櫃口紅試色盤</span>
+              <span class="mix-current" id="activeLipShadeName">跟隨妝容</span>
+            </div>
+            <div class="swatch-grid" id="lipPalette" role="group" aria-label="口紅試色盤"></div>
+          </div>
+
+          <div class="mix-group">
+            <span class="mix-label">唇妝質地</span>
+            <div class="chip-row" id="lipFinishChips" role="group" aria-label="唇妝質地"></div>
+          </div>
+        </section>
+
+        <!-- Pane 6: Blush & Accents -->
+        <section class="tab-pane" id="pane-blush" role="tabpanel" aria-labelledby="tab-blush" hidden>
+          <div class="pane-head-row">
+            <label class="pane-head-title" for="blushSlider">腮紅血色感</label>
+            <div class="pane-head-controls">
+              <span class="slider-val" id="blushVal">100%</span>
+              <input type="checkbox" id="blushSwitch" switch checked aria-label="開啟或關閉腮紅">
+            </div>
+          </div>
+          <div class="slider-row compact">
+            <input id="blushSlider" type="range" min="0" max="130" value="100" step="1">
+          </div>
+
+          <div class="mix-group">
+            <span class="mix-label">腮紅畫法</span>
+            <div class="chip-row" id="blushChips" role="group" aria-label="腮紅畫法"></div>
+          </div>
+
+          <div class="mix-group">
+            <span class="mix-label">氛圍點綴（可複選）</span>
+            <div class="chip-row">
+              <button type="button" class="pill-toggle" id="moleToggleBtn" aria-pressed="false">眼下淚痣</button>
+              <button type="button" class="pill-toggle" id="frecklesToggleBtn" aria-pressed="false">陽光雀斑</button>
+              <button type="button" class="pill-toggle" id="gemsToggleBtn" aria-pressed="false">派對微鑽</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pane 7: Quick Overview & Reset -->
+        <section class="tab-pane" id="pane-tuner" role="tabpanel" aria-labelledby="tab-tuner" hidden>
+          <div class="mix-group">
+            <span class="mix-label">各部位一鍵開關總覽</span>
+            <div class="overview-grid" id="overviewToggleGrid">
+              <button type="button" class="overview-chip" data-toggle-switch="baseSwitch" aria-pressed="true">底妝</button>
+              <button type="button" class="overview-chip" data-toggle-switch="browSwitch" aria-pressed="true">眉妝</button>
+              <button type="button" class="overview-chip" data-toggle-switch="eyeSwitch" aria-pressed="true">眼妝</button>
+              <button type="button" class="overview-chip" data-toggle-switch="lensSwitch" aria-pressed="false">美瞳</button>
+              <button type="button" class="overview-chip" data-toggle-switch="lipSwitch" aria-pressed="true">唇彩</button>
+              <button type="button" class="overview-chip" data-toggle-switch="blushSwitch" aria-pressed="true">腮紅</button>
+            </div>
+          </div>
+
+          <div class="tuner-actions">
+            <button type="button" class="secondary-btn" id="tunerResetBtn">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 118 8 7.9 7.9 0 01-5.6-2.3"/><path d="M4 7v5h5"/></svg>
+              <span>全部還原預設妝容</span>
+            </button>
+          </div>
+          <p class="pane-tip">小提醒：切換上方或底部的「妝造」卡片時，會自動恢復底妝／眉妝／眼妝／唇彩／腮紅開關，避免漏掉新妝重點。</p>
+        </section>
+      </div>
+
+      <!-- Fixed bottom primary actions (Desktop) -->
+      <div class="cta-stack">
+        <button type="button" class="primary-btn" id="collageBtn">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+          <span>產生 4 格問閨蜜對比圖</span>
+        </button>
+        <div class="secondary-row">
+          <button type="button" class="secondary-btn" id="saveSingleBtn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M4 18v1a1 1 0 001 1h14a1 1 0 001-1v-1"/></svg>
+            <span id="saveSingleText">儲存這張</span>
+          </button>
+          <button type="button" class="secondary-btn" id="resetBtn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 118 8 7.9 7.9 0 01-5.6-2.3"/><path d="M4 7v5h5"/></svg>
+            <span>重置混搭</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 4-grid collage modal -->
+  <dialog id="collageDialog" closedby="any" aria-labelledby="collageDialogTitle">
+    <div class="dialog-head">
+      <h2 id="collageDialogTitle">4 格明星妝造對比圖</h2>
+      <button type="button" class="dialog-close" data-close="collageDialog" aria-label="關閉視窗">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <img id="collagePreviewImg" class="collage-preview-img" alt="四種妝感對比圖預覽">
+    <div class="collage-meta-row">
+      <span id="collagePickStatus">已選 4 / 4 種妝感</span>
+      <label class="compare-toggle">
+        <input type="checkbox" id="bareFirstSwitch" switch>
+        <span>第 1 格放素顏原圖</span>
+      </label>
+    </div>
+    <div class="collage-picks" id="collagePicks"></div>
+    <div class="secondary-row">
+      <button type="button" class="secondary-btn" id="shareCollageBtn">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.7l7.4-4.4M8.3 13.3l7.4 4.4"/></svg>
+        <span>傳給朋友／LINE</span>
+      </button>
+      <button type="button" class="primary-btn" id="downloadCollageBtn" style="padding:10px 14px;">下載高畫質圖檔</button>
+    </div>
+  </dialog>
+
+  <!-- Install to home screen modal -->
+  <dialog id="installDialog" closedby="any" aria-labelledby="installDialogTitle">
+    <div class="dialog-head">
+      <h2 id="installDialogTitle">存到手機主畫面（斷網也能用）</h2>
+      <button type="button" class="dialog-close" data-close="installDialog" aria-label="關閉視窗">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <ol class="install-steps">
+      <li>若您是從 <strong>YouTube / LINE / IG</strong> 點進來的，請先點右下角「<strong>改用 Safari 或 Chrome 開啟</strong>」。</li>
+      <li><strong>iPhone（Safari）</strong>：點底部中間「分享」圖示 → 選擇「<strong>加入主畫面</strong>」。</li>
+      <li><strong>Android（Chrome）</strong>：點右上角「⋮」選單 → 選擇「<strong>加到主畫面 / 安裝應用程式</strong>」。</li>
+      <li>完成後點桌面圖示即可直接試妝，首次載入後開飛航模式一樣能用。</li>
+    </ol>
+    <button type="button" class="primary-btn" data-close="installDialog">好，知道了</button>
+  </dialog>
+
+  <!-- Privacy & tech info modal -->
+  <dialog id="aboutDialog" closedby="any" aria-labelledby="aboutDialogTitle">
+    <div class="dialog-head">
+      <h2 id="aboutDialogTitle">隱私保護與本機運算說明</h2>
+      <button type="button" class="dialog-close" data-close="aboutDialog" aria-label="關閉視窗">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <ul class="install-steps">
+      <li><strong>素顏零上傳</strong>：人臉辨識、膚色取樣與彩妝渲染 100% 在你的裝置內完成，不連線至任何外部伺服器。</li>
+      <li><strong>離線可用</strong>：第一次載入完成後，開啟飛航模式一樣能上傳照片或即時試妝。</li>
+      <li><strong>技術架構</strong>：MediaPipe 478 點＋單層 <code>VisualPass</code> 渲染管線（零廣告、免註冊、$0 開源可稽核）。</li>
+      <li>小提醒：明星款妝造靈感採業界美妝風格分類。Made by <strong>PureAnvil 免費工具箱</strong>。</li>
+    </ul>
+    <button type="button" class="primary-btn" data-close="aboutDialog">了解了</button>
+  </dialog>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

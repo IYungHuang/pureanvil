@@ -1,0 +1,178 @@
+[
+  {
+    "name": "walk_1.3_black",
+    "fullMs": 3691,
+    "stripMs": 5002,
+    "full": {
+      "bestDeg": 270,
+      "bestMl": 0.472,
+      "worstDeg": 0,
+      "worstMl": 2.56,
+      "frontMl": 2.56,
+      "backMl": 1.842,
+      "ratio": 5.42
+    },
+    "stripped": {
+      "bestDeg": 0,
+      "bestMl": 9.858,
+      "worstDeg": 95,
+      "worstMl": 25.856,
+      "degDiff": 90,
+      "spillOnFullIfFollowStripped": 2.56
+    }
+  },
+  {
+    "name": "walk_1.3_latte",
+    "fullMs": 3497,
+    "stripMs": 4426,
+    "full": {
+      "bestDeg": 220,
+      "bestMl": 0.003,
+      "worstDeg": 0,
+      "worstMl": 0.047,
+      "frontMl": 0.047,
+      "backMl": 0.014,
+      "ratio": 14.56
+    },
+    "stripped": {
+      "bestDeg": 275,
+      "bestMl": 0,
+      "worstDeg": 0,
+      "worstMl": 0.039,
+      "degDiff": 55,
+      "spillOnFullIfFollowStripped": 0.016
+    }
+  },
+  {
+    "name": "walk_1.3_phone_black",
+    "fullMs": 5109,
+    "stripMs": 17735,
+    "full": {
+      "bestDeg": 265,
+      "bestMl": 3.157,
+      "worstDeg": 0,
+      "worstMl": 15.185,
+      "frontMl": 15.185,
+      "backMl": 13.088,
+      "ratio": 4.81
+    },
+    "stripped": {
+      "bestDeg": 0,
+      "bestMl": 157.859,
+      "worstDeg": 120,
+      "worstMl": 172.201,
+      "degDiff": 95,
+      "spillOnFullIfFollowStripped": 15.185
+    }
+  },
+  {
+    "name": "walk_1.9_fast_black",
+    "fullMs": 11122,
+    "stripMs": 17796,
+    "full": {
+      "bestDeg": 180,
+      "bestMl": 20.387,
+      "worstDeg": 30,
+      "worstMl": 22.79,
+      "frontMl": 22.511,
+      "backMl": 20.387,
+      "ratio": 1.12
+    },
+    "stripped": {
+      "bestDeg": 0,
+      "bestMl": 153.866,
+      "worstDeg": 75,
+      "worstMl": 168.953,
+      "degDiff": 180,
+      "spillOnFullIfFollowStripped": 22.511
+    }
+  },
+  {
+    "name": "city_1.3_black",
+    "fullMs": 14488,
+    "stripMs": 13854,
+    "full": {
+      "bestDeg": 285,
+      "bestMl": 0.102,
+      "worstDeg": 0,
+      "worstMl": 3.455,
+      "frontMl": 3.455,
+      "backMl": 1.011,
+      "ratio": 33.89
+    },
+    "stripped": {
+      "bestDeg": 280,
+      "bestMl": 1.413,
+      "worstDeg": 0,
+      "worstMl": 6.732,
+      "degDiff": 5,
+      "spillOnFullIfFollowStripped": 0.101
+    }
+  },
+  {
+    "name": "city_1.3_latte",
+    "fullMs": 11348,
+    "stripMs": 11288,
+    "full": {
+      "bestDeg": 295,
+      "bestMl": 0,
+      "worstDeg": 130,
+      "worstMl": 0.148,
+      "frontMl": 0.027,
+      "backMl": 0,
+      "ratio": "inf"
+    },
+    "stripped": {
+      "bestDeg": 295,
+      "bestMl": 0,
+      "worstDeg": 125,
+      "worstMl": 0.061,
+      "degDiff": 0,
+      "spillOnFullIfFollowStripped": 0
+    }
+  },
+  {
+    "name": "panic_squirrel_black",
+    "fullMs": 4615,
+    "stripMs": 4641,
+    "full": {
+      "bestDeg": 95,
+      "bestMl": 0,
+      "worstDeg": 0,
+      "worstMl": 11.11,
+      "frontMl": 11.11,
+      "backMl": 0.083,
+      "ratio": "inf"
+    },
+    "stripped": {
+      "bestDeg": 260,
+      "bestMl": 0.603,
+      "worstDeg": 0,
+      "worstMl": 18.129,
+      "degDiff": 165,
+      "spillOnFullIfFollowStripped": 0.002
+    }
+  },
+  {
+    "name": "panic_squirrel_latte",
+    "fullMs": 4539,
+    "stripMs": 3990,
+    "full": {
+      "bestDeg": 90,
+      "bestMl": 0,
+      "worstDeg": 0,
+      "worstMl": 10.777,
+      "frontMl": 10.777,
+      "backMl": 0,
+      "ratio": "inf"
+    },
+    "stripped": {
+      "bestDeg": 265,
+      "bestMl": 0,
+      "worstDeg": 0,
+      "worstMl": 8.85,
+      "degDiff": 175,
+      "spillOnFullIfFollowStripped": 0
+    }
+  }
+]

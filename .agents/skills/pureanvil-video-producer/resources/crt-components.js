@@ -416,10 +416,13 @@
   };
 
   // 12. PureAnvil 2.1 Interactive Blacksmith-Forge Subscribe Outro (blacksmith smashes subscribe button -> ignites + dual slimes celebrate)
-  // Entry in scene.subOutro: [{ t, d, smashAt=1.55, brand?, tagline?, subline?, btnIdle?, btnDone? }]
+  // Entry in scene.subOutro: [{ t, d, smashAt=1.55, endscreen=true (16:9 default), brand?, tagline?, subline?, btnIdle?, btnDone? }]
+  // On 16:9 with endscreen!==false, compacts forge card to top band and reserves bottom 3-slot YouTube End Screen safe zones
+  // (left 600x338 Best for viewer, center 220x220 Subscribe circle, right 600x338 Latest upload).
   R.subOutro = ({ stage, scene, el, A, preload, pad, inWin, vertical, clamp }) => {
     const items = scene.subOutro || [];
     if (!items.length) return null;
+    const useEndscreen = !vertical && items.some((it) => it.endscreen !== false);
     preload(`${A}/pureanvil-avatar.png`);
     ['run', 'smash', 'cheer', 'slime_celebrate', 'slime_green_idle'].forEach((act) => {
       for (let i = 1; i <= 6; i++) preload(`${A}/sprite/${act}/${act}_${pad(i)}.png`);
@@ -434,38 +437,89 @@
     const scrim = el('div', 'crt-sub-outro-scrim', wrap);
     Object.assign(scrim.style, {
       position: 'absolute', inset: '0',
-      background: 'linear-gradient(to bottom, rgba(8,12,20,0.62) 0%, rgba(8,12,20,0.66) 72%, rgba(6,9,15,0.92) 100%)',
+      background: 'linear-gradient(to bottom, rgba(8,12,20,0.68) 0%, rgba(8,12,20,0.72) 72%, rgba(6,9,15,0.94) 100%)',
       backdropFilter: 'blur(4px) saturate(0.85)', WebkitBackdropFilter: 'blur(4px) saturate(0.85)',
     });
 
     const card = el('div', 'crt-sub-outro-card', wrap);
-    Object.assign(card.style, vertical ? {
-      position: 'absolute', left: '54px', top: '480px', width: '972px',
-      background: 'rgba(11,14,21,0.96)', border: '3px solid #ff6a00',
-      boxShadow: '0 0 0 6px rgba(255,106,0,0.18), 0 28px 70px rgba(0,0,0,0.88)',
-      padding: '44px 36px 52px', textAlign: 'center', boxSizing: 'border-box',
-    } : {
-      position: 'absolute', left: '160px', top: '175px', width: '1220px',
-      background: 'rgba(11,14,21,0.96)', border: '3px solid #ff6a00',
-      boxShadow: '0 0 0 6px rgba(255,106,0,0.18), 0 28px 70px rgba(0,0,0,0.88)',
-      padding: '46px 56px 54px', textAlign: 'center', boxSizing: 'border-box',
-    });
+    if (useEndscreen) {
+      Object.assign(card.style, {
+        position: 'absolute', left: '110px', top: '64px', width: '1700px', height: '306px',
+        background: 'rgba(11,14,21,0.94)', border: '3px solid #ff6a00',
+        boxShadow: '0 0 0 6px rgba(255,106,0,0.16), 0 22px 60px rgba(0,0,0,0.82)',
+        padding: '28px 54px', boxSizing: 'border-box',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '40px',
+      });
+      card.innerHTML = `
+        <div style="display:flex;align-items:center;gap:28px;min-width:0">
+          <img src="${A}/pureanvil-avatar.png" style="display:block;width:104px;height:104px;border-radius:20px;border:3px solid #ff6a00;box-shadow:0 8px 24px rgba(0,0,0,0.65);object-fit:cover;flex-shrink:0"/>
+          <div style="text-align:left">
+            <div style="font-size:16px;font-weight:900;letter-spacing:0.2em;color:#ff6a00;margin-bottom:6px">PUREANVIL // FORGE VERIFIED</div>
+            <div class="so-brand" style="font-size:44px;font-weight:900;color:#fff;letter-spacing:0.03em;margin-bottom:6px;line-height:1.1"></div>
+            <div class="so-tag" style="font-size:21px;font-weight:700;color:#cbd5e1;line-height:1.4"></div>
+          </div>
+        </div>
+        <div class="so-stage" style="position:relative;display:inline-block;padding-top:34px;margin-right:104px;flex-shrink:0">
+          <div class="so-sparks" style="position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:28px;letter-spacing:14px;opacity:0;pointer-events:none;white-space:nowrap">✦ ⚡ ✦ ⚡ ✦</div>
+          <div class="so-btn" style="display:inline-block;min-width:520px;padding:20px 38px;font-size:28px;font-weight:900;letter-spacing:0.03em;border:3px solid #64748b;background:#1e293b;color:#e2e8f0;position:relative;z-index:2;text-align:center"></div>
+          <img class="so-hero" style="position:absolute;bottom:6px;width:116px;height:116px;image-rendering:pixelated;z-index:5;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.85))"/>
+          <img class="so-slime-l" style="position:absolute;left:-104px;bottom:2px;width:82px;height:82px;image-rendering:pixelated;z-index:4;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.8))"/>
+          <img class="so-slime-r" style="position:absolute;right:-104px;bottom:2px;width:82px;height:82px;image-rendering:pixelated;z-index:4;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.8))"/>
+        </div>
+      `;
 
-    const anvilIcon = `<img src="${A}/pureanvil-avatar.png" style="display:block;width:${vertical ? 92 : 108}px;height:${vertical ? 92 : 108}px;margin:0 auto 18px;border-radius:20px;border:3px solid #ff6a00;box-shadow:0 8px 24px rgba(0,0,0,0.65);object-fit:cover"/>`;
+      // Bottom YouTube End Screen safe-zone slots (1920x1080: left/right >= 100px, bottom >= 180px)
+      const slots = el('div', 'crt-endscreen-slots', wrap);
+      Object.assign(slots.style, {
+        position: 'absolute', left: '110px', top: '430px', width: '1700px', height: '380px',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        boxSizing: 'border-box',
+      });
+      slots.innerHTML = `
+        <div style="width:600px;height:338px;border:3px dashed rgba(255,154,60,0.55);background:rgba(11,14,21,0.42);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:inset 0 0 36px rgba(255,106,0,0.08)">
+          <div style="font-size:18px;font-weight:900;letter-spacing:0.18em;color:#ff9a3c">NEXT WATCH</div>
+          <div style="font-size:26px;font-weight:800;color:rgba(248,250,252,0.72)">最適合觀眾</div>
+          <div style="font-size:15px;color:rgba(148,163,184,0.75);letter-spacing:0.06em">YT STUDIO // 16:9 影片槽</div>
+        </div>
+        <div style="width:220px;height:220px;border:3px dashed rgba(250,204,21,0.55);background:rgba(11,14,21,0.42);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:inset 0 0 30px rgba(250,204,21,0.08)">
+          <div style="font-size:16px;font-weight:900;letter-spacing:0.16em;color:#fde047">SUBSCRIBE</div>
+          <div style="font-size:14px;color:rgba(148,163,184,0.8)">頻道頭像位</div>
+        </div>
+        <div style="width:600px;height:338px;border:3px dashed rgba(56,189,248,0.55);background:rgba(11,14,21,0.42);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:inset 0 0 36px rgba(56,189,248,0.08)">
+          <div style="font-size:18px;font-weight:900;letter-spacing:0.18em;color:#38bdf8">LATEST</div>
+          <div style="font-size:26px;font-weight:800;color:rgba(248,250,252,0.72)">最新上傳影片</div>
+          <div style="font-size:15px;color:rgba(148,163,184,0.75);letter-spacing:0.06em">YT STUDIO // 16:9 影片槽</div>
+        </div>
+      `;
+    } else {
+      Object.assign(card.style, vertical ? {
+        position: 'absolute', left: '54px', top: '480px', width: '972px',
+        background: 'rgba(11,14,21,0.96)', border: '3px solid #ff6a00',
+        boxShadow: '0 0 0 6px rgba(255,106,0,0.18), 0 28px 70px rgba(0,0,0,0.88)',
+        padding: '44px 36px 52px', textAlign: 'center', boxSizing: 'border-box',
+      } : {
+        position: 'absolute', left: '160px', top: '175px', width: '1220px',
+        background: 'rgba(11,14,21,0.96)', border: '3px solid #ff6a00',
+        boxShadow: '0 0 0 6px rgba(255,106,0,0.18), 0 28px 70px rgba(0,0,0,0.88)',
+        padding: '46px 56px 54px', textAlign: 'center', boxSizing: 'border-box',
+      });
 
-    card.innerHTML = `
-      <div style="font-size:${vertical ? 18 : 20}px;font-weight:900;letter-spacing:0.22em;color:#ff6a00;margin-bottom:14px">PUREANVIL // FORGE VERIFIED</div>
-      ${anvilIcon}
-      <div class="so-brand" style="font-size:${vertical ? 44 : 52}px;font-weight:900;color:#fff;letter-spacing:0.04em;margin-bottom:12px"></div>
-      <div class="so-tag" style="font-size:${vertical ? 24 : 26}px;font-weight:700;color:#cbd5e1;line-height:1.5;margin-bottom:36px"></div>
-      <div class="so-stage" style="position:relative;display:inline-block;padding-top:34px">
-        <div class="so-sparks" style="position:absolute;left:50%;top:18px;transform:translateX(-50%);font-size:32px;letter-spacing:18px;opacity:0;pointer-events:none;white-space:nowrap">✦ ⚡ ✦ ⚡ ✦</div>
-        <div class="so-btn" style="display:inline-block;min-width:${vertical ? 540 : 620}px;padding:${vertical ? '22px 34px' : '24px 48px'};font-size:${vertical ? 30 : 34}px;font-weight:900;letter-spacing:0.04em;border:3px solid #64748b;background:#1e293b;color:#e2e8f0;position:relative;z-index:2"></div>
-        <img class="so-hero" style="position:absolute;bottom:6px;width:${vertical ? 116 : 132}px;height:${vertical ? 116 : 132}px;image-rendering:pixelated;z-index:5;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.85))"/>
-        <img class="so-slime-l" style="position:absolute;left:${vertical ? -92 : -118}px;bottom:2px;width:${vertical ? 82 : 94}px;height:${vertical ? 82 : 94}px;image-rendering:pixelated;z-index:4;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.8))"/>
-        <img class="so-slime-r" style="position:absolute;right:${vertical ? -92 : -118}px;bottom:2px;width:${vertical ? 82 : 94}px;height:${vertical ? 82 : 94}px;image-rendering:pixelated;z-index:4;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.8))"/>
-      </div>
-    `;
+      const anvilIcon = `<img src="${A}/pureanvil-avatar.png" style="display:block;width:${vertical ? 92 : 108}px;height:${vertical ? 92 : 108}px;margin:0 auto 18px;border-radius:20px;border:3px solid #ff6a00;box-shadow:0 8px 24px rgba(0,0,0,0.65);object-fit:cover"/>`;
+
+      card.innerHTML = `
+        <div style="font-size:${vertical ? 18 : 20}px;font-weight:900;letter-spacing:0.22em;color:#ff6a00;margin-bottom:14px">PUREANVIL // FORGE VERIFIED</div>
+        ${anvilIcon}
+        <div class="so-brand" style="font-size:${vertical ? 44 : 52}px;font-weight:900;color:#fff;letter-spacing:0.04em;margin-bottom:12px"></div>
+        <div class="so-tag" style="font-size:${vertical ? 24 : 26}px;font-weight:700;color:#cbd5e1;line-height:1.5;margin-bottom:36px"></div>
+        <div class="so-stage" style="position:relative;display:inline-block;padding-top:34px">
+          <div class="so-sparks" style="position:absolute;left:50%;top:18px;transform:translateX(-50%);font-size:32px;letter-spacing:18px;opacity:0;pointer-events:none;white-space:nowrap">✦ ⚡ ✦ ⚡ ✦</div>
+          <div class="so-btn" style="display:inline-block;min-width:${vertical ? 540 : 620}px;padding:${vertical ? '22px 34px' : '24px 48px'};font-size:${vertical ? 30 : 34}px;font-weight:900;letter-spacing:0.04em;border:3px solid #64748b;background:#1e293b;color:#e2e8f0;position:relative;z-index:2"></div>
+          <img class="so-hero" style="position:absolute;bottom:6px;width:${vertical ? 116 : 132}px;height:${vertical ? 116 : 132}px;image-rendering:pixelated;z-index:5;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.85))"/>
+          <img class="so-slime-l" style="position:absolute;left:${vertical ? -92 : -118}px;bottom:2px;width:${vertical ? 82 : 94}px;height:${vertical ? 82 : 94}px;image-rendering:pixelated;z-index:4;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.8))"/>
+          <img class="so-slime-r" style="position:absolute;right:${vertical ? -92 : -118}px;bottom:2px;width:${vertical ? 82 : 94}px;height:${vertical ? 82 : 94}px;image-rendering:pixelated;z-index:4;display:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.8))"/>
+        </div>
+      `;
+    }
 
     const brandEl = card.querySelector('.so-brand');
     const tagEl = card.querySelector('.so-tag');

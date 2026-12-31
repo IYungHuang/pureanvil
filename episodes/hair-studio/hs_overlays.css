@@ -1,0 +1,67 @@
+/* PureAnvil Hair & Beard Studio — CRT 2.1 Dynamic Overlays */
+.hs-layer {
+  position: absolute; inset: 0; pointer-events: none; z-index: 25;
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  color: #f8fafc;
+}
+.hs-card {
+  background: rgba(8, 13, 24, 0.86);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(229, 184, 135, 0.45);
+  border-radius: 16px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58);
+}
+.hs-kicker {
+  font-size: 16px; font-weight: 900; letter-spacing: 0.14em; color: #f2b544;
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.hs-h1 {
+  font-size: 32px; font-weight: 900; color: #ffffff; line-height: 1.25; margin-bottom: 14px;
+}
+.hs-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: 999px; font-size: 22px; font-weight: 900;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+.hs-pill.red { background: rgba(185, 28, 28, 0.94); border: 2.5px solid #fca5a5; color: #fff; }
+.hs-pill.green { background: rgba(21, 128, 61, 0.94); border: 2.5px solid #86efac; color: #fff; }
+.hs-pill.gold { background: rgba(180, 83, 9, 0.94); border: 2.5px solid #fde68a; color: #fff; }
+
+.hs-stamp {
+  display: inline-block; font-size: 46px; font-weight: 900; letter-spacing: 2px;
+  padding: 10px 26px; border-radius: 12px; border: 6px solid currentColor;
+  transform: rotate(-6deg); text-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+.hs-stamp.red { color: #ff4d4f; background: rgba(69, 10, 10, 0.92); }
+.hs-stamp.green { color: #4ade80; background: rgba(5, 46, 22, 0.92); }
+
+.hs-pip {
+  position: absolute; top: 96px; left: 56px;
+  width: 248px; background: #14171f; border: 4px solid #f2b544; border-radius: 16px;
+  overflow: hidden; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+}
+.hs-pip img { width: 100%; height: 278px; object-fit: cover; object-position: center 14%; display: block; }
+.hs-pip-cap {
+  background: #111; color: #fde68a; font-size: 20px; font-weight: 900;
+  text-align: center; padding: 8px 6px;
+}
+
+.hs-table {
+  width: 100%; border-collapse: collapse; margin-top: 8px;
+}
+.hs-table th {
+  text-align: left; font-size: 20px; font-weight: 900; color: #f2b544;
+  padding: 12px 16px; border-bottom: 2px solid rgba(242, 181, 68, 0.45);
+}
+.hs-table td {
+  font-size: 22px; font-weight: 700; color: #f1f5f9;
+  padding: 14px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  line-height: 1.4;
+}
+.hs-table tr.dim { opacity: 0.28; }
+.hs-table tr.lit { background: rgba(242, 181, 68, 0.14); }
+.hs-copy-tag {
+  display: inline-block; background: #f59e0b; color: #111; font-size: 16px; font-weight: 900;
+  padding: 3px 10px; border-radius: 6px; margin-right: 8px;
+}

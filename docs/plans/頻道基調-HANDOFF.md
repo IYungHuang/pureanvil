@@ -73,13 +73,21 @@ gemini-api video --stdin -i first-frame.png --body @X.body.json --poll-timeout 2
 ## 5. 下一步（依優先序）
 
 1. **等使用者通知**後：checkout `0767d62`／`2b6aa1b`／`9903a83` 實跑截圖（先問啟動方式、是否需後端／Firebase）；詢問 Skill v1 是否有備份或對話紀錄
-2. 依〇節主軸改寫第一支長片＋Short 逐字稿（9 秒案例＋賽車案例雙證物；套用 `pureanvil-editorial` 4 階段並存入 `docs/youtube/`、`docs/shorts/`）
+2. ✅ 已完成（2026-12-17，PR #1）：依〇節主軸改寫第一支長片＋Short 逐字稿 → `docs/youtube/youtube-13-one-liner-myth.md`、`docs/shorts/shorts-13-one-liner-myth.md`；待補賽車截圖 R1–R4 與逐幀複核
 3. 人工逐幀複核 ablation 影片與對照表時間碼
 4. 第二支（家長篇）逐字稿與情境重演素材生成
 5. 製作／混音／上傳（預設不公開、勾選 AI 合成揭露）
 
 ## 6. 開放問題
 
-- 9 秒原片是否有早期版本提示詞與翻車成片（可強化「持續調整」段）
-- lo-fi 背景音樂是否為後製
-- 第一支開場的爆紅對照片：Robert's Tech Toolbox（https://www.youtube.com/watch?v=_CabUnEiyfU，Prompt 需留言索取）是否仍要用
+已決議（2026-12-17）：
+- 9 秒原片為他人創作：作者 X `bobolv`（`@bobolv235824`，https://x.com/bobolv235824），人物為 AI 生成，提示詞為作者於 11 月 25 日在 X 公開發布（簡體原文）；背景音樂屬原片。
+- 爆紅對照片（Robert's Tech Toolbox）**不用**，已從稿中移除。
+- 原片引用方式：註明出處、每段 ≤12 秒、靜音、不評論作者。
+- 不追究 A0 被擋兩次是否計費；第一支 02 段自曝句維持現狀。
+
+仍待處理：
+- 賽車截圖 R1–R4（專案在沙盒外，須等使用者通知）與 Skill 條文原文對照
+- ablation 六支生成片與原片時間碼逐幀複核（mp4 被 `.gitignore`，不在沙盒內）
+- 簡體原貼文全文與 repo 繁體提示詞檔逐字比對
+- 9 秒原作者是否有早期版本提示詞／翻車成片可強化「持續調整」段

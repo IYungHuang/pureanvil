@@ -1,0 +1,38 @@
+{
+  "name": "PureAnvil 免費美妝試妝鏡",
+  "short_name": "美妝試妝鏡",
+  "description": "零月費、免註冊、素顏不上傳雲端的本機試妝鏡，支援即時 AR 與照片試妝、6 款亞洲妝容與 4 格對比圖。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF6F1",
+  "theme_color": "#B35C52",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

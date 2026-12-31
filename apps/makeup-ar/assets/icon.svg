@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="PureAnvil 美妝試妝鏡">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDF9F5"/>
+      <stop offset="100%" stop-color="#EEDFD6"/>
+    </linearGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#D48B7A"/>
+      <stop offset="100%" stop-color="#A8584B"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <ellipse cx="256" cy="256" rx="152" ry="184" fill="#FFFDFB" stroke="url(#rose)" stroke-width="20"/>
+  <ellipse cx="256" cy="256" rx="122" ry="152" fill="none" stroke="#E8CFC5" stroke-width="4" stroke-dasharray="10 10"/>
+  <path d="M188 228c14-14 34-14 48 0M276 228c14-14 34-14 48 0" stroke="#7A4C43" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <circle cx="192" cy="284" r="24" fill="#E89E94" opacity="0.55"/>
+  <circle cx="320" cy="284" r="24" fill="#E89E94" opacity="0.55"/>
+  <path d="M214 328c16-14 32-12 42-4 10-8 26-10 42 4-16 26-68 26-84 0z" fill="url(#rose)"/>
+  <path d="M358 122l7 18 18 7-18 7-7 18-7-18-18-7 18-7z" fill="#C97F6E"/>
+  <path d="M150 156l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#D9A396"/>
+</svg>

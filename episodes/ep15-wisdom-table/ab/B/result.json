@@ -1,0 +1,21 @@
+{
+  "group": "B",
+  "url": "https://wisdomtable.ai/?model=sonnet",
+  "question": "I'm 45 and thinking about quitting a stable job to start something of my own. How do I know if it's courage or just running away?",
+  "voices": [
+    "Marcus Aurelius",
+    "A hospice nurse",
+    "Hannah Arendt"
+  ],
+  "countLabel": "3 at the table",
+  "requests": [
+    {
+      "dtMs": 4,
+      "model": "claude-sonnet-4-6"
+    }
+  ],
+  "firstTextMs": 5,
+  "totalMs": 14762,
+  "chars": 2815,
+  "text": "I'm 45 and thinking about quitting a stable job to start something of my own. How do I know if it's courage or just running away?\nM\nMarcus Aurelius\n· Stoic Emperor of Rome\n\nThe question itself reveals something important — a person merely running away does not stop to ask whether they are running away. What you must examine is not the feeling of wanting to leave, but what you are moving toward: does it align with your nature, your capacity for excellence, your duty to those who depend on you? I governed an empire while wishing I could live as a philosopher, and I learned that the obstacle is never the circumstance but the judgment we place upon it. Courage acts from reason; flight acts from the fantasy that a different place will produce a different self. Ask not what the new life promises you, but what it asks of you — that answer will tell you everything.\n\n＋ Tell me more\n↗ Share this\nCopy\nH\nA Hospice Nurse\n· Witness to Final Hours\n\nHoney, I have held the hands of hundreds of people at the very end, and I have never once heard someone whisper, \"I'm so glad I stayed safe.\" The regret I see most isn't from people who tried and failed — it's from people who waited for a certainty that life was never going to give them. Running away feels like relief; courage feels like terror with a direction. At 45 you still have so much road ahead of you, more than you think, and the people I've sat with would give anything to be back where you are right now, still choosing.\n\n＋ Tell me more\n↗ Share this\nCopy\nH\nHannah Arendt\n· Political Philosopher\n\nWhat strikes me in your question is that you are treating this as a private, psychological matter — courage versus fear — when in fact it is a deeply public and political act. To begin something new is what I called natality, the human capacity to introduce something unprecedented into the world, and it is the very foundation of freedom. Marcus is right that we must examine what we move toward, but I would add that the work must matter beyond yourself — it must create something that others can enter, respond to, and judge. The person who acts only to escape has abandoned the world; the one who begins anew takes responsibility for it. Ask yourself not \"am I brave enough?\" but \"is what I am building worth the attention of other human beings?\"\n\n＋ Tell me more\n↗ Share this\nCopy\nKEEP THE CONVERSATION GOING\n\nAsk this same council a follow-up. They'll remember what was said.\n\nAsk\n✦ Sum up the table\n▶ Listen\n↗ Share the whole table\nSame question, new voices\nAsk something new\nI built The Wisdom Table at 80 as a gift, and it costs a little each time someone sits down. If an answer moved you, a small tip helps keep the table set. — Paul\n☕ Help keep the table set\nImagined from each voice's real teachings and way of speaking — not their actual words."
+}

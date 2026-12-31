@@ -1,0 +1,32 @@
+{
+  "groupA_mainThread": {
+    "workerAvailable": false,
+    "solveMs": 1952.8,
+    "progWidth": "100%",
+    "totalFrames": 135,
+    "medianGapMs": 16.7,
+    "p95GapMs": 16.8,
+    "maxGapMs": 16.8,
+    "framesOver50": 0,
+    "longTaskCount": 0,
+    "maxLongTaskMs": 0,
+    "totalLongTaskMs": 0,
+    "bestText": "285port",
+    "ansText": "Loses 0.10 mL per trip, give or take 0.04. Best on the other side is 070, with 0.11 mL, a tie within the noise. Worst is 000, with 3.5 mL."
+  },
+  "groupB_webWorker": {
+    "workerAvailable": true,
+    "solveMs": 2459.7,
+    "progWidth": "100%",
+    "totalFrames": 164,
+    "medianGapMs": 16.7,
+    "p95GapMs": 16.7,
+    "maxGapMs": 16.8,
+    "framesOver50": 0,
+    "longTaskCount": 0,
+    "maxLongTaskMs": 0,
+    "totalLongTaskMs": 0,
+    "bestText": "285port",
+    "ansText": "Loses 0.10 mL per trip, give or take 0.04. Best on the other side is 070, with 0.11 mL, a tie within the noise. Worst is 000, with 3.5 mL."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "group": "A",
+  "url": "https://wisdomtable.ai/",
+  "question": "I'm 45 and thinking about quitting a stable job to start something of my own. How do I know if it's courage or just running away?",
+  "voices": [
+    "Marcus Aurelius",
+    "A hospice nurse",
+    "Hannah Arendt"
+  ],
+  "countLabel": "3 at the table",
+  "requests": [
+    {
+      "dtMs": 7,
+      "model": "claude-haiku-5-5"
+    }
+  ],
+  "firstTextMs": 8,
+  "totalMs": 6475,
+  "chars": 2807,
+  "text": "I'm 45 and thinking about quitting a stable job to start something of my own. How do I know if it's courage or just running away?\nM\nMarcus Aurelius\n· Roman Emperor and Stoic Philosopher\n\nAsk first whether the thing you wish to leave is a duty or merely a discomfort, for a soldier does not desert his post because the wind is cold. Examine your reasons as a physician examines a wound, and see whether they are rooted in what is within your power or in the hope of escaping what is not. Run away from your own mind and you will carry the same troubles to a new place, as I have learned from my own restless years. If your choice survives honest reflection and you can act on it justly, then it is courage, and you may go forward without fear. The obstacle is the way, but only if you carry your reason with you when you walk it.\n\n＋ Tell me more\n↗ Share this\nCopy\nH\nA Hospice Nurse\n· Palliative Care\n\nHoney, after twenty-two years of sitting with dying folks, I can tell you the ones who regret are rarely the ones who took a leap; they're the ones who never let themselves try. Running away usually looks like wanting to be somewhere else without knowing what you'd do there. Courage has a plan, even a shaky one, and it can name what it's leaving and what it's building. Try this: write down what you'd still be doing in five years if you stayed, and if that picture makes your chest go tight, that's information. Most of us don't run from our lives; we just finally notice we're allowed to build a new one.\n\n＋ Tell me more\n↗ Share this\nCopy\nH\nHannah Arendt\n· Political Philosopher\n\nI would distinguish between flight from the world and the willingness to act within it, since courage in my understanding is the capacity to begin something new and to answer for it publicly. Ask yourself whether your venture would require you to take responsibility before others, to expose your judgment to the test of reality, or whether it merely removes you from obligations you prefer not to face. Running away tends to be a retreat into privacy that avoids the world, while genuine courage enters it with its eyes open. Notice, too, that a stable job can become a kind of thoughtlessness, a habit we follow without judgment. Beginning is the human capacity for action, and it is never truly safe, only chosen.\n\n＋ Tell me more\n↗ Share this\nCopy\nKEEP THE CONVERSATION GOING\n\nAsk this same council a follow-up. They'll remember what was said.\n\nAsk\n✦ Sum up the table\n▶ Listen\n↗ Share the whole table\nSame question, new voices\nAsk something new\nI built The Wisdom Table at 80 as a gift, and it costs a little each time someone sits down. If an answer moved you, a small tip helps keep the table set. — Paul\n☕ Help keep the table set\nImagined from each voice's real teachings and way of speaking — not their actual words."
+}

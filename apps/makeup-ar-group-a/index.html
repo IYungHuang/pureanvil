@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Group A 對照組：一句話 AI 直出試妝網頁（僅供節目實測對比）</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #fff0f5;
+      color: #222;
+      text-align: center;
+    }
+    .warn {
+      display: inline-block;
+      background: #d93025;
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 6px 14px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 6px 0 4px; font-size: 22px; }
+    p { margin: 0 0 14px; color: #555; font-size: 14px; }
+    canvas {
+      max-width: 100%;
+      width: 480px;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      background: #eee;
+      display: block;
+      margin: 0 auto 24px;
+    }
+    /* Deliberately un-locked long scrolling panel to demonstrate the UX disconnect */
+    .controls {
+      max-width: 480px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .spacer { height: 260px; background: repeating-linear-gradient(45deg, #fafafa, #fafafa 10px, #f2f2f2 10px, #f2f2f2 20px); border-radius: 8px; display: grid; place-items: center; color: #999; font-size: 13px; }
+    label { display: flex; flex-direction: column; gap: 8px; font-weight: bold; font-size: 14px; }
+    button {
+      padding: 10px 14px;
+      background: #ff4d8d;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="warn">Group A 對照組：一句話 AI 直出原型（僅供節目實測對比）</div>
+  <h1>AI 試妝網頁 Demo</h1>
+  <p id="status">正在載入人臉偵測模型…</p>
+
+  <canvas id="canvas" width="768" height="1024"></canvas>
+
+  <div class="controls">
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" id="btnPink">女團粉紅</button>
+      <button type="button" id="btnIce">冰藍眼影</button>
+      <button type="button" id="btnRed">復古紅唇</button>
+    </div>
+    <div class="spacer">↓ 模擬一般一句話 AI 生成的長捲動頁面：滑到下面調色時，臉已經跑出視窗了 ↓</div>
+    <label>粉底變白（無脖子羽化）<input id="foundation" type="range" min="0" max="100" value="75"></label>
+    <label>口紅濃度（實心覆蓋）<input id="lip" type="range" min="0" max="100" value="80"></label>
+    <label>眼影濃度（硬邊／純 multiply）<input id="shadow" type="range" min="0" max="100" value="75"></label>
+    <label>腮紅濃度（無羽化色塊）<input id="blush" type="range" min="0" max="100" value="70"></label>
+  </div>
+
+  <script type="module">
+    import { FaceLandmarker, FilesetResolver } from '../makeup-ar/vendor/mediapipe/vision_bundle.mjs';
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const statusEl = document.getElementById('status');
+
+    const FACE_OVAL = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+    const OUTER_LIP = [61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185];
+    const L_EYE = [33,246,161,160,159,158,157,173,133,155,154,153,145,144,163,7];
+    const R_EYE = [362,398,384,385,386,387,388,466,263,249,390,373,374,380,381,382];
+
+    const state = {
+      lipColor: 'rgb(220, 40, 80)',
+      shadowColor: 'rgb(190, 90, 140)',
+      blushColor: 'rgb(255, 110, 140)',
+      foundation: 0.75,
+      lip: 0.8,
+      shadow: 0.75,
+      blush: 0.7,
+    };
+
+    let img = null;
+    let landmarks = null;
+
+    function poly(indices) {
+      ctx.beginPath();
+      indices.forEach((idx, i) => {
+        const p = landmarks[idx];
+        const x = p.x * canvas.width;
+        const y = p.y * canvas.height;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+    }
+
+    function render() {
+      if (!img) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      if (!landmarks) return;
+
+      // Mistake 1: Hard-edged flat white mask over FACE_OVAL with zero jawline-to-neck feathering
+      if (state.foundation > 0.01) {
+        ctx.save();
+        poly(FACE_OVAL);
+        ctx.fillStyle = `rgba(255, 240, 242, ${state.foundation * 0.42})`;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Mistake 2: Unfeathered solid blush circles (paper-doll cheeks)
+      if (state.blush > 0.01) {
+        ctx.save();
+        ctx.fillStyle = state.blushColor;
+        ctx.globalAlpha = state.blush * 0.55;
+        for (const idx of [50, 280]) {
+          const p = landmarks[idx];
+          ctx.beginPath();
+          ctx.arc(p.x * canvas.width, p.y * canvas.height, 44, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Mistake 3: Hard unfeathered shadow blob using pure multiply (ice blue turns muddy!)
+      if (state.shadow > 0.01) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = state.shadow * 0.65;
+        ctx.fillStyle = state.shadowColor;
+        for (const eye of [L_EYE, R_EYE]) {
+          const p = landmarks[eye[4]];
+          ctx.beginPath();
+          ctx.ellipse(p.x * canvas.width, p.y * canvas.height - 16, 46, 20, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Mistake 4: Solid source-over lipstick that completely erases lip texture
+      if (state.lip > 0.01) {
+        ctx.save();
+        poly(OUTER_LIP);
+        ctx.fillStyle = state.lipColor;
+        ctx.globalAlpha = state.lip * 0.72;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    async function init() {
+      img = new Image();
+      img.src = '../makeup-ar/assets/demo-bareface.jpg';
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+
+      const vision = await FilesetResolver.forVisionTasks('../makeup-ar/vendor/mediapipe/wasm');
+      const landmarker = await FaceLandmarker.createFromOptions(vision, {
+        baseOptions: { modelAssetPath: '../makeup-ar/vendor/mediapipe/face_landmarker.task' },
+        runningMode: 'IMAGE',
+        numFaces: 1,
+      });
+      const res = landmarker.detect(img);
+      landmarks = res.faceLandmarks?.[0] || null;
+      statusEl.textContent = landmarks ? '已載入（注意看嘴唇紋理消失、下巴面具線與冰藍發灰）' : '未偵測到人臉';
+      render();
+    }
+
+    document.getElementById('btnPink').onclick = () => {
+      state.lipColor = 'rgb(230, 55, 110)';
+      state.shadowColor = 'rgb(210, 120, 160)';
+      state.blushColor = 'rgb(255, 120, 160)';
+      render();
+    };
+    document.getElementById('btnIce').onclick = () => {
+      state.lipColor = 'rgb(190, 45, 95)';
+      state.shadowColor = 'rgb(110, 180, 245)';
+      state.blushColor = 'rgb(235, 120, 170)';
+      render();
+    };
+    document.getElementById('btnRed').onclick = () => {
+      state.lipColor = 'rgb(185, 20, 30)';
+      state.shadowColor = 'rgb(115, 75, 65)';
+      state.blushColor = 'rgb(210, 100, 95)';
+      render();
+    };
+
+    for (const key of ['foundation', 'lip', 'shadow', 'blush']) {
+      document.getElementById(key).addEventListener('input', (e) => {
+        state[key] = Number(e.target.value) / 100;
+        render();
+      });
+    }
+
+    init().catch((err) => {
+      statusEl.textContent = '載入失敗：' + err.message;
+      console.error(err);
+    });
+  </script>
+</body>
+</html>

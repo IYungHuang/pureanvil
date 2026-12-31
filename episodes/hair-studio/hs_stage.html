@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>PureAnvil Hair & Beard Studio 16:9 Stage</title>
+<link rel="stylesheet" href="/skill-res/crt-lab.css">
+<link rel="stylesheet" href="hs_overlays.css">
+<style>.crt-comms.powered-off{display:none}</style>
+</head>
+<body>
+<div class="crt-stage" id="stage"></div>
+<script src="/skill-res/crt-components.js"></script>
+<script src="hs_overlays.js"></script>
+<script src="/skill-res/crt-runtime.js"></script>
+<script src="subs_align.js"></script>
+<script src="hs_scene.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const partName = params.get('part') || 'part_01';
+Promise.all([
+  fetch('timeline_blocks.json').then(r => r.json()),
+  fetch(`amp_${partName}.json`).then(r => r.json()),
+  fetch('pauses_all.json').then(r => r.json()),
+  fetch('chartimes_all.json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
+  fetch('subs_spoken.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))
+]).then(([tl, amp, pauses, ct, spoken]) => {
+  const part = (tl.blocks || []).find(b => b.type === 'part' && b.name === partName) || tl.blocks[0];
+  window.PART = part;
+  window.PAUSES = pauses;
+  window.CHARTIMES = ct;
+  window.SPOKEN = spoken;
+  CRT.mount(document.getElementById('stage'), buildScene(tl, amp));
+  const tOff = Number(params.get('offset') || 0);
+  if (tOff > 0 && typeof window.setTime === 'function') {
+    const orig = window.setTime;
+    window.setTime = (t) => orig(t + tOff);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "title": "一句話叫 AI 寫地理遊戲偏了 8,082 公里！拆解《Lasso》732KB 穩塞 194 題的預計算配方｜PureAnvil EP.20",
+  "description": "叫 AI 一句話寫一個 3D 地球套索遊戲，畫面直接全黑還把全球火山冠軍算偏 8,082 公里？今天我們拆解 Hacker News 上用 Claude 打造的每日地圖遊戲《Lasso》（lasso.earth），看看作者 cherryeater29 怎麼靠「真實公開資料集＋離線預計算＋前端純靜態球面驗證」，把 AI 產出的下限穩穩鎖死！\n\n⏱️ 章節時間軸\n00:00 冷開場｜一句話盲抽偏 8,082 公里 vs《Lasso》\n00:36 導讀｜把資料與算術從 AI 手裡接回來\n01:08 技術拆解 01｜732KB 單檔穩塞 194 題＋獨立球面覆核\n01:41 技術拆解 02｜極簡靜態架構＋popcorr 過濾人口密度題\n02:18 實話批評｜科普卡缺口、輕量 API 與未開源管線\n02:51 鐵砧三指標體檢（重現度／可控度／長久度）\n03:20 A/B 實測 Group A｜一句話盲抽連爆 6 錯\n03:58 A/B 實測 Group B｜照 Lasso 預計算 0 錯誤命中 64/958\n04:32 明天就能用的三個原則＋片尾 CTA\n\n📋 不寫程式也能直接抄（ChatGPT / Claude / Gemini 皆適用）：\n1. 凡涉及真實數字、座標或排行，永遠餵公開資料集，不讓 AI 靠記憶硬背\n2. 把標準答案離線預計算存成靜態清單，隨時可覆核\n3. 上線前一定要有獨立檢查抓自相矛盾\n\n📌 資料與畫面來源\n• 原作：《Lasso》作者 cherryeater29（Show HN 50904236）\n• 實機畫面：取自 lasso.earth 於真實有畫面 Chrome 錄製擷取\n• A/B 實測：Gemini 3.8 Flash 同題實測 Smithsonian 火山資料（946 筆／權重 958），Group A 截斷 6 錯偏 8,082 km vs Group B 0 錯命中堪察加 64 座\n• 數據截至錄影當下（2026 年 12 月）\n\n🔗 相關連結\n• 《Lasso》線上試玩：https://lasso.earth/\n• Show HN 原討論串：https://news.ycombinator.com/item?id=50904236\n• 訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI\n• 追蹤 Threads（更多 AI 實測筆記）：https://www.threads.com/@pureanvilai\n• PureAnvil 實測專案庫：https://github.com/IYungHuang/pureanvil\n\n#AI遊戲 #Claude #PureAnvil #AI實測 #VibeCoding",
+  "tags": [
+    "PureAnvil",
+    "純AI實測室",
+    "Lasso",
+    "lasso.earth",
+    "Claude",
+    "Gemini",
+    "預計算",
+    "D3.js",
+    "地理遊戲",
+    "AI實測",
+    "AI幻覺",
+    "Vibe Coding"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-TW",
+  "privacyStatus": "private"
+}

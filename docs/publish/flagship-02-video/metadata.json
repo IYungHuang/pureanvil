@@ -1,0 +1,25 @@
+{
+  "title": "為什麼 AI 影片一眼就假？5 招讓畫面像電影｜5 部爆紅短片實測",
+  "description": "這兩段影片用同一個題目、同一種 AI：左邊硬叫 AI 正面畫爆炸和直升機，右邊一團火球都沒畫——為什麼我們的大腦反而覺得右邊更像大銀幕？\n\n塑膠感的臉、走兩步就扭曲的手腳、一爆炸就糊成一團、換場景就換張臉、怎麼剪都對不上的拍子——這 5 種穿幫，幾乎每支 AI 影片都中過。我們把頻道實測過的 5 部爆紅純 AI 短片排在一起，發現頂尖導演沒有逼 AI 什麼都畫，而是先想清楚 AI 會在哪裡崩，再用 5 種完全不同的繞法提前避坑！每招都附上原片精華試映、真實 A/B 實測，以及一般人不用寫程式、用免費工具明天就能抄的實戰做法。\n\n⏱️ 章節時間軸\n00:00 6 秒盲測：為什麼沒畫火球反而更像電影？\n00:57 避坑術 01 風格化｜《REDDOOR》手繪繪本繞開恐怖谷＋甜點店實戰\n03:48 避坑術 02 減動態｜《SPIN CYCLE》不讓 AI 亂動＋山邊民宿免費做法\n06:49 避坑術 03 藏奇觀｜《GREEN ROOM》大場面全交給聲音＋開場盲測揭曉\n09:25 避坑術 04 錨定物｜《ONE MORE HOUR》懷錶鎖定跨時代角色＋品牌吉祥物修正\n12:38 避坑術 05 去人物＋對拍｜《SYMPHONY OF THINGS》計時器穿幫鑑識＋波形對拍實作\n14:55 建議截圖保存：五招避坑對照總表 ＋ 5 秒決策樹\n\n📋 明天拍 AI 影片前先問自己一句（5 秒決策樹）：\n• 怕臉塑膠？ ➔ 01 風格化（先鎖風格首幀圖＋三層音效）\n• 怕動作扭曲？ ➔ 02 減動態（2 張靜圖 3% 緩推＋純環境音）\n• 怕大場面糊掉？ ➔ 03 藏奇觀（空景鎖死＋大戲全放門外聲音）\n• 怕系列換臉？ ➔ 04 錨定物（醒目配件定裝圖當每段首幀）\n• 能不用人拍？ ➔ 05 去人物（日常物件＋波形峰值對齊鼓點）\n\n📌 資料與畫面來源\n• 原片 01《REDDOOR》：Tengiz Tadumadze（YouTube：10GO）｜https://youtu.be/yv1v7N-Peao（本片引用 14 秒精華作評論與管線教學）\n• 原片 02《SPIN CYCLE | 스핀 사이클》：Taehyun Yun（YouTube：@Unknown-dl8rs）｜https://www.youtube.com/watch?v=1Or4pQe76PE（本片引用 14 秒精華；原片配樂為 Kevin MacLeod《Dreams Become Real》CC BY）\n• 原片 03《GREEN ROOM (60-Second AI Film)》：RiffLogic Studios（YouTube：@RiffLogic）｜https://www.youtube.com/watch?v=Qiva5_T34Pg（本片引用 15 秒精華）\n• 原片 04《ONE MORE HOUR》：Maya Creates History／Mayagine Labs｜https://www.youtube.com/watch?v=yos5oHo9W7Q（本片引用 16 秒精華並配繁中雙語翻譯字幕；訂閱與觀看數據截至 2026 年 12 月錄影）\n• 原片 05《SYMPHONY OF THINGS（사물 교향곡）》：이현렬（YouTube：@hyeonryeol）｜https://www.youtube.com/watch?v=dNGt1uoe0js（本片引用 10 秒高潮與 50–52 秒計時器鑑識幀）\n• 全片 5 場 A/B 實測與第五章咖啡店波形對拍操作畫面：皆為 PureAnvil 自行實測製作，非原作內容\n\n🔗 相關連結\n• 上一支旗艦合集（6 個 AI App 實測）：https://youtu.be/EJareTtgiNs\n• 旗艦合集播放清單：https://www.youtube.com/playlist?list=PLZv-uUBAG3Mc\n• 訂閱 PureAnvil YouTube：https://www.youtube.com/@PureAnvilAI\n• 追蹤 Threads（更多 AI 實測筆記）：https://www.threads.com/@pureanvilai\n• PureAnvil 實測專案庫：https://github.com/IYungHuang/pureanvil\n\n#AI影片 #AI實測 #PureAnvil #AI短片 #免費AI",
+  "tags": [
+    "AI影片",
+    "AI短片",
+    "AI影片教學",
+    "AI實測",
+    "PureAnvil",
+    "純AI實測室",
+    "免費AI工具",
+    "AI影片不穿幫",
+    "Seedance",
+    "REDDOOR",
+    "SPIN CYCLE",
+    "GREEN ROOM",
+    "ONE MORE HOUR",
+    "SYMPHONY OF THINGS",
+    "波形對拍",
+    "AI電影"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "zh-TW",
+  "privacyStatus": "unlisted"
+}

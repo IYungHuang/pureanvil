@@ -12,6 +12,8 @@
 | EP.05 | 色調與後製 | [腳本](youtube/youtube-manju-ep05-color.md) | [腳本](shorts/shorts-manju-ep05-color.md) | [分鏡](../episodes/manju-ep05-color/storyboard_plan.md) |
 | EP.06 | 聲音設計與 L/J-Cut | [腳本](youtube/youtube-manju-ep06-sound.md) | [腳本](shorts/shorts-manju-ep06-sound.md) | [分鏡](../episodes/manju-ep06-sound/storyboard_plan.md) |
 | EP.07 | 示範實拍與製作後勤 | [腳本](youtube/youtube-manju-ep07-production.md) | [腳本](shorts/shorts-manju-ep07-production.md) | [分鏡](../episodes/manju-ep07-production/storyboard_plan.md) |
+| EP.08 | 可複用的工廠化製作流程 | [腳本](youtube/youtube-manju-ep08-pipeline.md) | [腳本](shorts/shorts-manju-ep08-pipeline.md) | [分鏡](../episodes/manju-ep08-pipeline/storyboard_plan.md) |
+| EP.09 | 人類介入與自動化邊界 | [腳本](youtube/youtube-manju-ep09-human.md) | [腳本](shorts/shorts-manju-ep09-human.md) | [分鏡](../episodes/manju-ep09-human/storyboard_plan.md) |
 
 ## 分工
 
@@ -23,6 +25,8 @@
 - EP.05 處理色彩匹配、合成、質感與輸出。
 - EP.06 處理對白、環境音、音效與 L/J-Cut。
 - EP.07 處理試裝執行、場記、通告、授權與素材交接。
+- EP.08 處理可複用的工廠化製作流程。
+- EP.09 處理人類介入與自動化邊界。
 
 目前為腳本與分鏡規劃。示範素材、實拍與試錄仍待執行。
 
@@ -42,3 +46,11 @@
 - 依系列索引安排播放清單。設定 Shorts 相關影片與長片結尾入口後，實際檢查連結。
 - 上架後依流量來源觀察曝光點閱率、開場留存與相關影片導流。先比對標題承諾與開場示範，測試時一次調整一項。沒有數據時不預測成效。
 - 原片片段引用先確認使用權。畫面觀察與自製測試清楚標記，不宣稱已知原作者的提示、工具或實際流程。EP.06 的原片聲音判讀需先試聽。
+
+## SP.01 喜劇短片導流
+
+[《AI 朝堂實錄》長片](youtube/youtube-sp01-ai-courtroom.md) 與 [5 支 Shorts](shorts/shorts-sp01-ai-courtroom.md) 為既有企劃。文件排定 2027-01-06 開始製作、2027-01-10 首播，實際發布狀態待確認。EP.09 可引導至 SP.01，公開後再設定入口。SP.01 Shorts #1–#4 維持獨立喜劇鉤子，#5 保留原定 Harness 預告。
+
+## 跨集驗證
+
+EP.08–09 回用 EP.02–07 的自製案例檢查交接與人工關卡。原片目前僅有《萬妖城怪談》第七話與《地府實習生》第一話，其他集數待補可使用來源。所有測試結果待實作記錄。
